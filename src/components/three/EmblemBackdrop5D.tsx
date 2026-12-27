@@ -235,37 +235,50 @@ export function EmblemBackdrop5D() {
     emblem.root.position.set(0, 0.25, 0.25);
     stageGroup.add(emblem.root);
 
-    // 3. Dimensional 5D Orbital Rings (tilted multi-axis golden/luminous-blue halos)
-    const ring1Geo = new THREE.TorusGeometry(3.45, 0.018, 12, 96);
-    const ring1Mat = new THREE.MeshStandardMaterial({
-      color: 0xd99a24,
-      emissive: 0x8a5510,
-      emissiveIntensity: 0.45,
-      metalness: 0.9,
-      roughness: 0.2,
-      transparent: true,
-      opacity: 0.55,
-    });
-    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
-    ring1.rotation.set(Math.PI * 0.38, Math.PI * 0.12, 0);
-    stageGroup.add(ring1);
+    // 3. Dimensional 5D Orbital Rings (tilted multi-axis golden/luminous-blue halos - conditional on density)
+    let ring1: THREE.Mesh | null = null;
+    let ring2: THREE.Mesh | null = null;
+    let ring1Geo: THREE.TorusGeometry | null = null;
+    let ring1Mat: THREE.MeshStandardMaterial | null = null;
+    let ring2Geo: THREE.TorusGeometry | null = null;
+    let ring2Mat: THREE.MeshStandardMaterial | null = null;
 
-    const ring2Geo = new THREE.TorusGeometry(4.2, 0.014, 12, 96);
-    const ring2Mat = new THREE.MeshStandardMaterial({
-      color: 0x21a8f6,
-      emissive: 0x0874d5,
-      emissiveIntensity: 0.55,
-      metalness: 0.65,
-      roughness: 0.25,
-      transparent: true,
-      opacity: 0.42,
-    });
-    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
-    ring2.rotation.set(-Math.PI * 0.32, Math.PI * 0.25, 0.2);
-    stageGroup.add(ring2);
+    const currentDensity = backdrop3DRef.current.visualDensity;
+    const showCinematicRings = currentDensity !== 'performance';
+    const particleCount = isSoftwareGl ? 80 : currentDensity === 'cinematic' ? 380 : currentDensity === 'balanced' ? 200 : 90;
+    const sparkleCount = isSoftwareGl ? 30 : currentDensity === 'cinematic' ? 130 : currentDensity === 'balanced' ? 65 : 25;
+
+    if (showCinematicRings) {
+      ring1Geo = new THREE.TorusGeometry(3.45, 0.018, 12, 96);
+      ring1Mat = new THREE.MeshStandardMaterial({
+        color: 0xd99a24,
+        emissive: 0x8a5510,
+        emissiveIntensity: currentDensity === 'cinematic' ? 0.6 : 0.45,
+        metalness: 0.9,
+        roughness: 0.2,
+        transparent: true,
+        opacity: currentDensity === 'cinematic' ? 0.65 : 0.52,
+      });
+      ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+      ring1.rotation.set(Math.PI * 0.38, Math.PI * 0.12, 0);
+      stageGroup.add(ring1);
+
+      ring2Geo = new THREE.TorusGeometry(4.2, 0.014, 12, 96);
+      ring2Mat = new THREE.MeshStandardMaterial({
+        color: 0x21a8f6,
+        emissive: 0x0874d5,
+        emissiveIntensity: currentDensity === 'cinematic' ? 0.7 : 0.55,
+        metalness: 0.65,
+        roughness: 0.25,
+        transparent: true,
+        opacity: currentDensity === 'cinematic' ? 0.52 : 0.4,
+      });
+      ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+      ring2.rotation.set(-Math.PI * 0.32, Math.PI * 0.25, 0.2);
+      stageGroup.add(ring2);
+    }
 
     // 4. Spatial Depth Golden & Sapphire Field Motes (Primary Atmospheric Dust)
-    const particleCount = isSoftwareGl ? 120 : 280;
     const positions = new Float32Array(particleCount * 3);
     const speeds = new Float32Array(particleCount);
     for (let i = 0; i < particleCount; i++) {
@@ -292,7 +305,6 @@ export function EmblemBackdrop5D() {
     stageGroup.add(particles);
 
     // 5. Additional High-End Diamond Sparkle Field (Shimmering Crystalline Motes)
-    const sparkleCount = isSoftwareGl ? 45 : 95;
     const sparklePos = new Float32Array(sparkleCount * 3);
     const sparkleScales = new Float32Array(sparkleCount);
     for (let i = 0; i < sparkleCount; i++) {
@@ -544,16 +556,20 @@ export function EmblemBackdrop5D() {
       });
 
       // Multi-axis orbital rings & golden atmosphere drift synchronized with speed & direction
-      ring1.rotation.z += delta * 0.22 * smoothSpeed * smoothDir * motionScale;
-      ring1.rotation.x =
-        Math.PI * 0.38 +
-        smoothPointerY * 0.18 * parallaxFactor +
-        Math.sin(animPhase * 0.5) * 0.06 * motionScale;
-      ring2.rotation.z -= delta * 0.16 * smoothSpeed * smoothDir * motionScale;
-      ring2.rotation.y =
-        Math.PI * 0.25 +
-        smoothPointerX * 0.24 * parallaxFactor +
-        Math.cos(animPhase * 0.45) * 0.06 * motionScale;
+      if (ring1) {
+        ring1.rotation.z += delta * 0.22 * smoothSpeed * smoothDir * motionScale;
+        ring1.rotation.x =
+          Math.PI * 0.38 +
+          smoothPointerY * 0.18 * parallaxFactor +
+          Math.sin(animPhase * 0.5) * 0.06 * motionScale;
+      }
+      if (ring2) {
+        ring2.rotation.z -= delta * 0.16 * smoothSpeed * smoothDir * motionScale;
+        ring2.rotation.y =
+          Math.PI * 0.25 +
+          smoothPointerX * 0.24 * parallaxFactor +
+          Math.cos(animPhase * 0.45) * 0.06 * motionScale;
+      }
 
       particles.rotation.y += delta * 0.055 * smoothSpeed * smoothDir * motionScale;
       particles.rotation.x = smoothScrollRatio * 0.35 * motionScale;
@@ -611,10 +627,10 @@ export function EmblemBackdrop5D() {
       logoPlaneMat.dispose();
       alphaMaskTex.dispose();
       if (currentLogoTex) currentLogoTex.dispose();
-      ring1Geo.dispose();
-      ring1Mat.dispose();
-      ring2Geo.dispose();
-      ring2Mat.dispose();
+      if (ring1Geo) ring1Geo.dispose();
+      if (ring1Mat) ring1Mat.dispose();
+      if (ring2Geo) ring2Geo.dispose();
+      if (ring2Mat) ring2Mat.dispose();
       particlesGeo.dispose();
       particlesMat.dispose();
       particleTex.dispose();
@@ -627,7 +643,7 @@ export function EmblemBackdrop5D() {
         container.removeChild(renderer.domElement);
       }
     };
-  }, []);
+  }, [backdrop3D.visualDensity]);
 
   if (webglUnavailable) {
     return (

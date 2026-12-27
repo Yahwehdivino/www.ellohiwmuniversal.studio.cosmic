@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>ellohiwmuniversal.cosmic</ShortName>
+  <Description>Buscador y portal web oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION (extensión web exclusiva .cosmic).</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <OutputEncoding>UTF-8</OutputEncoding>
+  <Url type="text/html" method="get" template="https://www.ellohiwmuniversal.cosmic/?q={searchTerms}" />
+  <Image width="512" height="512" type="image/png">https://www.ellohiwmuniversal.cosmic/assets/aistudio/Designer__6__fb10f980.png</Image>
+  <Developer>ELLOHIWM® UNIVERSAL ESSENCE CORPORATION</Developer>
+  <Language>es</Language>
+  <Language>en</Language>
+  <Tags>ellohiwm ellohiwmuniversal cosmic</Tags>
+</OpenSearchDescription>

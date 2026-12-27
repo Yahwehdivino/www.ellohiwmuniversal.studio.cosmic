@@ -1,30 +1,50 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Bell,
+  Boxes,
   ChevronLeft,
   ChevronRight,
+  Code2,
+  CreditCard,
   ExternalLink,
   FileText,
   FolderKanban,
   Globe,
   HeartPulse,
+  Landmark,
+  Layers,
   LayoutDashboard,
   LogOut,
+  Mail,
+  Megaphone,
   Menu,
   Moon,
+  Network,
+  Server,
   Settings,
+  ShieldCheck,
+  ShoppingBag,
+  Store,
   Sun,
   UserCircle,
   Users,
+  Wallet,
   X,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
-import {
-  DEMO_DOCUMENTS,
-  DEMO_NOTIFICATIONS,
-  DEMO_PROJECTS,
-  DEMO_USERS,
-} from '../../config/demoData';
+import { BillingRenewalsModule } from './BillingRenewalsModule';
+import { CorporateEmailModule } from './CorporateEmailModule';
+import { DnsRecordsModule } from './DnsRecordsModule';
+import { DomainsHubModule } from './DomainsHubModule';
+import { FinancialConnectionsModule } from './FinancialConnectionsModule';
+import { HostingWebsitesModule } from './HostingWebsitesModule';
+import { MarketingSeoModule } from './MarketingSeoModule';
+import { EllohiwmCommerceModule } from './EllohiwmCommerceModule';
+import { EllohiwmDevelopersModule } from './EllohiwmDevelopersModule';
+import { EllohiwmPaymentsModule } from './EllohiwmPaymentsModule';
+import { EllohiwmStoreModule } from './EllohiwmStoreModule';
+import { UnifiedPlatformHubModule } from './UnifiedPlatformHubModule';
+import { DEMO_USERS } from '../../config/demoData';
 import { ADMIN_MODULE_REGISTRY, hasModuleAccess } from '../../config/modules';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -52,6 +72,7 @@ import { NotificationsModule } from './NotificationsModule';
 import { ProfileModule } from './ProfileModule';
 import { ProjectsModule } from './ProjectsModule';
 import { SettingsModule } from './SettingsModule';
+import { SslCertificateModule } from './SslCertificateModule';
 import { UsersModule } from './UsersModule';
 
 const MODULE_ICONS = {
@@ -64,6 +85,19 @@ const MODULE_ICONS = {
   Bell,
   UserCircle,
   Settings,
+  ShieldCheck,
+  Boxes,
+  Server,
+  Mail,
+  Megaphone,
+  CreditCard,
+  Network,
+  Layers,
+  Wallet,
+  ShoppingBag,
+  Code2,
+  Landmark,
+  Store,
 };
 
 export function AdminLayout() {
@@ -100,10 +134,10 @@ export function AdminLayout() {
 
   const loadWorkspaceData = useCallback(async () => {
     if (isDemoSession) {
-      setProjects(DEMO_PROJECTS);
-      setDocuments(DEMO_DOCUMENTS);
+      setProjects([]);
+      setDocuments([]);
       setUsers(DEMO_USERS);
-      setNotifications(DEMO_NOTIFICATIONS);
+      setNotifications([]);
       setInquiries([]);
       setLoading(false);
       return;
@@ -149,8 +183,13 @@ export function AdminLayout() {
   };
 
   const renderSidebarNav = (isCompact: boolean) => {
-    const sections: { key: 'core' | 'governance' | 'account'; title: string }[] = [
+    const sections: {
+      key: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
+      title: string;
+    }[] = [
       { key: 'core', title: t('admin.section.core') },
+      { key: 'infrastructure', title: t('admin.section.infrastructure') },
+      { key: 'payments', title: t('admin.section.payments') },
       { key: 'governance', title: t('admin.section.governance') },
       { key: 'account', title: t('admin.section.account') },
     ];
@@ -174,11 +213,12 @@ export function AdminLayout() {
                   <button
                     key={mod.id}
                     type="button"
+                    aria-current={isActive ? 'page' : undefined}
                     onClick={() => handleSelectModule(mod.id)}
                     title={isCompact ? t(mod.labelKey) : undefined}
                     className={`w-full flex items-center ${
                       isCompact ? 'justify-center px-2' : 'justify-between px-3'
-                    } py-2.5 min-h-[42px] rounded-lg text-sm font-medium transition-corporate cursor-pointer ${
+                    } py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-corporate cursor-pointer ${
                       isActive
                         ? 'bg-[#06489A] text-[#F7F4E8] border border-[#D99A24]/60'
                         : 'text-[#C9CCD0] hover:bg-white/8 hover:text-[#F7F4E8] border border-transparent'
@@ -430,8 +470,11 @@ export function AdminLayout() {
               servicesCount={publicServices.length}
               loading={loading}
               onNavigateModule={setActiveModule}
-              onReloadWorkspace={loadWorkspaceData}
             />
+          )}
+
+          {currentModDef.id === 'unified-hub' && (
+            <UnifiedPlatformHubModule onNavigateModule={setActiveModule} />
           )}
 
           {currentModDef.id === 'wellness-ai' && (
@@ -477,6 +520,43 @@ export function AdminLayout() {
           {currentModDef.id === 'profile' && <ProfileModule />}
 
           {currentModDef.id === 'settings' && <SettingsModule />}
+
+          {currentModDef.id === 'domains' && (
+            <DomainsHubModule onNavigateModule={setActiveModule} />
+          )}
+
+          {currentModDef.id === 'hosting' && (
+            <HostingWebsitesModule onNavigateModule={setActiveModule} />
+          )}
+
+          {currentModDef.id === 'email' && (
+            <CorporateEmailModule onNavigateModule={setActiveModule} />
+          )}
+
+          {currentModDef.id === 'marketing' && (
+            <MarketingSeoModule
+              inquiriesCount={inquiries.length}
+              onNavigateModule={setActiveModule}
+            />
+          )}
+
+          {currentModDef.id === 'billing' && (
+            <BillingRenewalsModule onNavigateModule={setActiveModule} />
+          )}
+
+          {currentModDef.id === 'ssl-certificate' && <SslCertificateModule />}
+
+          {currentModDef.id === 'dns-records' && <DnsRecordsModule />}
+
+          {currentModDef.id === 'ellohiwmcorporation-payments' && <EllohiwmPaymentsModule />}
+
+          {currentModDef.id === 'ellohiwmcorporation-financial-connections' && <FinancialConnectionsModule />}
+
+          {currentModDef.id === 'ellohiwmcorporation-commerce' && <EllohiwmCommerceModule />}
+
+          {currentModDef.id === 'ellohiwmcorporation-store' && <EllohiwmStoreModule />}
+
+          {currentModDef.id === 'ellohiwmcorporation-developers' && <EllohiwmDevelopersModule />}
         </main>
       </div>
     </div>

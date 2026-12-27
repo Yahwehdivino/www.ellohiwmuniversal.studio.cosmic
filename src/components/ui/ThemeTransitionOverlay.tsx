@@ -15,7 +15,7 @@ export function ThemeTransitionOverlay() {
 
     const timer = window.setTimeout(() => {
       setAnimating(false);
-    }, 750);
+    }, 880);
 
     return () => window.clearTimeout(timer);
   }, [theme]);
@@ -27,7 +27,7 @@ export function ThemeTransitionOverlay() {
       ? 'from-[#022018] via-[#052F24] to-[#011410]'
       : displayTheme === 'dark'
         ? 'from-[#041330] via-[#061A40] to-[#020b1c]'
-        : 'from-[#F7F4E8] via-[#FCFBF6] to-[#EFECE0];';
+        : 'from-[#F7F4E8] via-[#FCFBF6] to-[#EFECE0]';
 
   const badgeText =
     displayTheme === 'kai'
@@ -42,30 +42,13 @@ export function ThemeTransitionOverlay() {
       className="fixed inset-0 z-50 pointer-events-none flex items-center justify-center overflow-hidden"
     >
       <div
-        className={`absolute inset-0 bg-gradient-to-br ${bgGradient} transition-opacity duration-700 ease-out animate-theme-reveal`}
-        style={{
-          clipPath: 'circle(150% at 50% 50%)',
-          animation: 'kaiThemeReveal 750ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
-        }}
+        className={`absolute inset-0 bg-gradient-to-br ${bgGradient} theme-overlay-reveal`}
       />
-      <div className="relative z-10 px-6 py-3 rounded-xl bg-[#04122d]/85 dark:bg-[#022018]/90 border border-[#D99A24]/60 backdrop-blur-md shadow-2xl animate-fade-in text-center">
+      <div className="relative z-10 px-6 py-3 rounded-xl bg-[#04122d]/88 dark:bg-[#022018]/92 border border-[#D99A24]/60 backdrop-blur-md shadow-2xl theme-overlay-badge text-center">
         <p className="font-display text-xs font-semibold tracking-[0.2em] uppercase text-[#FFD86A]">
           {badgeText}
         </p>
       </div>
-
-      <style>{`
-        @keyframes kaiThemeReveal {
-          0% {
-            clip-path: circle(0% at 50% 50%);
-            opacity: 0.95;
-          }
-          100% {
-            clip-path: circle(150% at 50% 50%);
-            opacity: 0;
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.ellohiwmuniversal.studio.com/sitemap.xml
+Sitemap: https://www.ellohiwmuniversal.cosmic/sitemap.xml

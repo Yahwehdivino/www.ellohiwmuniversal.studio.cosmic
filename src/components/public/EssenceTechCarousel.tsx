@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ChevronLeft,
@@ -127,9 +128,9 @@ const ESSENCE_SLIDES: EssenceSlide[] = [
     taglineEs: 'Identidad corporativa traducida en geometría, luz y profundidad.',
     taglineEn: 'Corporate identity translated into geometry, light, and depth.',
     descriptionEs:
-      'Entorno espacial interactivo que da vida al emblema oficial de JOURNEY ELLOHIWM® mediante iluminación física, rotación armónica y capas simbólicas inspeccionables.',
+      'Entorno espacial interactivo que da vida al emblema oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION mediante iluminación física, rotación armónica y capas simbólicas inspeccionables.',
     descriptionEn:
-      'An interactive spatial environment bringing the official JOURNEY ELLOHIWM® emblem to life through physical lighting, harmonic motion, and inspectable layers.',
+      'An interactive spatial environment bringing the official ELLOHIWM® UNIVERSAL ESSENCE CORPORATION emblem to life through physical lighting, harmonic motion, and inspectable layers.',
     highlightsEs: [
       'Inspección interactiva de 8 capas simbólicas',
       'Controles de velocidad, dirección y profundidad',
@@ -154,9 +155,9 @@ const ESSENCE_SLIDES: EssenceSlide[] = [
     taglineEs: 'Síntesis en tiempo real de cuencos, melodías y paisajes naturales.',
     taglineEn: 'Real-time synthesis of bowls, melodies, and natural landscapes.',
     descriptionEs:
-      'Motor acústico procedural integrado en el portal corporativo con canales armónicos, resonancia de cuencos tibetanos y capas naturales mezclables de olas, río y lluvia.',
+      'Motor acústico procedural integrado en la página corporativa con canales armónicos, resonancia de cuencos tibetanos y capas naturales mezclables de olas, río y lluvia.',
     descriptionEn:
-      'A procedural acoustic engine built into the corporate web portal featuring harmonic melodies, Tibetan bowl resonance, and blendable ocean, river, and rain layers.',
+      'A procedural acoustic engine built into the corporate web page featuring harmonic melodies, Tibetan bowl resonance, and blendable ocean, river, and rain layers.',
     highlightsEs: [
       '10 canales de bienestar sin descargas pesadas',
       'Mezcla independiente de sonido natural',
@@ -178,12 +179,12 @@ const ESSENCE_SLIDES: EssenceSlide[] = [
     imageKey: 'essencetechCorporatePlatform',
     titleEs: 'Plataformas y Paneles Modulares',
     titleEn: 'Modular Platforms & Panels',
-    taglineEs: 'Una arquitectura web unificada para seis divisiones globales.',
-    taglineEn: 'One unified web architecture serving six global divisions.',
+    taglineEs: 'Una arquitectura web unificada para cinco divisiones globales.',
+    taglineEn: 'One unified web architecture serving five global divisions.',
     descriptionEs:
-      'Sistema administrativo y portal público conectados en tiempo real con control de acceso por roles, bóveda documental corporativa y estándares de accesibilidad universal.',
+      'Sistema administrativo y página pública conectados en tiempo real con control de acceso por roles, bóveda documental corporativa y estándares de accesibilidad universal.',
     descriptionEn:
-      'Public web portal and administrative platform connected in real time with role-based access control, corporate document vaulting, and universal accessibility.',
+      'Public web page and administrative platform connected in real time with role-based access control, corporate document vaulting, and universal accessibility.',
     highlightsEs: [
       'Seguridad basada en roles y reglas estrictas',
       'Interfaz adaptativa para móvil y escritorio',
@@ -642,16 +643,16 @@ export function EssenceTechCarousel({ onOpen3D }: EssenceTechCarouselProps) {
       </div>
 
       {/* Fullscreen High-Resolution Lightbox */}
-      {lightboxOpen && (
+      {lightboxOpen && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={language === 'es' ? activeSlide.titleEs : activeSlide.titleEn}
           onClick={() => setLightboxOpen(false)}
-          className="fixed inset-0 z-50 bg-[#04122d]/94 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-[#04122d]/94 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 modal-backdrop-enter"
         >
           <div
-            className="relative max-w-6xl w-full rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#061A40] shadow-2xl"
+            className="relative max-w-6xl w-full rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#061A40] shadow-2xl modal-panel-enter"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative aspect-[16/9] w-full bg-[#04122d]">
@@ -711,7 +712,8 @@ export function EssenceTechCarousel({ onOpen3D }: EssenceTechCarouselProps) {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

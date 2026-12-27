@@ -126,7 +126,7 @@ export function EmblemAnatomyModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#030E26]/90"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-[#030E26]/90 modal-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-labelledby="emblem-3d-modal-title"
@@ -137,7 +137,7 @@ export function EmblemAnatomyModal({
         onClick={onClose}
       />
 
-      <div className="relative z-10 w-full max-w-6xl h-[90vh] max-h-[860px] flex flex-col rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl">
+      <div className="relative z-10 w-full max-w-6xl h-[90vh] max-h-[860px] flex flex-col rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl modal-panel-enter">
         {/* Top Modal Header — Compact, solid surface (zero backdrop-blur over WebGL) */}
         <header className="shrink-0 flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-[#D99A24]/30 bg-[#061A40]">
           <div className="flex items-center gap-3 min-w-0">

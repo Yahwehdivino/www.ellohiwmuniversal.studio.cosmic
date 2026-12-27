@@ -210,22 +210,22 @@ function createCorporatePlaqueTexture(maxAnisotropy: number): THREE.CanvasTextur
     ctx.lineWidth = 5;
     ctx.strokeRect(18, 18, 988, 348);
 
-    ctx.fillStyle = '#FFD86A';
-    ctx.font = '600 34px Cinzel, Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('JOURNEY', 512, 92);
-
-    const goldGrad = ctx.createLinearGradient(220, 120, 800, 215);
+    const goldGrad = ctx.createLinearGradient(220, 68, 800, 175);
     goldGrad.addColorStop(0, '#D99A24');
     goldGrad.addColorStop(0.5, '#FFD86A');
     goldGrad.addColorStop(1, '#D99A24');
     ctx.fillStyle = goldGrad;
-    ctx.font = '700 88px Cinzel, Georgia, serif';
-    ctx.fillText('ELLOHIWM®', 512, 188);
+    ctx.font = '700 84px Cinzel, Georgia, serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('ELLOHIWM®', 512, 140);
 
     ctx.fillStyle = '#F7F4E8';
-    ctx.font = '500 28px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('UNIVERSAL ESSENCE CORPORATION', 512, 256);
+    ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('UNIVERSAL ESSENCE CORPORATION', 512, 206);
+
+    ctx.fillStyle = '#FFD86A';
+    ctx.font = '500 21px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('CEO & GEO · JOURNEY PEÑA GONZÁLEZ', 512, 254);
 
     ctx.strokeStyle = 'rgba(217, 154, 36, 0.7)';
     ctx.lineWidth = 2;

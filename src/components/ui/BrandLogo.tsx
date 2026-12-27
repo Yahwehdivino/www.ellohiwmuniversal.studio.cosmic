@@ -9,7 +9,7 @@ interface BrandLogoProps {
 }
 
 /**
- * Official Brand Logo Container for JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION.
+ * Official Brand Logo Container for ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.
  * Preserves the exact original logo file (/assets/aistudio/Designer__6__fb10f980.png),
  * keeping its proportions, colors, and visual elements intact without modification or filters.
  */

@@ -31,14 +31,14 @@ export class ErrorBoundary extends React.Component<
         <div className="min-h-screen flex items-center justify-center p-6 bg-[#061A40] text-[#F7F4E8]">
           <div className="max-w-lg w-full rounded-xl border border-[#D99A24]/40 bg-[#0A2352] p-8 space-y-4">
             <h1 className="font-display text-xl font-semibold text-[#FFD86A]">
-              JOURNEY ELLOHIWM®
+              ELLOHIWM® UNIVERSAL ESSENCE CORPORATION
             </h1>
             <p className="text-sm text-[#C9CCD0]">
               Se produjo un error inesperado en la interfaz. Puede recargar la sesión de forma segura.
             </p>
-            <pre className="text-xs font-mono-tabular bg-[#041330] p-3 rounded-lg overflow-x-auto text-[#C9CCD0] border border-white/10">
-              {this.state.message}
-            </pre>
+            <p className="text-xs text-[#98A9C4]">
+              Si el problema persiste, intente recargar la página o regrese al inicio.
+            </p>
             <button
               type="button"
               onClick={() => window.location.reload()}

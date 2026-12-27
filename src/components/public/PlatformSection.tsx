@@ -15,21 +15,21 @@ interface FaqItem {
 const INSTITUTIONAL_FAQS: FaqItem[] = [
   {
     id: 'who-we-are',
-    questionEs: '¿Qué es JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION?',
-    questionEn: 'What is JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION?',
+    questionEs: '¿Qué es ELLOHIWM® UNIVERSAL ESSENCE CORPORATION?',
+    questionEn: 'What is ELLOHIWM® UNIVERSAL ESSENCE CORPORATION?',
     answerEs:
-      'Es una corporación multidivisional internacional que integra alta perfumería y lujo, bienestar y autocuidado natural, tecnología centrada en las personas (EssenceTech), producción audiovisual, preservación del patrimonio y acción humanitaria bajo una misma filosofía de integridad, belleza y servicio a la humanidad.',
+      'Es una corporación multidivisional internacional que integra alta perfumería y lujo, bienestar y autocuidado natural, tecnología centrada en las personas (EssenceTech), producción audiovisual y acción humanitaria bajo una misma filosofía de integridad, belleza y servicio a la humanidad.',
     answerEn:
-      'An international multidivisional corporation uniting haute perfumery and luxury, natural wellness and self-care, human-centered technology (EssenceTech), audiovisual production, cultural heritage, and humanitarian outreach under one philosophy of integrity, beauty, and service to humanity.',
+      'An international multidivisional corporation uniting haute perfumery and luxury, natural wellness and self-care, human-centered technology (EssenceTech), audiovisual production, and humanitarian outreach under one philosophy of integrity, beauty, and service to humanity.',
   },
   {
-    id: 'six-divisions',
-    questionEs: '¿Cómo están organizadas las seis divisiones corporativas?',
-    questionEn: 'How are the six corporate divisions organized?',
+    id: 'five-divisions',
+    questionEs: '¿Cómo están organizadas las cinco divisiones corporativas?',
+    questionEn: 'How are the five corporate divisions organized?',
     answerEs:
-      'Cada división posee un enfoque especializado y liderazgo dedicado: ELLOHIWM DIVINE MAISON (alta perfumería y lujo), ELLOHIWM EssenceTech (tecnología e IA para el bienestar), ELLOHIWM Universal Wellness (aceites esenciales, infusiones y cuidado natural), MARGARITA UNIVERSAL HOPE FOUNDATION (acción social), ELLOHIWM Celestiar Studios (cine, música y cultura) y ELLOHIWM Aeterlum (legado y arquitectura).',
+      'Cada división posee un enfoque especializado y liderazgo dedicado: ELLOHIWM DIVINE MAISON FASHION (alta perfumería y lujo), ELLOHIWM EssenceTech (tecnología y asistente personal avanzado para el bienestar), ELLOHIWM Universal Wellness (aceites esenciales, infusiones y cuidado natural), MARGARITA UNIVERSAL HOPE FOUNDATION (acción social) y ELLOHIWM Celestiar Studios (cine, música y cultura).',
     answerEn:
-      'Each division operates with specialized focus and dedicated leadership: ELLOHIWM DIVINE MAISON (haute perfumery & luxury), ELLOHIWM EssenceTech (wellness technology & AI), ELLOHIWM Universal Wellness (essential oils, botanicals & natural care), MARGARITA UNIVERSAL HOPE FOUNDATION (humanitarian mission), ELLOHIWM Celestiar Studios (film, music & culture), and ELLOHIWM Aeterlum (heritage & architecture).',
+      'Each division operates with specialized focus and dedicated leadership: ELLOHIWM DIVINE MAISON FASHION (haute perfumery & luxury), ELLOHIWM EssenceTech (wellness technology & AI), ELLOHIWM Universal Wellness (essential oils, botanicals & natural care), MARGARITA UNIVERSAL HOPE FOUNDATION (humanitarian mission), and ELLOHIWM Celestiar Studios (film, music & culture).',
   },
   {
     id: 'foundation-miracles',
@@ -45,9 +45,9 @@ const INSTITUTIONAL_FAQS: FaqItem[] = [
     questionEs: '¿Cómo puedo obtener información sobre las creaciones de perfumería y bienestar?',
     questionEn: 'How can I inquire about haute perfumery and wellness creations?',
     answerEs:
-      'Los espacios dedicados de ELLOHIWM DIVINE MAISON y ELLOHIWM Universal Wellness se encuentran actualmente en construcción. Puede solicitarnos información personalizada directamente a través del formulario institucional de contacto en esta página.',
+      'Los espacios dedicados de ELLOHIWM DIVINE MAISON FASHION y ELLOHIWM Universal Wellness se encuentran actualmente en construcción. Puede solicitarnos información personalizada directamente a través del formulario institucional de contacto en esta página.',
     answerEn:
-      'The dedicated portals for ELLOHIWM DIVINE MAISON and ELLOHIWM Universal Wellness are currently under construction. You may request personalized information directly through our institutional contact form on this page.',
+      'The dedicated pages for ELLOHIWM DIVINE MAISON FASHION and ELLOHIWM Universal Wellness are currently under construction. You may request personalized information directly through our institutional contact form on this page.',
   },
   {
     id: 'essencetech-ai',
@@ -63,9 +63,9 @@ const INSTITUTIONAL_FAQS: FaqItem[] = [
     questionEs: '¿Cuál es el dominio web oficial y cómo establecer alianzas institucionales?',
     questionEn: 'What is the official web domain and how can partners reach the corporation?',
     answerEs:
-      'El portal informativo oficial está asociado al dominio www.ellohiwmuniversal.studio.com. Para prensa, colaboraciones comerciales, donaciones a la fundación o propuestas estratégicas, utilice el canal institucional de Contacto al final de esta página.',
+      'La página informativa oficial está asociada al dominio www.ellohiwmuniversal.cosmic. Para prensa, colaboraciones comerciales, donaciones a la fundación o propuestas estratégicas, utilice el canal institucional de Contacto al final de esta página.',
     answerEn:
-      'Our official informative web portal is associated with www.ellohiwmuniversal.studio.com. For press, commercial partnerships, foundation support, or strategic inquiries, please use the institutional Contact channel at the bottom of this page.',
+      'Our official informative web page is associated with www.ellohiwmuniversal.cosmic. For press, commercial partnerships, foundation support, or strategic inquiries, please use the institutional Contact channel at the bottom of this page.',
   },
 ];
 
@@ -83,14 +83,18 @@ export function PlatformSection() {
   const quickFacts =
     language === 'es'
       ? [
+          { label: 'Corporación', value: BRAND.institutionalName },
+          { label: 'CEO y GEO', value: BRAND.ceoAndGeo },
           { label: 'Dominio oficial', value: BRAND.officialDomain },
-          { label: 'Estructura corporativa', value: '6 divisiones integradas' },
+          { label: 'Estructura corporativa', value: '5 divisiones integradas' },
           { label: 'Obra humanitaria', value: 'Fundación de los Milagros' },
           { label: 'Idiomas disponibles', value: 'Español e Inglés (ES / EN)' },
         ]
       : [
+          { label: 'Corporation', value: BRAND.institutionalName },
+          { label: 'CEO & GEO', value: BRAND.ceoAndGeo },
           { label: 'Official web domain', value: BRAND.officialDomain },
-          { label: 'Corporate structure', value: '6 integrated divisions' },
+          { label: 'Corporate structure', value: '5 integrated divisions' },
           { label: 'Humanitarian arm', value: 'Foundation of Miracles' },
           { label: 'Available languages', value: 'Spanish & English (ES / EN)' },
         ];
@@ -101,7 +105,7 @@ export function PlatformSection() {
       aria-labelledby="heading-informacion"
       className="py-16 lg:py-24 border-b border-[#061A40]/12 dark:border-[#D99A24]/20 section-veil-alt scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 section-corporate-reveal">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -167,8 +171,8 @@ export function PlatformSection() {
                   </h3>
                   <p className="text-xs leading-relaxed text-[#2B3D5E] dark:text-[#C9CCD0]">
                     {language === 'es'
-                      ? 'Sitio web oficial de divulgación corporativa, consulta divisional y contacto directo con la dirección de JOURNEY ELLOHIWM®.'
-                      : 'Official public website for corporate disclosure, divisional discovery, and direct contact with JOURNEY ELLOHIWM® leadership.'}
+                      ? 'Sitio web oficial de divulgación corporativa, consulta divisional y contacto directo con la dirección de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'
+                      : 'Official public website for corporate disclosure, divisional discovery, and direct contact with ELLOHIWM® UNIVERSAL ESSENCE CORPORATION leadership.'}
                   </p>
                 </div>
 

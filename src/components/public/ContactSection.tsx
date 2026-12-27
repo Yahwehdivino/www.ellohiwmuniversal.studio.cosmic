@@ -73,7 +73,7 @@ export function ContactSection() {
       aria-labelledby="heading-contacto"
       className="py-16 lg:py-24 section-veil"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 section-corporate-reveal">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           <div className="lg:col-span-5 space-y-5">
             <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#8A5510] dark:text-[#FFD86A]">
@@ -92,11 +92,15 @@ export function ContactSection() {
             <figure className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[#D99A24]/40 bg-[#041330]">
               {!imgFailed ? (
                 <img
-                  src={BRAND.media.heroArchitecture}
-                  alt={`${BRAND.institutionalName} — ${BRAND.corporation}`}
+                  src={BRAND.media.corporateTowerHeadquarters}
+                  alt={
+                    language === 'es'
+                      ? `Sede de ${BRAND.institutionalName}`
+                      : `Headquarters of ${BRAND.institutionalName}`
+                  }
                   referrerPolicy="no-referrer"
                   onError={() => setImgFailed(true)}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-[50%_68%]"
                 />
               ) : (
                 <div className="w-full h-full bg-gradient-to-br from-[#061A40] via-[#06489A]/45 to-[#041330]" />
@@ -117,7 +121,7 @@ export function ContactSection() {
 
             <address className="not-italic pt-4 border-t border-[#061A40]/12 dark:border-[#C9CCD0]/14 space-y-2 text-sm">
               <p className="font-display font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                {BRAND.institutionalName}
+                {BRAND.fullName}
               </p>
               <p className="text-xs tracking-[0.14em] text-[#536480] dark:text-[#C9CCD0]">
                 {BRAND.corporation}

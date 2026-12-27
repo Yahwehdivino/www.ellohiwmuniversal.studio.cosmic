@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   ChevronLeft,
@@ -547,16 +548,16 @@ export function DivisionCreationsGallery({
       )}
 
       {/* Creation Sensory Dossier Modal */}
-      {activeModalItem && (
+      {activeModalItem && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={language === 'es' ? activeModalItem.nameEs : activeModalItem.nameEn}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95 modal-backdrop-enter"
         >
           <div className="fixed inset-0" aria-hidden="true" onClick={closeModal} />
 
-          <div className="relative z-10 w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl">
+          <div className="relative z-10 w-full max-w-5xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl modal-panel-enter">
             {/* Modal Top Bar */}
             <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 py-4 border-b border-[#D99A24]/25 bg-[#061A40]">
               <div className="min-w-0">
@@ -678,7 +679,8 @@ export function DivisionCreationsGallery({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

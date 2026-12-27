@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ChevronLeft,
   ChevronRight,
@@ -563,16 +564,16 @@ export function FoundationInteractiveGallery() {
       )}
 
       {/* High-Resolution Foundation Lightbox Modal */}
-      {lightboxIndex !== null && activeLightboxItem && (
+      {lightboxIndex !== null && activeLightboxItem && typeof document !== 'undefined' && createPortal(
         <div
           role="dialog"
           aria-modal="true"
           aria-label={language === 'es' ? activeLightboxItem.titleEs : activeLightboxItem.titleEn}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95 modal-backdrop-enter"
         >
           <div className="fixed inset-0" aria-hidden="true" onClick={closeLightbox} />
 
-          <div className="relative z-10 w-full max-w-5xl rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl">
+          <div className="relative z-10 w-full max-w-5xl rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl modal-panel-enter">
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#D99A24]/25 bg-[#061A40]">
               <div className="min-w-0">
                 <p className="text-[11px] font-mono-tabular text-[#FFD86A]">
@@ -630,7 +631,8 @@ export function FoundationInteractiveGallery() {
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

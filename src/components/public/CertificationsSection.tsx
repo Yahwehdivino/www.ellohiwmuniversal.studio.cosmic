@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { ArrowRight, Check, ChevronDown, ShieldCheck } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ArrowRight, Check, ChevronDown, Expand, ShieldCheck, X } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import { useApp } from '../../context/AppContext';
 
@@ -38,8 +39,8 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
     titleEn: 'Corporate Quality Management System',
     authorityEs: 'Organización Internacional de Normalización (ISO)',
     authorityEn: 'International Organization for Standardization (ISO)',
-    scopeEs: 'Dirección Matriz · Seis Divisiones Corporativas',
-    scopeEn: 'Parent Governance · Six Corporate Divisions',
+    scopeEs: 'Dirección Matriz · Cinco Divisiones Corporativas',
+    scopeEn: 'Parent Governance · Five Corporate Divisions',
     summaryEs:
       'Establece procesos documentados, trazabilidad operativa y ciclos de mejora continua para asegurar estándares consistentes de excelencia en cada división.',
     summaryEn:
@@ -68,8 +69,8 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
     titleEn: 'Cosmetic GMP & International Fragrance Standards',
     authorityEs: 'ISO GMP Cosmético & Asociación Internacional de Fragancias (IFRA)',
     authorityEn: 'ISO Cosmetic GMP & International Fragrance Association (IFRA)',
-    scopeEs: 'ELLOHIWM DIVINE MAISON · ELLOHIWM Universal Wellness',
-    scopeEn: 'ELLOHIWM DIVINE MAISON · ELLOHIWM Universal Wellness',
+    scopeEs: 'ELLOHIWM DIVINE MAISON FASHION · ELLOHIWM Universal Wellness',
+    scopeEn: 'ELLOHIWM DIVINE MAISON FASHION · ELLOHIWM Universal Wellness',
     summaryEs:
       'Garantiza formulación segura, pureza botánica, trazabilidad de lotes y cumplimiento sanitario internacional en alta perfumería, aceites esenciales y autocuidado.',
     summaryEn:
@@ -188,8 +189,8 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
     titleEn: 'Universal Web Accessibility & Digital Inclusion',
     authorityEs: 'World Wide Web Consortium (W3C · WAI)',
     authorityEn: 'World Wide Web Consortium (W3C · WAI)',
-    scopeEs: 'www.ellohiwmuniversal.studio.com · Interfaces Públicas y Privadas',
-    scopeEn: 'www.ellohiwmuniversal.studio.com · Public & Private Digital Interfaces',
+    scopeEs: 'www.ellohiwmuniversal.cosmic · Interfaces Públicas y Privadas',
+    scopeEn: 'www.ellohiwmuniversal.cosmic · Public & Private Digital Interfaces',
     summaryEs:
       'Asegura que cualquier persona pueda explorar la información corporativa sin barreras visuales, motoras o de dispositivo mediante diseño inclusivo nativo.',
     summaryEn:
@@ -204,8 +205,8 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
       'Full keyboard navigation, visible focus states, and ARIA landmarks',
       'Native bilingual support (ES/EN) and reduced-motion preference compliance',
     ],
-    statusEs: 'Implementado en portal',
-    statusEn: 'Implemented on portal',
+    statusEs: 'Implementado en página',
+    statusEn: 'Implemented on page',
   },
 ];
 
@@ -213,6 +214,26 @@ export function CertificationsSection() {
   const { language, t } = useApp();
   const [selectedCategory, setSelectedCategory] = useState<ComplianceCategory>('all');
   const [expandedId, setExpandedId] = useState<string>(INTERNATIONAL_STANDARDS[0].id);
+  const [activeSeal, setActiveSeal] = useState<'corporate' | 'divine-maison'>('corporate');
+  const [failedSeals, setFailedSeals] = useState<Record<string, boolean>>({});
+  const [sealLightboxOpen, setSealLightboxOpen] = useState(false);
+
+  const isMaisonSeal = activeSeal === 'divine-maison';
+  const sealSrc = isMaisonSeal
+    ? BRAND.media.divineMaisonQualitySeal
+    : BRAND.media.qualityCertificationSeal;
+  const sealFailed = Boolean(failedSeals[activeSeal]);
+
+  useEffect(() => {
+    if (!sealLightboxOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSealLightboxOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [sealLightboxOpen]);
 
   const filteredStandards = useMemo(() => {
     if (selectedCategory === 'all') return INTERNATIONAL_STANDARDS;
@@ -251,13 +272,13 @@ export function CertificationsSection() {
     language === 'es'
       ? [
           { value: '06', label: 'Marcos internacionales alineados' },
-          { value: '06', label: 'Divisiones bajo gobierno ético' },
+          { value: '05', label: 'Divisiones bajo gobierno ético' },
           { value: 'WCAG AAA', label: 'Accesibilidad de alto contraste' },
           { value: 'ES / EN', label: 'Transparencia documental bilingüe' },
         ]
       : [
           { value: '06', label: 'Aligned international frameworks' },
-          { value: '06', label: 'Divisions under ethical governance' },
+          { value: '05', label: 'Divisions under ethical governance' },
           { value: 'WCAG AAA', label: 'High-contrast accessibility' },
           { value: 'ES / EN', label: 'Bilingual institutional disclosure' },
         ];
@@ -268,7 +289,7 @@ export function CertificationsSection() {
       aria-labelledby="heading-certificaciones"
       className="py-16 lg:py-24 border-b border-[#061A40]/12 dark:border-[#D99A24]/20 section-veil scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 section-corporate-reveal">
         {/* Section Header + Category Filter Tabs */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
@@ -317,6 +338,176 @@ export function CertificationsSection() {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Official Quality Certification Seals Feature Showcase */}
+        <div className="rounded-2xl p-6 sm:p-8 surface-card-gold grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-4 flex flex-col items-center gap-3.5">
+            <div
+              role="tablist"
+              aria-label={
+                language === 'es'
+                  ? 'Seleccionar sello oficial de calidad'
+                  : 'Select official quality seal'
+              }
+              className="w-full max-w-[300px] grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#EFECE0] dark:bg-[#041330] border border-[#061A40]/12 dark:border-[#D99A24]/25"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isMaisonSeal}
+                onClick={() => setActiveSeal('corporate')}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-corporate whitespace-nowrap cursor-pointer ${
+                  !isMaisonSeal
+                    ? 'bg-[#06489A] text-[#F7F4E8]'
+                    : 'text-[#2B3D5E] dark:text-[#C9CCD0] hover:text-[#061A40] dark:hover:text-[#F7F4E8]'
+                }`}
+              >
+                {language === 'es' ? 'Corporativo' : 'Corporate'}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isMaisonSeal}
+                onClick={() => setActiveSeal('divine-maison')}
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium transition-corporate whitespace-nowrap cursor-pointer ${
+                  isMaisonSeal
+                    ? 'bg-[#06489A] text-[#F7F4E8]'
+                    : 'text-[#2B3D5E] dark:text-[#C9CCD0] hover:text-[#061A40] dark:hover:text-[#F7F4E8]'
+                }`}
+              >
+                Divine Maison
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => !sealFailed && setSealLightboxOpen(true)}
+              aria-label={
+                isMaisonSeal
+                  ? language === 'es'
+                    ? 'Ampliar sello oficial de calidad de ELLOHIWM DIVINE MAISON FASHION'
+                    : 'Inspect official quality seal of ELLOHIWM DIVINE MAISON FASHION'
+                  : language === 'es'
+                    ? 'Ampliar sello oficial de certificación de calidad de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+                    : 'Inspect official quality certification seal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+              }
+              className="group relative w-full max-w-[280px] sm:max-w-[300px] aspect-square rounded-2xl overflow-hidden border border-[#D99A24]/60 bg-[#041330] shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#21A8F6] cursor-pointer"
+            >
+              {!sealFailed ? (
+                <img
+                  src={sealSrc}
+                  alt={
+                    isMaisonSeal
+                      ? language === 'es'
+                        ? 'Sello oficial de calidad de ELLOHIWM DIVINE MAISON FASHION'
+                        : 'Official quality seal of ELLOHIWM DIVINE MAISON FASHION'
+                      : language === 'es'
+                        ? 'Sello oficial de certificación de calidad de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+                        : 'Official quality certification seal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+                  }
+                  referrerPolicy="no-referrer"
+                  onError={() => setFailedSeals((prev) => ({ ...prev, [activeSeal]: true }))}
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+              ) : (
+                <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#061A40] via-[#06489A]/45 to-[#041330] space-y-2">
+                  <ShieldCheck className="w-12 h-12 text-[#FFD86A]" aria-hidden="true" />
+                  <p className="font-display text-sm font-semibold text-[#F7F4E8]">
+                    {isMaisonSeal ? 'ELLOHIWM DIVINE MAISON FASHION' : BRAND.fullName}
+                  </p>
+                  <p className="text-[11px] tracking-[0.16em] uppercase text-[#FFD86A]">
+                    {language === 'es' ? 'Certificación de Calidad' : 'Quality Certification'}
+                  </p>
+                </div>
+              )}
+              {!sealFailed && (
+                <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#041330]/88 text-[#FFD86A] border border-[#D99A24]/50 text-[11px] font-medium opacity-90 group-hover:opacity-100 transition-opacity">
+                  <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{language === 'es' ? 'Ampliar sello' : 'Inspect seal'}</span>
+                </span>
+              )}
+            </button>
+          </div>
+
+          <div className="lg:col-span-8 space-y-5">
+            <div className="space-y-2">
+              <p className="text-xs font-mono-tabular font-medium tracking-[0.18em] uppercase text-[#8A5510] dark:text-[#FFD86A]">
+                {isMaisonSeal
+                  ? language === 'es'
+                    ? 'División de Alta Costura y Perfumería · ISO 22716 · IFRA'
+                    : 'Haute Couture & Perfumery Division · ISO 22716 · IFRA'
+                  : language === 'es'
+                    ? 'Distintivo Oficial · Garantía de Excelencia Institucional'
+                    : 'Official Distinction · Institutional Quality Assurance'}
+              </p>
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#061A40] dark:text-[#F7F4E8] leading-snug">
+                {isMaisonSeal
+                  ? language === 'es'
+                    ? 'Sello de Calidad de ELLOHIWM DIVINE MAISON FASHION'
+                    : 'Quality Seal of ELLOHIWM DIVINE MAISON FASHION'
+                  : language === 'es'
+                    ? 'Sello Oficial de Certificación de Calidad'
+                    : 'Official Quality Certification Seal'}
+              </h3>
+              <p className="text-sm sm:text-base leading-relaxed text-[#2B3D5E] dark:text-[#E2E6EE]">
+                {isMaisonSeal
+                  ? language === 'es'
+                    ? 'Sello oficial en oro de 24k y esmalte zafiro dedicado a las creaciones de alta costura, fragancias de autor y lujo sensorial de ELLOHIWM DIVINE MAISON FASHION. Respalda trazabilidad botánica, seguridad dérmica y cumplimiento de estándares ISO 22716 e IFRA.'
+                    : 'Official 24k gold and royal sapphire enamel seal dedicated to the haute couture, signature fragrances, and sensory luxury creations of ELLOHIWM DIVINE MAISON FASHION. Attests botanical traceability, dermal safety, and alignment with ISO 22716 and IFRA standards.'
+                  : language === 'es'
+                    ? 'Emblema institucional que respalda el cumplimiento integral de ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000 y accesibilidad WCAG 2.2 AA/AAA en las cinco divisiones de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'
+                    : 'Institutional seal attesting comprehensive alignment with ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000, and WCAG 2.2 AA/AAA accessibility across all five divisions of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'}
+              </p>
+            </div>
+
+            <div className="pt-4 border-t border-[#061A40]/12 dark:border-[#D99A24]/25 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+              <div>
+                <p className="text-[#536480] dark:text-[#98A9C4]">
+                  {isMaisonSeal
+                    ? language === 'es'
+                      ? 'División titular'
+                      : 'Certifying division'
+                    : language === 'es'
+                      ? 'Entidad titular'
+                      : 'Issuing corporation'}
+                </p>
+                <p className="font-semibold text-[#061A40] dark:text-[#F7F4E8] mt-0.5">
+                  {isMaisonSeal ? 'ELLOHIWM DIVINE MAISON FASHION' : BRAND.institutionalName}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#536480] dark:text-[#98A9C4]">
+                  {isMaisonSeal
+                    ? language === 'es'
+                      ? 'Dirección de perfumería'
+                      : 'Perfumery leadership'
+                    : language === 'es'
+                      ? 'Dirección ejecutiva'
+                      : 'Executive leadership'}
+                </p>
+                <p className="font-semibold text-[#061A40] dark:text-[#F7F4E8] mt-0.5">
+                  {isMaisonSeal
+                    ? 'Clara de las Mercedes Hernandez Riverol'
+                    : `${BRAND.ceoAndGeo} · CEO & GEO`}
+                </p>
+              </div>
+              <div>
+                <p className="text-[#536480] dark:text-[#98A9C4]">
+                  {isMaisonSeal
+                    ? language === 'es'
+                      ? 'Referencia técnica'
+                      : 'Technical standard'
+                    : language === 'es'
+                      ? 'Dominio verificado'
+                      : 'Verified domain'}
+                </p>
+                <p className="font-mono-tabular font-semibold text-[#06489A] dark:text-[#FFD86A] mt-0.5">
+                  {isMaisonSeal ? 'ISO 22716 · IFRA' : BRAND.officialDomain}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -482,6 +673,74 @@ export function CertificationsSection() {
           </div>
         </div>
       </div>
+
+      {/* Full-Resolution Quality Seal Lightbox */}
+      {sealLightboxOpen && !sealFailed && typeof document !== 'undefined' && createPortal(
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={
+            isMaisonSeal
+              ? language === 'es'
+                ? 'Vista ampliada del sello de calidad de ELLOHIWM DIVINE MAISON FASHION'
+                : 'Expanded view of the ELLOHIWM DIVINE MAISON FASHION quality seal'
+              : language === 'es'
+                ? 'Vista ampliada del sello oficial de certificación de calidad'
+                : 'Expanded view of the official quality certification seal'
+          }
+          onClick={() => setSealLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-[#030D21]/92 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 modal-backdrop-enter"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl rounded-2xl overflow-hidden border border-[#D99A24]/60 bg-[#041330] shadow-2xl modal-panel-enter"
+          >
+            <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#D99A24]/25">
+              <div className="min-w-0">
+                <p className="font-display text-sm font-semibold text-[#FFD86A] truncate">
+                  {isMaisonSeal
+                    ? language === 'es'
+                      ? 'Sello de Calidad · ELLOHIWM DIVINE MAISON FASHION'
+                      : 'Quality Seal · ELLOHIWM DIVINE MAISON FASHION'
+                    : language === 'es'
+                      ? 'Sello Oficial de Certificación de Calidad'
+                      : 'Official Quality Certification Seal'}
+                </p>
+                <p className="text-[11px] font-mono-tabular text-[#C9CCD0] truncate">
+                  {isMaisonSeal
+                    ? `ISO 22716 · IFRA · ${BRAND.officialDomain}`
+                    : `${BRAND.institutionalName} · ${BRAND.officialDomain}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSealLightboxOpen(false)}
+                aria-label={language === 'es' ? 'Cerrar vista ampliada' : 'Close expanded view'}
+                className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-white/20 text-[#F7F4E8] hover:border-[#FFD86A] hover:text-[#FFD86A] transition-corporate shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-6 bg-[#020A1A] flex items-center justify-center">
+              <img
+                src={sealSrc}
+                alt={
+                  isMaisonSeal
+                    ? language === 'es'
+                      ? 'Sello oficial de calidad de ELLOHIWM DIVINE MAISON FASHION'
+                      : 'Official quality seal of ELLOHIWM DIVINE MAISON FASHION'
+                    : language === 'es'
+                      ? 'Sello oficial de certificación de calidad de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+                      : 'Official quality certification seal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION'
+                }
+                referrerPolicy="no-referrer"
+                className="w-full max-w-lg aspect-square object-contain rounded-xl border border-[#D99A24]/40"
+              />
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
     </section>
   );
 }

@@ -12,12 +12,14 @@ import {
   Pause,
   Play,
   RotateCcw,
+  Search,
   ShieldCheck,
   X,
 } from 'lucide-react';
 import { BRAND, INSTITUTIONAL_CHARTER } from '../../config/brand';
 import { CORPORATE_DIVISIONS, DivisionTemplate } from '../../config/demoData';
 import { useApp } from '../../context/AppContext';
+import { normalizeSearchText } from '../../utils/divisionFilters';
 import { BrandLogo } from '../ui/BrandLogo';
 
 export type PresentationChapter = 'cover' | 'divisions' | 'manifesto';
@@ -46,7 +48,7 @@ export function dispatchOpenPresentation(slideId?: string) {
 }
 
 export function CorporatePresentationModal() {
-  const { language, setLanguage, t } = useApp();
+  const { language, setLanguage, setView, t } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(false);
@@ -54,6 +56,8 @@ export function CorporatePresentationModal() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [activeEthicsIndex, setActiveEthicsIndex] = useState<number>(0);
+  const [overviewQuery, setOverviewQuery] = useState('');
+  const [overviewChapter, setOverviewChapter] = useState<'all' | PresentationChapter>('all');
 
   const modalRef = useRef<HTMLDivElement | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -113,6 +117,42 @@ export function CorporatePresentationModal() {
 
   const totalSlides = slides.length;
   const currentSlide = slides[activeIndex] || slides[0];
+
+  const filteredOverviewSlides = useMemo(() => {
+    const terms = normalizeSearchText(overviewQuery).split(/\s+/).filter(Boolean);
+    return slides
+      .map((slide, idx) => ({ slide, idx }))
+      .filter(({ slide }) => {
+        if (overviewChapter !== 'all' && slide.chapter !== overviewChapter) {
+          return false;
+        }
+        if (terms.length === 0) return true;
+        const chunks: string[] = [
+          slide.titleEs,
+          slide.titleEn,
+          slide.subtitleEs,
+          slide.subtitleEn,
+        ];
+        if (slide.division) {
+          chunks.push(
+            slide.division.code,
+            slide.division.mottoEs,
+            slide.division.mottoEn,
+            slide.division.summaryEs,
+            slide.division.summaryEn,
+            ...slide.division.scopeEs,
+            ...slide.division.scopeEn
+          );
+          if (slide.division.programs) {
+            for (const prog of slide.division.programs) {
+              chunks.push(prog.nameEs, prog.nameEn);
+            }
+          }
+        }
+        const corpus = normalizeSearchText(chunks.join(' '));
+        return terms.every((term) => corpus.includes(term));
+      });
+  }, [slides, overviewChapter, overviewQuery]);
 
   const handleClose = useCallback(() => {
     setIsOpen(false);
@@ -289,17 +329,18 @@ export function CorporatePresentationModal() {
 
   const handleJumpToSection = (sectionId: string, divisionId?: string) => {
     handleClose();
-    if (divisionId) {
-      window.dispatchEvent(
-        new CustomEvent('ellohiwm:select-division', { detail: { divisionId } })
-      );
-    }
-    requestAnimationFrame(() => {
+    setView('public');
+    window.setTimeout(() => {
+      if (divisionId) {
+        window.dispatchEvent(
+          new CustomEvent('ellohiwm:select-division', { detail: { divisionId } })
+        );
+      }
       const target = document.getElementById(sectionId);
       if (target) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
-    });
+    }, 60);
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -339,7 +380,7 @@ export function CorporatePresentationModal() {
       aria-modal="true"
       aria-label={t('presentation.regionAria')}
       tabIndex={-1}
-      className="fixed inset-0 z-50 flex flex-col bg-[#F7F4E8] text-[#061A40] dark:bg-[#04122d] dark:text-[#F7F4E8] focus:outline-none select-none"
+      className="fixed inset-0 z-50 flex flex-col bg-[#F7F4E8] text-[#061A40] dark:bg-[#04122d] dark:text-[#F7F4E8] focus:outline-none select-none modal-fullscreen-enter transition-colors duration-[var(--duration-theme-surface)] ease-[var(--ease-theme)]"
     >
       {/* Subtle Imperial Ambient Layer */}
       <div
@@ -523,8 +564,89 @@ export function CorporatePresentationModal() {
               </button>
             </div>
 
+            <div className="rounded-xl p-4 surface-card flex flex-col md:flex-row md:items-center gap-3">
+              <div className="relative flex-1 min-w-0">
+                <Search
+                  className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  aria-hidden="true"
+                />
+                <input
+                  type="search"
+                  value={overviewQuery}
+                  onChange={(e) => setOverviewQuery(e.target.value)}
+                  aria-label={language === 'es' ? 'Buscar diapositivas' : 'Search slides'}
+                  placeholder={
+                    language === 'es'
+                      ? 'Buscar diapositivas por división, código, área o lema…'
+                      : 'Search slides by division, code, area, or motto…'
+                  }
+                  className="w-full min-h-[40px] pl-9 pr-9 rounded-lg bg-[#FCFBF6] dark:bg-[#041330] border border-[#061A40]/18 dark:border-[#D99A24]/35 focus:border-[#D99A24] focus:outline-none text-xs sm:text-sm text-[#061A40] dark:text-[#F7F4E8]"
+                />
+                {overviewQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setOverviewQuery('')}
+                    aria-label={language === 'es' ? 'Limpiar búsqueda' : 'Clear search'}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded inline-flex items-center justify-center text-[#536480] dark:text-[#C9CCD0] hover:text-[#FFD86A] cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {(
+                  [
+                    { id: 'all', es: 'Todas', en: 'All' },
+                    { id: 'divisions', es: '5 Divisiones', en: '5 Divisions' },
+                    { id: 'cover', es: 'Portada', en: 'Cover' },
+                    { id: 'manifesto', es: 'Manifiesto', en: 'Manifesto' },
+                  ] as const
+                ).map((item) => {
+                  const isActive = overviewChapter === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setOverviewChapter(item.id)}
+                      aria-pressed={isActive}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-corporate cursor-pointer ${
+                        isActive
+                          ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/70'
+                          : 'border-[#061A40]/15 dark:border-[#D99A24]/25 text-[#2B3D5E] dark:text-[#C9CCD0] hover:border-[#D99A24]/60'
+                      }`}
+                    >
+                      {language === 'es' ? item.es : item.en}
+                    </button>
+                  );
+                })}
+                <span className="font-mono-tabular text-[11px] text-[#536480] dark:text-[#34D399] pl-1">
+                  {filteredOverviewSlides.length}/{slides.length}
+                </span>
+              </div>
+            </div>
+
+            {filteredOverviewSlides.length === 0 ? (
+              <div className="rounded-xl p-10 text-center surface-card space-y-3">
+                <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0]">
+                  {language === 'es'
+                    ? 'No se encontraron diapositivas que coincidan con el filtro.'
+                    : 'No slides match your current filter.'}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOverviewQuery('');
+                    setOverviewChapter('all');
+                  }}
+                  className="px-4 py-2 rounded-lg border border-[#D99A24]/60 text-xs font-medium text-[#061A40] dark:text-[#FFD86A] hover:bg-[#D99A24]/10 transition-corporate cursor-pointer"
+                >
+                  {language === 'es' ? 'Mostrar todas las diapositivas' : 'Show all slides'}
+                </button>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              {slides.map((slide, idx) => {
+              {filteredOverviewSlides.map(({ slide, idx }) => {
                 const isCurrent = idx === activeIndex;
                 const chapterLabel =
                   slide.chapter === 'cover'
@@ -537,7 +659,7 @@ export function CorporatePresentationModal() {
                   slide.division
                     ? BRAND.media[slide.division.imageKey]
                     : slide.id === 'cover'
-                      ? BRAND.media.heroArchitecture
+                      ? BRAND.media.corporateTowerHeadquarters
                       : null;
 
                 return (
@@ -560,7 +682,7 @@ export function CorporatePresentationModal() {
                           onError={() =>
                             setFailedImages((prev) => ({ ...prev, [slide.id]: true }))
                           }
-                          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 transition-opacity"
+                          className="w-full h-full object-cover object-[50%_65%] opacity-85 group-hover:opacity-100 transition-opacity"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-[#061A40] via-[#06489A]/60 to-[#04122d] flex items-center justify-center px-3">
@@ -593,6 +715,7 @@ export function CorporatePresentationModal() {
                 );
               })}
             </div>
+            )}
           </div>
         ) : (
           /* ACTIVE SLIDE CANVAS */
@@ -610,12 +733,12 @@ export function CorporatePresentationModal() {
 
                     <div className="h-px w-full max-w-md gold-hairline" aria-hidden="true" />
 
-                    <h1
+                    <h2
                       className="font-display font-semibold tracking-tight text-[#061A40] dark:text-[#F7F4E8] leading-[1.12]"
                       style={{ fontSize: 'clamp(1.85rem, 3.4vw, 3.1rem)' }}
                     >
                       {BRAND.corporateMotto[language]}
-                    </h1>
+                    </h2>
 
                     <p className="text-sm font-medium tracking-[0.06em] text-[#8A5510] dark:text-[#FFD86A]">
                       {BRAND.purposeTagline[language]}
@@ -630,7 +753,7 @@ export function CorporatePresentationModal() {
                     <div className="grid grid-cols-3 gap-4 py-4 border-y border-[#061A40]/12 dark:border-[#D99A24]/25">
                       <div>
                         <p className="font-mono-tabular text-xl sm:text-2xl font-semibold text-[#06489A] dark:text-[#FFD86A]">
-                          06
+                          {String(CORPORATE_DIVISIONS.length).padStart(2, '0')}
                         </p>
                         <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
                           {t('presentation.metricDivisions')}
@@ -682,13 +805,17 @@ export function CorporatePresentationModal() {
                 <figure className="lg:col-span-5 relative min-h-[300px] lg:min-h-[540px] rounded-2xl overflow-hidden border border-[#D99A24]/50 bg-[#041330] shadow-2xl">
                   {!failedImages['cover'] ? (
                     <img
-                      src={BRAND.media.heroArchitecture}
-                      alt={BRAND.institutionalName}
+                      src={BRAND.media.corporateTowerHeadquarters}
+                      alt={
+                        language === 'es'
+                          ? `Sede de ${BRAND.institutionalName}`
+                          : `Headquarters of ${BRAND.institutionalName}`
+                      }
                       referrerPolicy="no-referrer"
                       onError={() =>
                         setFailedImages((prev) => ({ ...prev, cover: true }))
                       }
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover object-[50%_55%]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#061A40] via-[#06489A]/40 to-[#041330]">
@@ -756,7 +883,8 @@ export function CorporatePresentationModal() {
                     <div className="flex items-center justify-between gap-2 text-[11px] font-mono-tabular tracking-[0.16em] uppercase text-[#FFD86A]">
                       <span>
                         {t('presentation.divisionLabel')}{' '}
-                        {String(currentSlide.divisionNumber || 1).padStart(2, '0')} / 06
+                        {String(currentSlide.divisionNumber || 1).padStart(2, '0')} /{' '}
+                        {String(CORPORATE_DIVISIONS.length).padStart(2, '0')}
                       </span>
                       <span>{currentSlide.division.code}</span>
                     </div>

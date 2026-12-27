@@ -1,12 +1,12 @@
 {
-  "name": "JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION",
+  "name": "ELLOHIWM® UNIVERSAL ESSENCE CORPORATION",
   "short_name": "ELLOHIWM®",
-  "description": "Plataforma web corporativa oficial de JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION (www.ellohiwmuniversal.studio.com).",
+  "description": "Plataforma web corporativa oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION (www.ellohiwmuniversal.cosmic).",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#061A40",
-  "theme_color": "#061A40",
+  "background_color": "#000000",
+  "theme_color": "#000000",
   "lang": "es",
   "icons": [
     {

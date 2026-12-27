@@ -659,10 +659,10 @@ export async function seedInitialDemoWorkspace(ownerName: string): Promise<void>
     }
   }
 
-  // 5. Seed Notification (1 starter notification) if empty
+  // 5. Seed Notification (1 starter notification) if empty and template available
   const existingNotifs = await fetchNotifications(true);
-  if (existingNotifs.length === 0) {
-    const first = DEMO_NOTIFICATIONS[0];
+  const first = DEMO_NOTIFICATIONS[0];
+  if (existingNotifs.length === 0 && first) {
     await createNotification({
       recipientId: uid,
       titleEs: first.titleEs,

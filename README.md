@@ -1,6 +1,6 @@
 # JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION
 
-Plataforma web corporativa oficial asociada a **https://www.ellohiwmuniversal.studio.com** (*Squarespace Profile ID: `69ba479c0819913c6e5ab3cd`*).
+Plataforma web corporativa oficial asociada a **https://journeyellohiwmuniversalessencecorporation.cosmic** (*Squarespace Profile ID: `69ba479c0819913c6e5ab3cd`*).
 
 ## Estructura del Proyecto
 
@@ -32,7 +32,7 @@ Plataforma web corporativa oficial asociada a **https://www.ellohiwmuniversal.st
 Copie `.env.example` y configure las variables requeridas en su entorno de despliegue:
 
 - `GEMINI_API_KEY`: Clave del servidor para el Asistente Virtual de Bienestar (`POST /api/wellness-assistant`).
-- `APP_URL`: URL pública de despliegue (por ejemplo, `https://www.ellohiwmuniversal.studio.com`).
+- `APP_URL`: URL pública de despliegue (por ejemplo, `https://journeyellohiwmuniversalessencecorporation.cosmic`).
 - `PORT`: Puerto HTTP del servidor (por defecto `3000`).
 
 ## Comandos de Producción
@@ -53,5 +53,5 @@ NODE_ENV=production npm start
 
 ## Salud y Verificación
 
-- `GET /api/health` responde con estado JSON (`{ "ok": true, "domain": "www.ellohiwmuniversal.studio.com" }`).
+- `GET /api/health` responde con estado JSON (`{ "ok": true, "domain": "journeyellohiwmuniversalessencecorporation.cosmic" }`).
 - En producción, el servidor sirve `dist/` con cabeceras de seguridad estándar, caché optimizada para recursos compilados y respaldo SPA para cualquier ruta web.

@@ -1,6 +1,8 @@
 export type Language = 'es' | 'en';
 export type ThemeMode = 'dark' | 'light' | 'kai';
-export type AppView = 'public' | 'login' | 'admin';
+export type DisplayScaleMode = 'auto' | 'compact' | 'standard' | 'large';
+export type ViewportProfile = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'ultra';
+export type AppView = 'presentation' | 'public' | 'login' | 'admin';
 
 export type UserRole = 'admin' | 'editor' | 'member';
 export type UserStatus = 'active' | 'inactive';
@@ -122,6 +124,7 @@ export interface BrandAssets {
 
 export type AdminModuleId =
   | 'dashboard'
+  | 'unified-hub'
   | 'wellness-ai'
   | 'users'
   | 'projects'
@@ -129,7 +132,19 @@ export type AdminModuleId =
   | 'cms'
   | 'notifications'
   | 'profile'
-  | 'settings';
+  | 'settings'
+  | 'domains'
+  | 'hosting'
+  | 'email'
+  | 'marketing'
+  | 'billing'
+  | 'ssl-certificate'
+  | 'dns-records'
+  | 'ellohiwmcorporation-payments'
+  | 'ellohiwmcorporation-financial-connections'
+  | 'ellohiwmcorporation-commerce'
+  | 'ellohiwmcorporation-store'
+  | 'ellohiwmcorporation-developers';
 
 export type WellnessFocusArea =
   | 'general'
@@ -149,11 +164,14 @@ export interface WellnessChatMessage {
 
 export type Backdrop3DRotationMode = 'harmonic' | 'orbit' | 'tilt' | 'paused';
 
+export type Backdrop3DVisualDensity = 'cinematic' | 'balanced' | 'performance';
+
 export interface Backdrop3DSettings {
   rotationMode: Backdrop3DRotationMode;
   speedMultiplier: number;
   rotationDirection: 1 | -1;
   depthExpansion: number;
   tiltIntensity: number;
+  visualDensity: Backdrop3DVisualDensity;
 }
 

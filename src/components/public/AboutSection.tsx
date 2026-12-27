@@ -1,42 +1,22 @@
 import { useState } from 'react';
 import {
-  Box,
-  ChevronLeft,
-  ChevronRight,
-  Eye,
-  EyeOff,
   Globe,
   Pencil,
   Presentation,
   ShieldCheck,
 } from 'lucide-react';
-import { BRAND, EMBLEM_SYMBOLIC_LAYERS, INSTITUTIONAL_CHARTER } from '../../config/brand';
+import { BRAND, INSTITUTIONAL_CHARTER } from '../../config/brand';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { dispatchOpenPresentation } from './CorporatePresentationModal';
-import { EmblemAnatomyModal } from './EmblemAnatomyModal';
 
 type ManifestoTab = 'all' | 'vision' | 'ethics';
 
 export function AboutSection() {
-  const { language, aboutContent, brandAssets, setView, setActiveModule, t } = useApp();
+  const { language, aboutContent, setView, setActiveModule, t } = useApp();
   const { isAuthenticated, isEditorOrAdmin } = useAuth();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [showInlineMarkers, setShowInlineMarkers] = useState(true);
-  const [emblemModalOpen, setEmblemModalOpen] = useState(false);
   const [failedBannerImgs, setFailedBannerImgs] = useState<Record<string, boolean>>({});
   const [manifestoTab, setManifestoTab] = useState<ManifestoTab>('all');
-
-  const activeLayer = EMBLEM_SYMBOLIC_LAYERS[selectedIndex] || EMBLEM_SYMBOLIC_LAYERS[0];
-  const logoSrc = brandAssets.primaryLogoUrl || BRAND.officialLogoPath;
-
-  const handlePrevLayer = () =>
-    setSelectedIndex(
-      (prev) => (prev - 1 + EMBLEM_SYMBOLIC_LAYERS.length) % EMBLEM_SYMBOLIC_LAYERS.length
-    );
-
-  const handleNextLayer = () =>
-    setSelectedIndex((prev) => (prev + 1) % EMBLEM_SYMBOLIC_LAYERS.length);
 
   const handleEdit = () => {
     setActiveModule('cms');
@@ -70,7 +50,7 @@ export function AboutSection() {
       aria-labelledby="heading-nosotros"
       className="py-16 lg:py-24 border-b border-[#061A40]/12 dark:border-[#D99A24]/20 section-veil-alt"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14 section-corporate-reveal">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="space-y-3 max-w-3xl">
@@ -106,17 +86,21 @@ export function AboutSection() {
         </div>
 
         {/* Cinematic Architectural Feature Banner for Institutional Identity */}
-        <figure className="relative rounded-2xl overflow-hidden border border-[#D99A24]/45 bg-[#041330] min-h-[260px] sm:min-h-[340px] lg:min-h-[380px]">
+        <figure className="relative rounded-2xl overflow-hidden border border-[#D99A24]/45 bg-[#041330] min-h-[280px] sm:min-h-[380px] lg:min-h-[440px]">
           {!failedBannerImgs.hq ? (
             <img
-              src={BRAND.media.heroArchitecture}
-              alt={`${BRAND.institutionalName} — ${BRAND.corporation}`}
+              src={BRAND.media.corporateTowerHeadquarters}
+              alt={
+                language === 'es'
+                  ? `Sede de ${BRAND.institutionalName}`
+                  : `Headquarters of ${BRAND.institutionalName}`
+              }
               referrerPolicy="no-referrer"
               onError={() => setFailedBannerImgs((prev) => ({ ...prev, hq: true }))}
-              className="w-full h-[260px] sm:h-[340px] lg:h-[380px] object-cover"
+              className="w-full h-[280px] sm:h-[380px] lg:h-[440px] object-cover object-[50%_68%]"
             />
           ) : (
-            <div className="w-full h-[260px] sm:h-[340px] lg:h-[380px] bg-gradient-to-br from-[#061A40] via-[#06489A]/45 to-[#041330]" />
+            <div className="w-full h-[280px] sm:h-[380px] lg:h-[440px] bg-gradient-to-br from-[#061A40] via-[#06489A]/45 to-[#041330]" />
           )}
           <div
             className="absolute inset-0 bg-gradient-to-r from-[#030E24]/92 via-[#030E24]/60 to-[#030E24]/20 pointer-events-none"
@@ -124,7 +108,7 @@ export function AboutSection() {
           />
           <figcaption className="absolute inset-0 p-6 sm:p-10 lg:p-12 flex flex-col justify-end max-w-2xl space-y-3">
             <span className="font-mono-tabular text-xs font-semibold tracking-[0.18em] uppercase text-[#FFD86A]">
-              {BRAND.institutionalName} · {BRAND.corporation}
+              {BRAND.institutionalName}
             </span>
             <p className="font-display text-2xl sm:text-3xl font-semibold text-[#F7F4E8] leading-snug">
               {BRAND.corporateMotto[language]}
@@ -142,7 +126,7 @@ export function AboutSection() {
               {t('about.presentationTitle')}
             </h3>
             <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-              I / VI
+              I / V
             </span>
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 text-[15px] leading-relaxed text-[#2B3D5E] dark:text-[#E2E6EE]">
@@ -169,7 +153,7 @@ export function AboutSection() {
                   {t('about.mission')}
                 </h3>
                 <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-                  II / VI
+                  II / V
                 </span>
               </div>
               <p className="text-[15px] leading-relaxed text-[#2B3D5E] dark:text-[#E2E6EE]">
@@ -207,7 +191,7 @@ export function AboutSection() {
                   {t('about.vision')}
                 </h3>
                 <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-                  III / VI
+                  III / V
                 </span>
               </div>
               <p className="text-[15px] leading-relaxed text-[#2B3D5E] dark:text-[#E2E6EE]">
@@ -236,7 +220,7 @@ export function AboutSection() {
               </h3>
             </div>
             <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-              V / VI
+              IV / V
             </span>
           </div>
 
@@ -270,68 +254,36 @@ export function AboutSection() {
           </div>
         </article>
 
-        {/* Editorial Visual Diptych bridging Governance & Purpose */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-          <figure className="md:col-span-7 relative rounded-2xl overflow-hidden border border-[#D99A24]/35 bg-[#041330] aspect-[16/9]">
-            {!failedBannerImgs.heritage ? (
-              <img
-                src={BRAND.media.divisionAeterlumHeritage}
-                alt={language === 'es' ? 'Patrimonio arquitectónico y cultural ELLOHIWM' : 'ELLOHIWM architectural and cultural heritage'}
-                referrerPolicy="no-referrer"
-                onError={() => setFailedBannerImgs((prev) => ({ ...prev, heritage: true }))}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#061A40] to-[#06489A]/40" />
-            )}
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[#030E24]/88 via-[#030E24]/20 to-transparent pointer-events-none"
-              aria-hidden="true"
+        {/* Editorial Visual Feature bridging Governance & Purpose */}
+        <figure className="relative rounded-2xl overflow-hidden border border-[#D99A24]/35 bg-[#041330] aspect-[16/9] sm:aspect-[21/9]">
+          {!failedBannerImgs.wing ? (
+            <img
+              src={BRAND.media.corporateWing}
+              alt={language === 'es' ? 'Ala ejecutiva y gobierno corporativo' : 'Executive wing and corporate governance'}
+              referrerPolicy="no-referrer"
+              onError={() => setFailedBannerImgs((prev) => ({ ...prev, wing: true }))}
+              className="w-full h-full object-cover"
             />
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-6 space-y-1">
-              <p className="font-display text-base sm:text-lg font-semibold text-[#F7F4E8]">
-                {language === 'es'
-                  ? 'Arquitectura de legado, sabiduría y coherencia'
-                  : 'Architecture of legacy, wisdom, and coherence'}
-              </p>
-              <p className="text-xs text-[#C9CCD0]">
-                {language === 'es'
-                  ? 'Identidad compartida entre todas las divisiones corporativas'
-                  : 'Shared identity across every corporate division'}
-              </p>
-            </figcaption>
-          </figure>
-
-          <figure className="md:col-span-5 relative rounded-2xl overflow-hidden border border-[#D99A24]/35 bg-[#041330] aspect-[16/9] md:aspect-auto md:min-h-full">
-            {!failedBannerImgs.wing ? (
-              <img
-                src={BRAND.media.corporateWing}
-                alt={language === 'es' ? 'Ala ejecutiva y gobierno corporativo' : 'Executive wing and corporate governance'}
-                referrerPolicy="no-referrer"
-                onError={() => setFailedBannerImgs((prev) => ({ ...prev, wing: true }))}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-[#061A40] to-[#06489A]/40" />
-            )}
-            <div
-              className="absolute inset-0 bg-gradient-to-t from-[#030E24]/88 via-[#030E24]/20 to-transparent pointer-events-none"
-              aria-hidden="true"
-            />
-            <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-6 space-y-1">
-              <p className="font-display text-base sm:text-lg font-semibold text-[#F7F4E8]">
-                {language === 'es'
-                  ? 'Gobierno institucional transparente'
-                  : 'Transparent institutional governance'}
-              </p>
-              <p className="text-xs text-[#C9CCD0]">
-                {language === 'es'
-                  ? 'Dirección estratégica y responsabilidad sostenible'
-                  : 'Strategic direction and sustainable stewardship'}
-              </p>
-            </figcaption>
-          </figure>
-        </div>
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-[#061A40] to-[#06489A]/40" />
+          )}
+          <div
+            className="absolute inset-0 bg-gradient-to-t from-[#030E24]/88 via-[#030E24]/25 to-transparent pointer-events-none"
+            aria-hidden="true"
+          />
+          <figcaption className="absolute bottom-0 inset-x-0 p-5 sm:p-7 space-y-1">
+            <p className="font-display text-lg sm:text-xl font-semibold text-[#F7F4E8]">
+              {language === 'es'
+                ? 'Gobierno institucional transparente'
+                : 'Transparent institutional governance'}
+            </p>
+            <p className="text-xs sm:text-sm text-[#C9CCD0]">
+              {language === 'es'
+                ? 'Dirección estratégica y responsabilidad sostenible'
+                : 'Strategic direction and sustainable stewardship'}
+            </p>
+          </figcaption>
+        </figure>
 
         {/* VI. Declaración de Propósito Corporativo */}
         <article className="rounded-xl p-6 sm:p-8 lg:p-10 surface-card-gold space-y-6">
@@ -345,7 +297,7 @@ export function AboutSection() {
               </h3>
             </div>
             <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-              VI / VI
+              V / V
             </span>
           </div>
 
@@ -358,20 +310,6 @@ export function AboutSection() {
               <p>{purposeParagraphs[2]}</p>
               <p>{purposeParagraphs[3]}</p>
             </div>
-          </div>
-
-          <div className="pt-5 border-t border-[#061A40]/12 dark:border-[#D99A24]/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <p className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                {BRAND.institutionalName}
-              </p>
-              <p className="text-sm italic text-[#8A5510] dark:text-[#FFD86A]">
-                {BRAND.corporateMotto[language]}
-              </p>
-            </div>
-            <p className="text-xs sm:text-sm font-semibold tracking-[0.04em] text-[#06489A] dark:text-[#F7F4E8]">
-              {BRAND.purposeTagline[language]}
-            </p>
           </div>
         </article>
 
@@ -528,190 +466,7 @@ export function AboutSection() {
             </footer>
           </blockquote>
         </article>
-
-        {/* Dedicated Interactive Official Emblem Symbolic Breakdown */}
-        <div
-          id="simbologia"
-          className="pt-10 border-t border-[#061A40]/12 dark:border-[#D99A24]/25 space-y-8 scroll-mt-24"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#8A5510] dark:text-[#FFD86A]">
-                {t('emblem.kicker')}
-              </p>
-              <h3 className="font-display text-2xl sm:text-3xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                {t('emblem.title')}
-              </h3>
-              <p className="text-sm sm:text-base text-[#2B3D5E] dark:text-[#C9CCD0] leading-relaxed">
-                {t('emblem.subtitle')}
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => setShowInlineMarkers((prev) => !prev)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 min-h-[42px] rounded-lg border border-[#061A40]/18 dark:border-[#C9CCD0]/22 hover:border-[#D99A24] text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate whitespace-nowrap cursor-pointer"
-              >
-                {showInlineMarkers ? (
-                  <>
-                    <EyeOff className="w-4 h-4" aria-hidden="true" />
-                    <span>{t('emblem.hideMarkers')}</span>
-                  </>
-                ) : (
-                  <>
-                    <Eye className="w-4 h-4" aria-hidden="true" />
-                    <span>{t('emblem.showMarkers')}</span>
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setEmblemModalOpen(true)}
-                className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[42px] rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 transition-corporate whitespace-nowrap cursor-pointer"
-              >
-                <Box className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-                <span>{t('emblem.openModal3d')}</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-            {/* Interactive Unaltered Official Emblem Canvas */}
-            <figure className="lg:col-span-5 flex flex-col justify-between gap-3">
-              <div className="relative aspect-square w-full rounded-xl overflow-hidden border border-[#D99A24]/55 bg-[#061A40]">
-                <img
-                  src={logoSrc}
-                  alt={`${BRAND.fullName} — ${BRAND.corporation}`}
-                  referrerPolicy="no-referrer"
-                  className="w-full h-full object-contain"
-                />
-
-                {showInlineMarkers &&
-                  EMBLEM_SYMBOLIC_LAYERS.map((layer, idx) => {
-                    const isActive = idx === selectedIndex;
-                    return (
-                      <button
-                        key={layer.id}
-                        type="button"
-                        onClick={() => setSelectedIndex(idx)}
-                        aria-label={`${layer.index}. ${language === 'es' ? layer.titleEs : layer.titleEn}`}
-                        aria-pressed={isActive}
-                        style={{ left: `${layer.x}%`, top: `${layer.y}%` }}
-                        className={`absolute -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full font-mono-tabular text-xs font-semibold flex items-center justify-center border transition-corporate cursor-pointer ${
-                          isActive
-                            ? 'bg-[#D99A24] text-[#061A40] border-[#F7F4E8] scale-110 shadow-md z-20'
-                            : 'bg-[#061A40]/85 text-[#FFD86A] border-[#D99A24]/80 hover:bg-[#06489A] hover:scale-105 z-10'
-                        }`}
-                      >
-                        {layer.number}
-                      </button>
-                    );
-                  })}
-              </div>
-              <figcaption className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-                {BRAND.fullName} · {BRAND.corporation} · {BRAND.corporateMotto[language]}
-              </figcaption>
-            </figure>
-
-            {/* Interactive Symbolic Layers Explorer & Readout */}
-            <div className="lg:col-span-7 flex flex-col justify-between gap-6">
-              {/* Selected Layer Readout */}
-              <div className="rounded-xl p-6 sm:p-7 surface-card-gold space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-mono-tabular text-[#8A5510] dark:text-[#FFD86A]">
-                    {t('emblem.layerOf')} {activeLayer.index} / 0{EMBLEM_SYMBOLIC_LAYERS.length}
-                  </span>
-                  <span className="text-[#536480] dark:text-[#C9CCD0]">
-                    {language === 'es' ? activeLayer.categoryEs : activeLayer.categoryEn}
-                  </span>
-                </div>
-
-                <h4 className="font-display text-xl sm:text-2xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                  {language === 'es' ? activeLayer.titleEs : activeLayer.titleEn}
-                </h4>
-
-                <p className="text-sm sm:text-[15px] leading-relaxed text-[#2B3D5E] dark:text-[#C9CCD0]">
-                  {language === 'es' ? activeLayer.meaningEs : activeLayer.meaningEn}
-                </p>
-
-                <div className="pt-3 flex flex-wrap items-center justify-between gap-4 border-t border-[#061A40]/10 dark:border-[#C9CCD0]/12">
-                  <div className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-                    <span>{t('emblem.paletteLabel')}: </span>
-                    <strong className="font-medium text-[#061A40] dark:text-[#FFD86A]">
-                      {language === 'es' ? activeLayer.paletteRefEs : activeLayer.paletteRefEn}
-                    </strong>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={handlePrevLayer}
-                      aria-label={t('emblem.previous')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 hover:border-[#D99A24] text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer"
-                    >
-                      <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>{t('emblem.previous')}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleNextLayer}
-                      aria-label={t('emblem.next')}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] border border-[#D99A24]/60 text-xs font-medium transition-corporate cursor-pointer"
-                    >
-                      <span>{t('emblem.next')}</span>
-                      <ChevronRight className="w-3.5 h-3.5 text-[#FFD86A]" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-
-              {/* 8-Layer Interactive Selector Grid */}
-              <div className="space-y-2">
-                <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-                  {t('emblem.selectHint')}
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {EMBLEM_SYMBOLIC_LAYERS.map((layer, idx) => {
-                    const isActive = idx === selectedIndex;
-                    return (
-                      <button
-                        key={layer.id}
-                        type="button"
-                        onClick={() => setSelectedIndex(idx)}
-                        aria-pressed={isActive}
-                        className={`text-left px-4 py-3 rounded-lg transition-corporate flex items-baseline gap-3 cursor-pointer ${
-                          isActive
-                            ? 'bg-[#06489A] text-[#F7F4E8] border border-[#D99A24]/70'
-                            : 'surface-card hover:border-[#D99A24]/55 text-[#061A40] dark:text-[#F7F4E8]'
-                        }`}
-                      >
-                        <span
-                          className={`font-mono-tabular text-xs shrink-0 ${
-                            isActive ? 'text-[#FFD86A]' : 'text-[#8A5510] dark:text-[#FFD86A]'
-                          }`}
-                        >
-                          {layer.index}
-                        </span>
-                        <span className="text-sm font-medium leading-snug">
-                          {language === 'es' ? layer.titleEs : layer.titleEn}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
-
-      <EmblemAnatomyModal
-        open={emblemModalOpen}
-        initialLayerId={activeLayer.id}
-        onClose={() => setEmblemModalOpen(false)}
-      />
     </section>
   );
 }

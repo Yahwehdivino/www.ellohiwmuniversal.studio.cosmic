@@ -10,21 +10,21 @@ import {
 
 export const DEMO_ABOUT_CONTENT: CorporateAboutContent = {
   missionEs:
-    'Desarrollar productos, servicios, tecnologías y experiencias de excelencia que contribuyan al bienestar humano, integrando innovación, belleza, creatividad, conocimiento y responsabilidad social. ELLOHIWM UNIVERSAL ESSENCE tiene como misión transformar ideas con propósito en iniciativas empresariales capaces de generar valor económico, cultural y humano, promoviendo una cultura organizativa basada en la integridad, la compasión y el respeto por la vida.',
+    'Desarrollar productos, servicios, tecnologías y experiencias de excelencia que contribuyan al bienestar humano, integrando innovación, belleza, creatividad, conocimiento y responsabilidad social. ELLOHIWM® UNIVERSAL ESSENCE CORPORATION tiene como misión transformar ideas con propósito en iniciativas empresariales capaces de generar valor económico, cultural y humano, promoviendo una cultura organizativa basada en la integridad, la compasión y el respeto por la vida.',
   missionEn:
-    'To develop products, services, technologies, and experiences of excellence that contribute to human well-being, integrating innovation, beauty, creativity, knowledge, and social responsibility. ELLOHIWM UNIVERSAL ESSENCE transforms purposeful ideas into business initiatives capable of generating economic, cultural, and human value, fostering an organizational culture grounded in integrity, compassion, and respect for life.',
+    'To develop products, services, technologies, and experiences of excellence that contribute to human well-being, integrating innovation, beauty, creativity, knowledge, and social responsibility. ELLOHIWM® UNIVERSAL ESSENCE CORPORATION transforms purposeful ideas into business initiatives capable of generating economic, cultural, and human value, fostering an organizational culture grounded in integrity, compassion, and respect for life.',
   visionEs:
-    'Consolidar ELLOHIWM UNIVERSAL ESSENCE como una corporación internacional reconocida por su capacidad de integrar excelencia empresarial, innovación, creatividad y propósito humano. La organización aspira a desarrollar un conjunto de marcas y divisiones con identidad propia, capaces de alcanzar una presencia competitiva en sus respectivos sectores y contribuir positivamente a la sociedad. Su visión a largo plazo consiste en construir un legado institucional caracterizado por la calidad de sus creaciones, la solidez de su organización, la responsabilidad de sus decisiones y el impacto positivo de sus iniciativas.',
+    'Consolidar ELLOHIWM® UNIVERSAL ESSENCE CORPORATION como una corporación internacional reconocida por su capacidad de integrar excelencia empresarial, innovación, creatividad y propósito humano. La organización aspira a desarrollar un conjunto de marcas y divisiones con identidad propia, capaces de alcanzar una presencia competitiva en sus respectivos sectores y contribuir positivamente a la sociedad. Su visión a largo plazo consiste en construir un legado institucional caracterizado por la calidad de sus creaciones, la solidez de su organización, la responsabilidad de sus decisiones y el impacto positivo de sus iniciativas.',
   visionEn:
-    'To establish ELLOHIWM UNIVERSAL ESSENCE as an international corporation recognized for integrating business excellence, innovation, creativity, and human purpose. The organization aspires to build a portfolio of distinctive brands and divisions capable of competing in their respective sectors while contributing positively to society, forging an enduring legacy defined by quality, organizational solidity, responsible decisions, and meaningful impact.',
+    'To establish ELLOHIWM® UNIVERSAL ESSENCE CORPORATION as an international corporation recognized for integrating business excellence, innovation, creativity, and human purpose. The organization aspires to build a portfolio of distinctive brands and divisions capable of competing in their respective sectors while contributing positively to society, forging an enduring legacy defined by quality, organizational solidity, responsible decisions, and meaningful impact.',
   valuesEs:
     'Integridad y transparencia · Responsabilidad financiera · Cumplimiento normativo · Protección de la propiedad intelectual · Calidad y excelencia operativa · Respeto a los derechos humanos · Responsabilidad ambiental · Innovación y mejora continua.',
   valuesEn:
     'Integrity and transparency · Financial responsibility · Regulatory compliance · Intellectual property protection · Operational quality and excellence · Respect for human rights · Environmental responsibility · Innovation and continuous improvement.',
   historyEs:
-    'ELLOHIWM UNIVERSAL ESSENCE se concibe como una corporación multidivisional de proyección internacional que integra actividades comerciales, tecnológicas, creativas, de bienestar y humanitarias mediante una estructura organizativa orientada al desarrollo sostenible, la generación de valor y el servicio a la humanidad.',
+    'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION se concibe como una corporación multidivisional de proyección internacional que integra actividades comerciales, tecnológicas, creativas, de bienestar y humanitarias mediante una estructura organizativa orientada al desarrollo sostenible, la generación de valor y el servicio a la humanidad.',
   historyEn:
-    'ELLOHIWM UNIVERSAL ESSENCE is conceived as an international multidivisional corporation integrating commercial, technological, creative, wellness, and humanitarian activities through an organizational structure dedicated to sustainable development, value creation, and service to humanity.',
+    'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION is conceived as an international multidivisional corporation integrating commercial, technological, creative, wellness, and humanitarian activities through an organizational structure dedicated to sustainable development, value creation, and service to humanity.',
   isDemo: false,
   updatedBy: 'institutional',
 };
@@ -66,8 +66,8 @@ export const CORPORATE_DIVISIONS: DivisionTemplate[] = [
     id: 'divine-maison',
     index: '01',
     code: 'DIV-LUX',
-    nameEs: 'ELLOHIWM DIVINE MAISON',
-    nameEn: 'ELLOHIWM DIVINE MAISON',
+    nameEs: 'ELLOHIWM DIVINE MAISON FASHION',
+    nameEn: 'ELLOHIWM DIVINE MAISON FASHION',
     subtitleEs: 'División de Perfumería, Moda y Lujo',
     subtitleEn: 'Perfumery, Fashion & Luxury Division',
     mottoEs: 'La esencia divina hecha creación.',
@@ -77,13 +77,13 @@ export const CORPORATE_DIVISIONS: DivisionTemplate[] = [
     summaryEn:
       'Flagship commercial division of the corporation specializing in author perfumery, designer fashion, accessories, and contemporary luxury experiences.',
     paragraphsEs: [
-      'ELLOHIWM DIVINE MAISON constituye la división comercial líder de la corporación, especializada en el desarrollo de productos y experiencias vinculados a la perfumería de autor, la moda, los accesorios y el lujo contemporáneo.',
-      'Su propuesta de valor integra diseño, calidad, creatividad e inspiración espiritual para desarrollar colecciones distintivas orientadas a un público que aprecia la exclusividad, la autenticidad y la excelencia.',
+      'ELLOHIWM DIVINE MAISON FASHION constituye la división comercial líder de la corporación, especializada en el desarrollo de productos y experiencias vinculados a la perfumería de autor, la moda, los accesorios y el lujo contemporáneo.',
+      'Su propuesta de valor integra diseño, calidad, creatividad e inspiración emocional para desarrollar colecciones distintivas orientadas a un público que aprecia la exclusividad, la autenticidad y la excelencia.',
       'La división aspira a posicionarse como una casa de lujo internacional, reconocida por su identidad artística, la calidad de sus productos y una filosofía de belleza asociada al significado y al propósito.',
     ],
     paragraphsEn: [
-      'ELLOHIWM DIVINE MAISON is the flagship commercial division of the corporation, dedicated to author perfumery, fashion, accessories, and contemporary luxury experiences.',
-      'Its value proposition unites design, craftsmanship, creativity, and spiritual inspiration to create distinctive collections for audiences who value exclusivity, authenticity, and excellence.',
+      'ELLOHIWM DIVINE MAISON FASHION is the flagship commercial division of the corporation, dedicated to author perfumery, fashion, accessories, and contemporary luxury experiences.',
+      'Its value proposition unites design, craftsmanship, creativity, and emotional inspiration to create distinctive collections for audiences who value exclusivity, authenticity, and excellence.',
       'The division aspires to establish itself as an international luxury house recognized for artistic identity, enduring quality, and a philosophy of beauty anchored in meaning and purpose.',
     ],
     scopeHeadingEs: 'Áreas estratégicas',
@@ -202,16 +202,16 @@ export const CORPORATE_DIVISIONS: DivisionTemplate[] = [
     mottoEs: 'Donde florece el amor, renace la esperanza.',
     mottoEn: 'Where love flourishes, hope is reborn.',
     summaryEs:
-      'Dimensión humanitaria de ELLOHIWM UNIVERSAL ESSENCE orientada a la solidaridad, el acompañamiento y el apoyo a niños, mujeres y familias en situaciones de vulnerabilidad.',
+      'Dimensión humanitaria de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION orientada a la solidaridad, el acompañamiento y el apoyo a niños, mujeres y familias en situaciones de vulnerabilidad.',
     summaryEn:
-      'The humanitarian pillar of ELLOHIWM UNIVERSAL ESSENCE dedicated to solidarity, accompaniment, and support for children, women, and families facing vulnerability.',
+      'The humanitarian pillar of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION dedicated to solidarity, accompaniment, and support for children, women, and families facing vulnerability.',
     paragraphsEs: [
-      'MARGARITA UNIVERSAL HOPE FOUNDATION representa la dimensión humanitaria de ELLOHIWM UNIVERSAL ESSENCE.',
+      'MARGARITA UNIVERSAL HOPE FOUNDATION representa la dimensión humanitaria de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
       'Su propósito es promover iniciativas de solidaridad, acompañamiento y apoyo dirigidas a niños, mujeres y familias que atraviesan situaciones de vulnerabilidad, enfermedad o dificultades personales y sociales.',
       'La fundación aspira a desarrollar programas que fortalezcan la dignidad humana, el acceso a recursos de apoyo y la colaboración con comunidades y organizaciones especializadas. Su actividad estará orientada por principios de compasión, transparencia, responsabilidad y respeto.',
     ],
     paragraphsEn: [
-      'MARGARITA UNIVERSAL HOPE FOUNDATION represents the humanitarian dimension of ELLOHIWM UNIVERSAL ESSENCE.',
+      'MARGARITA UNIVERSAL HOPE FOUNDATION represents the humanitarian dimension of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
       'Its purpose is to advance solidarity, accompaniment, and support initiatives for children, women, and families experiencing vulnerability, illness, or personal and social hardship.',
       'The foundation develops programs that uphold human dignity, expand access to support resources, and partner with communities and specialized organizations under principles of compassion, transparency, accountability, and respect.',
     ],
@@ -307,51 +307,6 @@ export const CORPORATE_DIVISIONS: DivisionTemplate[] = [
     imageKey: 'divisionCelestiarStudios',
     accent: 'blue',
   },
-  {
-    id: 'aeterlum',
-    index: '06',
-    code: 'DIV-AET',
-    nameEs: 'ELLOHIWM AETERLUM',
-    nameEn: 'ELLOHIWM AETERLUM',
-    subtitleEs: 'División de Identidad Espiritual y Patrimonio Cultural',
-    subtitleEn: 'Spiritual Identity & Cultural Heritage Division',
-    mottoEs: 'Una luz eterna. Un propósito universal.',
-    mottoEn: 'An eternal light. A universal purpose.',
-    summaryEs:
-      'División responsable de preservar, desarrollar y comunicar el patrimonio filosófico, espiritual y cultural de ELLOHIWM UNIVERSAL ESSENCE y velar por la coherencia institucional entre divisiones.',
-    summaryEn:
-      'Division responsible for preserving, developing, and communicating the philosophical, spiritual, and cultural heritage of ELLOHIWM UNIVERSAL ESSENCE across all divisions.',
-    paragraphsEs: [
-      'ELLOHIWM AETERLUM es la división responsable de preservar, desarrollar y comunicar el patrimonio filosófico, espiritual y cultural de ELLOHIWM UNIVERSAL ESSENCE.',
-      'Su propósito es promover la coherencia entre los principios fundacionales de la corporación y su expresión institucional, mediante iniciativas culturales, educativas y creativas.',
-      'La división contribuirá a mantener una identidad compartida, basada en el respeto a la diversidad, la dignidad humana, la conciencia, la sabiduría y el servicio.',
-    ],
-    paragraphsEn: [
-      'ELLOHIWM AETERLUM preserves, develops, and communicates the philosophical, spiritual, and cultural heritage of ELLOHIWM UNIVERSAL ESSENCE.',
-      'Its mission is to uphold coherence between the corporation’s founding principles and its institutional expression through cultural, educational, and creative initiatives.',
-      'The division fosters a shared identity rooted in respect for diversity, human dignity, awareness, wisdom, and service.',
-    ],
-    scopeHeadingEs: 'Áreas estratégicas',
-    scopeHeadingEn: 'Strategic Areas',
-    scopeEs: [
-      'Identidad y filosofía institucional',
-      'Patrimonio cultural y simbólico',
-      'Contenidos educativos e inspiracionales',
-      'Desarrollo de iniciativas culturales',
-      'Preservación de los principios fundacionales',
-      'Coherencia de identidad entre las divisiones',
-    ],
-    scopeEn: [
-      'Institutional identity and philosophy',
-      'Cultural and symbolic heritage',
-      'Educational and inspirational content',
-      'Cultural initiatives development',
-      'Preservation of founding principles',
-      'Identity coherence across divisions',
-    ],
-    imageKey: 'divisionAeterlumHeritage',
-    accent: 'silver',
-  },
 ];
 
 export interface TechnologyProgram {
@@ -420,9 +375,9 @@ export const DEMO_TECHNOLOGY_PROGRAMS: TechnologyProgram[] = [
     categoryEs: 'ELLOHIWM EssenceTech · Arquitectura Modular',
     categoryEn: 'ELLOHIWM EssenceTech · Modular Architecture',
     descriptionEs:
-      'Infraestructura modular que articula la gestión administrativa, el gobierno documental, las divisiones corporativas y la identidad visual de ELLOHIWM UNIVERSAL ESSENCE.',
+      'Infraestructura modular que articula la gestión administrativa, el gobierno documental, las divisiones corporativas y la identidad visual de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
     descriptionEn:
-      'Modular digital infrastructure unifying administrative governance, document vaults, corporate divisions, and the visual identity of ELLOHIWM UNIVERSAL ESSENCE.',
+      'Modular digital infrastructure unifying administrative governance, document vaults, corporate divisions, and the visual identity of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
     capabilitiesEs: [
       'Control de acceso por roles',
       'Registro modular extensible',
@@ -442,10 +397,10 @@ export const DEMO_SERVICES: CorporateService[] = [
     titleEs: 'Alta Perfumería, Moda y Experiencias de Lujo',
     titleEn: 'Haute Perfumery, Fashion & Luxury Experiences',
     descriptionEs:
-      'Desarrollo de fragancias exclusivas de autor, colecciones de diseño, joyería, accesorios y experiencias sensoriales personalizadas bajo el sello de ELLOHIWM DIVINE MAISON.',
+      'Desarrollo de fragancias exclusivas de autor, colecciones de diseño, joyería, accesorios y experiencias sensoriales personalizadas bajo el sello de ELLOHIWM DIVINE MAISON FASHION.',
     descriptionEn:
-      'Creation of exclusive author fragrances, designer collections, jewelry, accessories, and bespoke sensory experiences under ELLOHIWM DIVINE MAISON.',
-    division: 'ELLOHIWM DIVINE MAISON',
+      'Creation of exclusive author fragrances, designer collections, jewelry, accessories, and bespoke sensory experiences under ELLOHIWM DIVINE MAISON FASHION.',
+    division: 'ELLOHIWM DIVINE MAISON FASHION',
     active: true,
     order: 1,
     isDemo: false,
@@ -507,20 +462,6 @@ export const DEMO_SERVICES: CorporateService[] = [
     isDemo: false,
     createdBy: 'institutional',
   },
-  {
-    id: 'srv-aeterlum',
-    titleEs: 'Patrimonio Cultural, Identidad y Coherencia Institucional',
-    titleEn: 'Cultural Heritage, Identity & Institutional Coherence',
-    descriptionEs:
-      'Preservación del patrimonio filosófico y simbólico, desarrollo de contenidos educativos e inspiracionales y alineación de identidad entre todas las divisiones.',
-    descriptionEn:
-      'Preservation of philosophical and symbolic heritage, development of educational and inspirational content, and identity alignment across all divisions.',
-    division: 'ELLOHIWM AETERLUM',
-    active: true,
-    order: 6,
-    isDemo: false,
-    createdBy: 'institutional',
-  },
 ];
 
 export interface ExecutiveCouncilSeat {
@@ -542,14 +483,14 @@ export const EXECUTIVE_COUNCIL_SEATS: ExecutiveCouncilSeat[] = [
     index: '01',
     leaderNameEs: 'Journey Peña González',
     leaderNameEn: 'Journey Peña González',
-    seatEs: 'Director CEO y Presidente',
-    seatEn: 'CEO & President',
-    scopeEs: 'ELLOHIWM UNIVERSAL ESSENCE · Dirección General',
-    scopeEn: 'ELLOHIWM UNIVERSAL ESSENCE · Executive Office',
+    seatEs: 'CEO y GEO (Director Ejecutivo Global)',
+    seatEn: 'CEO & Global Executive Officer (GEO)',
+    scopeEs: 'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION · Dirección General',
+    scopeEn: 'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION · Executive Office',
     mandateEs:
-      'Lidera la dirección ejecutiva, la visión global y el propósito fundador de ELLOHIWM UNIVERSAL ESSENCE, coordinando estratégicamente el crecimiento y la coherencia de todas las divisiones corporativas.',
+      'Lidera la dirección ejecutiva, la visión global y el propósito fundador de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION, coordinando estratégicamente el crecimiento y la coherencia de todas las divisiones corporativas.',
     mandateEn:
-      'Leads the executive direction, global vision, and founding purpose of ELLOHIWM UNIVERSAL ESSENCE, strategically guiding growth and alignment across all corporate divisions.',
+      'Leads the executive direction, global vision, and founding purpose of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION, strategically guiding growth and alignment across all corporate divisions.',
   },
   {
     id: 'vice-president',
@@ -614,12 +555,12 @@ export const EXECUTIVE_COUNCIL_SEATS: ExecutiveCouncilSeat[] = [
     leaderNameEn: 'Clara de las Mercedes Hernández Riverol',
     seatEs: 'Directora de Perfumes (Parfums)',
     seatEn: 'Director of Perfumery (Parfums)',
-    scopeEs: 'ELLOHIWM DIVINE MAISON · Alta Perfumería',
-    scopeEn: 'ELLOHIWM DIVINE MAISON · Haute Parfumerie',
+    scopeEs: 'ELLOHIWM DIVINE MAISON FASHION · Alta Perfumería',
+    scopeEn: 'ELLOHIWM DIVINE MAISON FASHION · Haute Parfumerie',
     mandateEs:
-      'Lidera la dirección creativa y olfativa de la línea de alta perfumería y fragancias exclusivas de ELLOHIWM DIVINE MAISON, uniendo arte, distinción e inspiración espiritual.',
+      'Lidera la dirección creativa y olfativa de la línea de alta perfumería y fragancias exclusivas de ELLOHIWM DIVINE MAISON FASHION, uniendo arte, distinción e inspiración emocional.',
     mandateEn:
-      'Leads the creative and olfactory direction of ELLOHIWM DIVINE MAISON haute parfumerie and signature fragrances, uniting artistry, distinction, and spiritual inspiration.',
+      'Leads the creative and olfactory direction of ELLOHIWM DIVINE MAISON FASHION haute parfumerie and signature fragrances, uniting artistry, distinction, and emotional inspiration.',
   },
 ];
 
@@ -629,6 +570,12 @@ export type FoundationGalleryTopic =
   | 'recreation'
   | 'dignity-care';
 
+export interface HeadquartersStructureTier {
+  level: string;
+  areaEs: string;
+  areaEn: string;
+}
+
 export interface GalleryPhotoItem {
   id: string;
   index: string;
@@ -637,6 +584,7 @@ export interface GalleryPhotoItem {
     | 'corporateWing'
     | 'heroArchitecture'
     | 'globalStrategy'
+    | 'corporateTowerHeadquarters'
     | 'foundationRehab'
     | 'foundationClownsMusic'
     | 'foundationWomenSalon'
@@ -644,7 +592,8 @@ export interface GalleryPhotoItem {
     | 'foundationBotanicalExcursion'
     | 'foundationClownMagic'
     | 'foundationArtCrafts'
-    | 'foundationCoastalPicnic';
+    | 'foundationCoastalPicnic'
+    | 'foundationMiraclesSeal';
   titleEs: string;
   titleEn: string;
   categoryEs: string;
@@ -655,6 +604,7 @@ export interface GalleryPhotoItem {
   topic?: FoundationGalleryTopic;
   audienceEs?: string;
   audienceEn?: string;
+  structureTiers?: HeadquartersStructureTier[];
 }
 
 export const CORPORATE_PHOTO_SESSION: GalleryPhotoItem[] = [
@@ -698,17 +648,39 @@ export const CORPORATE_PHOTO_SESSION: GalleryPhotoItem[] = [
       'Executive environment where financial oversight, global partnerships, and division impact reviews are conducted.',
   },
   {
-    id: 'corp-photo-4',
+    id: 'corp-photo-5',
     index: '04',
-    imageKey: 'heroArchitecture',
-    titleEs: 'Sede Matriz Universal Essence',
-    titleEn: 'Universal Essence Headquarters',
-    categoryEs: 'Arquitectura Corporativa',
-    categoryEn: 'Corporate Architecture',
+    imageKey: 'corporateTowerHeadquarters',
+    titleEs: 'Estructura de la Sede de la Corporations',
+    titleEn: 'Structure of the Corporations Headquarters',
+    categoryEs: 'Sede de la Corporations · Torre Ejecutiva',
+    categoryEn: 'Corporations Headquarters · Executive Tower',
     captionEs:
-      'Fachada institucional de referencia concebida bajo los valores de solidez, claridad estética y proyección internacional.',
+      'Torre emblemática de gran altura proyectada como Sede de la Corporations para integrar en una sola arquitectura vertical la presidencia global, las divisiones estratégicas, la diplomacia corporativa y la Fundación de los Milagros.',
     captionEn:
-      'Institutional reference headquarters conceived around structural solidity, aesthetic clarity, and global presence.',
+      'Monumental high-rise tower conceived as the Headquarters of the Corporations, uniting global presidency, strategic divisions, corporate diplomacy, and the Foundation of Miracles inside one vertical landmark.',
+    structureTiers: [
+      {
+        level: 'Niveles 41–50',
+        areaEs: 'Presidencia Global, CEO / GEO y Consejo Directivo',
+        areaEn: 'Global Presidency, CEO / GEO & Executive Council',
+      },
+      {
+        level: 'Niveles 26–40',
+        areaEs: 'Dirección Financiera, Jurídica y Propiedad Intelectual',
+        areaEn: 'Financial Oversight, Legal Affairs & Intellectual Property',
+      },
+      {
+        level: 'Niveles 11–25',
+        areaEs: 'Divisiones Corporativas: Divine, Wellness, Celestiar, Aeterlum y EssenceTech',
+        areaEn: 'Corporate Divisions: Divine, Wellness, Celestiar, Aeterlum & EssenceTech',
+      },
+      {
+        level: 'Niveles 01–10',
+        areaEs: 'Atrio Principal, Diplomacia Internacional y Sede de la Fundación de los Milagros',
+        areaEn: 'Main Atrium, International Diplomacy & Foundation of Miracles Office',
+      },
+    ],
   },
 ];
 
@@ -898,89 +870,9 @@ export const FOUNDATION_MIRACLE_GALLERY: GalleryPhotoItem[] = [
   },
 ];
 
-export const DEMO_PROJECTS: CorporateProject[] = [
-  {
-    id: 'demo-prj-1',
-    name: 'Ecosistema Essence App & Essence Band (Demostración)',
-    code: 'EUE-TECH-01',
-    division: 'ELLOHIWM EssenceTech',
-    description:
-      'Arquitectura digital y experiencia personalizada de bienestar con enfoque en privacidad y accesibilidad.',
-    status: 'active',
-    progress: 75,
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-  {
-    id: 'demo-prj-2',
-    name: 'Colección Inaugural de Alta Perfumería (Demostración)',
-    code: 'EUE-LUX-02',
-    division: 'ELLOHIWM DIVINE MAISON',
-    description:
-      'Definición creativa, identidad sensorial y estándares de excelencia para la línea inaugural de fragancias de autor.',
-    status: 'review',
-    progress: 88,
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-  {
-    id: 'demo-prj-3',
-    name: 'Marco de Programas Hope Kids & Hope Women (Demostración)',
-    code: 'EUE-HOPE-03',
-    division: 'MARGARITA UNIVERSAL HOPE FOUNDATION',
-    description:
-      'Estructuración de protocolos de acompañamiento comunitario, transparencia financiera y alianzas solidarias.',
-    status: 'planning',
-    progress: 45,
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-];
+export const DEMO_PROJECTS: CorporateProject[] = [];
 
-export const DEMO_DOCUMENTS: CorporateDocument[] = [
-  {
-    id: 'demo-doc-1',
-    title: 'Identidad y Estructura Institucional Corporativa (Referencia)',
-    category: 'governance',
-    summary:
-      'Documento marco de misión, visión, seis divisiones corporativas, principios de gobierno y declaración de propósito.',
-    referenceUrl: 'https://example.org/ellohiwm/identidad-institucional',
-    version: '1.0',
-    accessLevel: 'public',
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-  {
-    id: 'demo-doc-2',
-    title: 'Normas de Preservación del Emblema Oficial (Referencia)',
-    category: 'branding',
-    summary:
-      'Directrices de ELLOHIWM AETERLUM para resguardar las proporciones, colores y simbología del emblema oficial.',
-    referenceUrl: 'https://example.org/ellohiwm/patrimonio-simbolico',
-    version: '1.0',
-    accessLevel: 'public',
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-  {
-    id: 'demo-doc-3',
-    title: 'Principios de Gobierno Corporativo y Cumplimiento (Referencia)',
-    category: 'legal',
-    summary:
-      'Lineamientos de integridad, responsabilidad financiera, protección de propiedad intelectual y cumplimiento normativo.',
-    referenceUrl: 'https://example.org/ellohiwm/gobierno-corporativo',
-    version: '1.0',
-    accessLevel: 'confidential',
-    ownerId: 'demo-admin',
-    ownerName: 'Administración Demo',
-    isDemo: true,
-  },
-];
+export const DEMO_DOCUMENTS: CorporateDocument[] = [];
 
 export const DEMO_USERS: UserProfile[] = [
   {
@@ -997,7 +889,7 @@ export const DEMO_USERS: UserProfile[] = [
     displayName: 'Patrimonio e Identidad (Demo)',
     email: 'demo.editor@example.org',
     role: 'editor',
-    department: 'ELLOHIWM AETERLUM',
+    department: 'Identidad y Comunicación Institucional',
     status: 'active',
     language: 'es',
   },
@@ -1012,34 +904,7 @@ export const DEMO_USERS: UserProfile[] = [
   },
 ];
 
-export const DEMO_NOTIFICATIONS: UserNotification[] = [
-  {
-    id: 'demo-ntf-1',
-    recipientId: 'demo-admin',
-    titleEs: 'Estructura institucional de 6 divisiones publicada',
-    titleEn: '6-division institutional charter published',
-    messageEs:
-      'La identidad corporativa, la misión, la visión, los principios de gobierno y las seis divisiones oficiales están integrados en la plataforma.',
-    messageEn:
-      'Corporate identity, mission, vision, governance principles, and all six official divisions are integrated across the platform.',
-    type: 'update',
-    read: false,
-    isDemo: true,
-  },
-  {
-    id: 'demo-ntf-2',
-    recipientId: 'demo-admin',
-    titleEs: 'Estructura de seguridad inicializada',
-    titleEn: 'Security architecture initialized',
-    messageEs:
-      'Inicie sesión con Google para activar la persistencia en la nube y el control de roles sobre sus registros.',
-    messageEn:
-      'Sign in with Google to activate cloud persistence and role-based access control over your records.',
-    type: 'security',
-    read: false,
-    isDemo: true,
-  },
-];
+export const DEMO_NOTIFICATIONS: UserNotification[] = [];
 
 export type CreationDivisionId = 'divine-maison' | 'universal-wellness';
 
@@ -1092,7 +957,7 @@ export const SIGNATURE_CREATIONS_CATALOG: SignatureCreationItem[] = [
     id: 'lumiere-dor-extrait',
     index: '01',
     divisionId: 'divine-maison',
-    divisionLabel: 'ELLOHIWM DIVINE MAISON',
+    divisionLabel: 'ELLOHIWM DIVINE MAISON FASHION',
     categoryId: 'haute-parfumerie',
     categoryEs: 'Alta Perfumería',
     categoryEn: 'Haute Perfumery',
@@ -1108,9 +973,9 @@ export const SIGNATURE_CREATIONS_CATALOG: SignatureCreationItem[] = [
     summaryEn:
       'Golden saffron, Damask rose, and solar amber housed in a faceted crystal flacon with a sculptural brushed-gold cap.',
     storyEs:
-      'Concebida como la fragancia insignia de ELLOHIWM DIVINE MAISON, Lumière d’Or celebra la calidez de la luz interior a través de una maceración lenta de especias nobles y resinas doradas.',
+      'Concebida como la fragancia insignia de ELLOHIWM DIVINE MAISON FASHION, Lumière d’Or celebra la calidez de la luz interior a través de una maceración lenta de especias nobles y resinas doradas.',
     storyEn:
-      'Conceived as the signature fragrance of ELLOHIWM DIVINE MAISON, Lumière d’Or celebrates radiant inner warmth through slow maceration of noble spices and golden resins.',
+      'Conceived as the signature fragrance of ELLOHIWM DIVINE MAISON FASHION, Lumière d’Or celebrates radiant inner warmth through slow maceration of noble spices and golden resins.',
     notesOrLayers: [
       {
         labelEs: 'Notas de salida',
@@ -1139,7 +1004,7 @@ export const SIGNATURE_CREATIONS_CATALOG: SignatureCreationItem[] = [
     id: 'zafiro-celeste-edp',
     index: '02',
     divisionId: 'divine-maison',
-    divisionLabel: 'ELLOHIWM DIVINE MAISON',
+    divisionLabel: 'ELLOHIWM DIVINE MAISON FASHION',
     categoryId: 'haute-parfumerie',
     categoryEs: 'Alta Perfumería',
     categoryEn: 'Haute Perfumery',
@@ -1186,7 +1051,7 @@ export const SIGNATURE_CREATIONS_CATALOG: SignatureCreationItem[] = [
     id: 'souverain-oud-incienso',
     index: '03',
     divisionId: 'divine-maison',
-    divisionLabel: 'ELLOHIWM DIVINE MAISON',
+    divisionLabel: 'ELLOHIWM DIVINE MAISON FASHION',
     categoryId: 'haute-parfumerie',
     categoryEs: 'Alta Perfumería',
     categoryEn: 'Haute Perfumery',
@@ -1233,7 +1098,7 @@ export const SIGNATURE_CREATIONS_CATALOG: SignatureCreationItem[] = [
     id: 'cofre-maison-imperial',
     index: '04',
     divisionId: 'divine-maison',
-    divisionLabel: 'ELLOHIWM DIVINE MAISON',
+    divisionLabel: 'ELLOHIWM DIVINE MAISON FASHION',
     categoryId: 'sensory-luxury',
     categoryEs: 'Experiencias de Lujo',
     categoryEn: 'Luxury Experiences',

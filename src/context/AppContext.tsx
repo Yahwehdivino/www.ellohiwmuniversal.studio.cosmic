@@ -10,8 +10,10 @@ import {
   BrandAssets,
   CorporateAboutContent,
   CorporateService,
+  DisplayScaleMode,
   Language,
   ThemeMode,
+  ViewportProfile,
 } from '../types';
 
 export const DEFAULT_BACKDROP_3D: Backdrop3DSettings = {
@@ -20,6 +22,7 @@ export const DEFAULT_BACKDROP_3D: Backdrop3DSettings = {
   rotationDirection: 1,
   depthExpansion: 0.35,
   tiltIntensity: 0.65,
+  visualDensity: 'cinematic',
 };
 
 interface AppContextValue {
@@ -28,6 +31,10 @@ interface AppContextValue {
   theme: ThemeMode;
   setTheme: (mode: ThemeMode) => void;
   toggleTheme: () => void;
+  displayScale: DisplayScaleMode;
+  setDisplayScale: (mode: DisplayScaleMode) => void;
+  cycleDisplayScale: () => void;
+  viewportProfile: ViewportProfile;
   highContrast: boolean;
   setHighContrast: (enabled: boolean) => void;
   toggleHighContrast: () => void;
@@ -83,18 +90,28 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return 'kai'; // KAI theme as default entry layer for company information
   });
 
-  const [highContrast, setHighContrastState] = useState<boolean>(() => {
-    const saved = safeReadStorage(STORAGE_KEYS.highContrast);
-    if (saved === 'true') return true;
-    if (saved === 'false') return false;
-    try {
-      return window.matchMedia('(prefers-contrast: more)').matches;
-    } catch {
-      return false;
+  const [displayScale, setDisplayScaleState] = useState<DisplayScaleMode>(() => {
+    const saved = safeReadStorage(STORAGE_KEYS.displayScale);
+    if (saved === 'auto' || saved === 'compact' || saved === 'standard' || saved === 'large') {
+      return saved;
     }
+    return 'auto';
   });
 
-  const [view, setView] = useState<AppView>('public');
+  const [viewportProfile, setViewportProfile] = useState<ViewportProfile>(() => {
+    if (typeof window === 'undefined') return 'lg';
+    const w = window.innerWidth;
+    if (w < 380) return 'xs';
+    if (w < 640) return 'sm';
+    if (w < 1024) return 'md';
+    if (w < 1440) return 'lg';
+    if (w < 2160) return 'xl';
+    return 'ultra';
+  });
+
+  const [highContrast, setHighContrastState] = useState<boolean>(true);
+
+  const [view, setView] = useState<AppView>('presentation');
   const [activeModule, setActiveModule] = useState<AdminModuleId>('dashboard');
 
   const [brandAssets, setBrandAssets] = useState<BrandAssets>(() => ({
@@ -146,10 +163,55 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     safeWriteStorage(STORAGE_KEYS.highContrast, String(highContrast));
   }, [highContrast]);
 
-  // Keep canonical link and OpenGraph URL aligned with official web domain (www.ellohiwmuniversal.studio.com)
+  // Sync universal adaptive screen scale mode on <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.displayScale = displayScale;
+    safeWriteStorage(STORAGE_KEYS.displayScale, displayScale);
+  }, [displayScale]);
+
+  // Track live viewport screen class (foldables, phones, tablets, laptops, desktops, ultrawide/4K)
+  useEffect(() => {
+    const resolveProfile = (): ViewportProfile => {
+      const w = window.innerWidth;
+      if (w < 380) return 'xs';
+      if (w < 640) return 'sm';
+      if (w < 1024) return 'md';
+      if (w < 1440) return 'lg';
+      if (w < 2160) return 'xl';
+      return 'ultra';
+    };
+
+    const syncViewport = () => {
+      const next = resolveProfile();
+      setViewportProfile(next);
+      document.documentElement.dataset.viewport = next;
+    };
+
+    syncViewport();
+    window.addEventListener('resize', syncViewport, { passive: true });
+    window.addEventListener('orientationchange', syncViewport, { passive: true });
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, []);
+
+  // Keep canonical link, OpenGraph, Twitter, and description aligned with official domain and active language
   useEffect(() => {
     const cleanPath = window.location.pathname === '/' ? '/' : window.location.pathname;
     const canonicalUrl = `${BRAND.officialUrl}${cleanPath}`;
+
+    const setMeta = (selector: string, attr: 'name' | 'property', key: string, value: string) => {
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.content = value;
+    };
+
     let canonical = document.querySelector<HTMLLinkElement>("link[rel='canonical']");
     if (!canonical) {
       canonical = document.createElement('link');
@@ -158,14 +220,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
     canonical.href = canonicalUrl;
 
-    let ogUrl = document.querySelector<HTMLMetaElement>("meta[property='og:url']");
-    if (!ogUrl) {
-      ogUrl = document.createElement('meta');
-      ogUrl.setAttribute('property', 'og:url');
-      document.head.appendChild(ogUrl);
-    }
-    ogUrl.content = canonicalUrl;
-  }, []);
+    const isEs = language === 'es';
+    const title = BRAND.institutionalName;
+    const description = isEs
+      ? 'Portal oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: cinco divisiones, Fundación de los Milagros, bienestar y tecnología EssenceTech. Descubre más.'
+      : 'Official portal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: five divisions, Foundation of Miracles, holistic wellness, and EssenceTech. Explore more.';
+
+    document.documentElement.lang = language;
+    document.title = title;
+    setMeta("meta[name='description']", 'name', 'description', description);
+    setMeta("meta[property='og:url']", 'property', 'og:url', canonicalUrl);
+    setMeta("meta[property='og:locale']", 'property', 'og:locale', isEs ? 'es_ES' : 'en_US');
+    setMeta("meta[property='og:title']", 'property', 'og:title', title);
+    setMeta("meta[property='og:description']", 'property', 'og:description', description);
+    setMeta("meta[name='twitter:url']", 'name', 'twitter:url', canonicalUrl);
+    setMeta("meta[name='twitter:title']", 'name', 'twitter:title', title);
+    setMeta("meta[name='twitter:description']", 'name', 'twitter:description', description);
+  }, [language]);
 
   // Keep browser favicon aligned with active official icon
   useEffect(() => {
@@ -186,7 +257,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         fetchServices().catch(() => []),
       ]);
       if (about) {
-        setAboutContent(about);
+        const normalizeBrandText = (value: string) =>
+          value.replace(
+            /ELLOHIWM®?\s+UNIVERSAL\s+ESSENCE(?!\s+CORPORATIONS)/gi,
+            BRAND.institutionalName
+          );
+        setAboutContent({
+          ...about,
+          missionEs: normalizeBrandText(about.missionEs),
+          missionEn: normalizeBrandText(about.missionEn),
+          visionEs: normalizeBrandText(about.visionEs),
+          visionEn: normalizeBrandText(about.visionEn),
+          historyEs: normalizeBrandText(about.historyEs),
+          historyEn: normalizeBrandText(about.historyEn),
+        });
       }
       if (services && services.length > 0) {
         setPublicServices(services);
@@ -206,11 +290,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => setThemeState((prev) => (prev === 'dark' ? 'light' : 'dark')),
     []
   );
-  const setHighContrast = useCallback((enabled: boolean) => setHighContrastState(enabled), []);
-  const toggleHighContrast = useCallback(
-    () => setHighContrastState((prev) => !prev),
-    []
-  );
+  const setDisplayScale = useCallback((mode: DisplayScaleMode) => setDisplayScaleState(mode), []);
+  const cycleDisplayScale = useCallback(() => {
+    const order: DisplayScaleMode[] = ['auto', 'compact', 'standard', 'large'];
+    setDisplayScaleState((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+  }, []);
+  const setHighContrast = useCallback((_enabled: boolean) => setHighContrastState(true), []);
+  const toggleHighContrast = useCallback(() => setHighContrastState(true), []);
 
   const setPrimaryLogo = useCallback((dataUrl: string | null) => {
     safeWriteStorage(STORAGE_KEYS.primaryLogo, dataUrl);
@@ -232,6 +318,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setBackdrop3D((prev) => ({
       ...prev,
       ...patch,
+      visualDensity: 'cinematic',
       speedMultiplier:
         typeof patch.speedMultiplier === 'number'
           ? Math.min(2.5, Math.max(0.25, patch.speedMultiplier))
@@ -264,6 +351,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         theme,
         setTheme,
         toggleTheme,
+        displayScale,
+        setDisplayScale,
+        cycleDisplayScale,
+        viewportProfile,
         highContrast,
         setHighContrast,
         toggleHighContrast,

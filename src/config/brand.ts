@@ -15,10 +15,11 @@ export interface EmblemLayer {
 }
 
 export const BRAND = {
-  fullName: 'JOURNEY ELLOHIWM®',
+  fullName: 'ELLOHIWM®',
   shortName: 'ELLOHIWM®',
-  institutionalName: 'ELLOHIWM UNIVERSAL ESSENCE',
+  institutionalName: 'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION',
   corporation: 'UNIVERSAL ESSENCE CORPORATION',
+  ceoAndGeo: 'Journey Peña González',
   officialLogoPath: '/assets/aistudio/Designer__6__fb10f980.png',
   slogan: {
     es: 'IDEAS QUE TRANSCIENDEN',
@@ -76,23 +77,29 @@ export const BRAND = {
     essencetechSpatialLab: '/src/assets/images/essencetech_spatial_lab_1797938435698.jpg',
     essencetechAcousticSanctuary: '/src/assets/images/essencetech_acoustic_sanctuary_1797938434295.jpg',
     essencetechCorporatePlatform: '/src/assets/images/essencetech_corporate_platform_1797938439193.jpg',
+    qualityCertificationSeal: '/src/assets/images/quality_certification_seal_1798067829626.jpg',
+    divineMaisonQualitySeal: '/src/assets/images/divine_maison_quality_seal_1798096053309.jpg',
+    foundationMiraclesSeal: '/src/assets/images/foundation_miracles_seal_1798069342350.jpg',
+    corporateTowerHeadquarters: '/src/assets/images/sede_corporations_tower_1798081189153.jpg',
   },
   bootstrappedAdminEmail: 'journeycubano@gmail.com',
-  officialDomain: 'www.ellohiwmuniversal.studio.com',
-  officialUrl: 'https://www.ellohiwmuniversal.studio.com',
+  domainName: 'ellohiwmuniversal',
+  officialExtension: '.cosmic',
+  officialDomain: 'www.ellohiwmuniversal.cosmic',
+  officialUrl: 'https://www.ellohiwmuniversal.cosmic',
   squarespaceProfileId: '69ba479c0819913c6e5ab3cd',
 } as const;
 
 export const INSTITUTIONAL_CHARTER = {
   presentation: {
     es: [
-      'ELLOHIWM UNIVERSAL ESSENCE se concibe como una corporación multidivisional de proyección internacional, fundamentada en la excelencia empresarial, la innovación, la creatividad, la responsabilidad social y una filosofía de inspiración espiritual.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION se concibe como una corporación multidivisional de proyección internacional, fundamentada en la excelencia empresarial, la innovación, la creatividad, la responsabilidad social y una filosofía de inspiración emocional.',
       'Su modelo corporativo integra actividades comerciales, tecnológicas, creativas, de bienestar y humanitarias mediante una estructura organizativa orientada al desarrollo sostenible, la generación de valor y el servicio a la humanidad.',
       'La corporación aspira a establecer un ecosistema empresarial en el que cada división desarrolle sus competencias específicas, manteniendo una identidad institucional compartida y principios comunes de integridad, calidad, respeto y responsabilidad.',
       'Su filosofía reconoce que el crecimiento económico puede coexistir con la conciencia social, la dignidad humana y el compromiso con el planeta.',
     ],
     en: [
-      'ELLOHIWM UNIVERSAL ESSENCE is conceived as an international multidivisional corporation grounded in business excellence, innovation, creativity, social responsibility, and a spiritually inspired philosophy.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION is conceived as an international multidivisional corporation grounded in business excellence, innovation, creativity, social responsibility, and an emotionally inspired philosophy.',
       'Its corporate model integrates commercial, technological, creative, wellness, and humanitarian activities through an organizational structure dedicated to sustainable development, value creation, and service to humanity.',
       'The corporation aspires to build a business ecosystem in which each division develops its specialized capabilities while sharing one institutional identity and common principles of integrity, quality, respect, and responsibility.',
       'Its philosophy recognizes that economic growth can coexist with social conscience, human dignity, and commitment to the planet.',
@@ -160,12 +167,12 @@ export const INSTITUTIONAL_CHARTER = {
   },
   governance: {
     introEs: [
-      'ELLOHIWM UNIVERSAL ESSENCE promoverá un modelo de gobierno orientado a garantizar la coordinación estratégica, la transparencia y la responsabilidad de sus distintas áreas empresariales.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION promoverá un modelo de gobierno orientado a garantizar la coordinación estratégica, la transparencia y la responsabilidad de sus distintas áreas empresariales.',
       'La entidad matriz asumirá, conforme a su futura estructura jurídica, las funciones generales de dirección institucional, supervisión financiera, planificación estratégica, protección de activos y coordinación corporativa.',
       'Cada división desarrollará sus actividades mediante responsabilidades definidas, objetivos específicos y mecanismos adecuados de seguimiento y evaluación.',
     ],
     introEn: [
-      'ELLOHIWM UNIVERSAL ESSENCE promotes a governance model designed to ensure strategic coordination, transparency, and accountability across all business areas.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION promotes a governance model designed to ensure strategic coordination, transparency, and accountability across all business areas.',
       'In accordance with its future legal structure, the parent entity will assume overall institutional direction, financial oversight, strategic planning, asset protection, and corporate coordination.',
       'Each division operates with defined responsibilities, specific objectives, and structured monitoring and evaluation mechanisms.',
     ],
@@ -192,13 +199,13 @@ export const INSTITUTIONAL_CHARTER = {
   },
   purposeDeclaration: {
     es: [
-      'ELLOHIWM UNIVERSAL ESSENCE reconoce que la verdadera trascendencia empresarial se construye mediante la combinación de visión, responsabilidad y acción.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION reconoce que la verdadera trascendencia empresarial se construye mediante la combinación de visión, responsabilidad y acción.',
       'Nuestra organización aspira a generar prosperidad a través de creaciones que aporten belleza, conocimiento, innovación y bienestar.',
       'Cada división constituye una expresión especializada de una misma filosofía institucional: desarrollar iniciativas capaces de contribuir al progreso humano sin renunciar a los principios de integridad, respeto y compasión.',
       'Creemos en una forma de liderazgo que reconoce el valor de las personas, la importancia del planeta y la responsabilidad de construir un legado positivo para las generaciones futuras.',
     ],
     en: [
-      'ELLOHIWM UNIVERSAL ESSENCE recognizes that true corporate transcendence is built through the union of vision, responsibility, and action.',
+      'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION recognizes that true corporate transcendence is built through the union of vision, responsibility, and action.',
       'Our organization aspires to generate prosperity through creations that contribute beauty, knowledge, innovation, and well-being.',
       'Each division is a specialized expression of one shared institutional philosophy: building initiatives that advance human progress without compromising integrity, respect, and compassion.',
       'We believe in leadership that honors the worth of people, the stewardship of the planet, and the responsibility of leaving a positive legacy for future generations.',
@@ -207,12 +214,12 @@ export const INSTITUTIONAL_CHARTER = {
   globalManifesto: {
     preamble: {
       es: [
-        'Desde una convicción profunda de servicio universal, JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION proclama este manifiesto como brújula permanente de su expansión internacional, su gobernanza y cada creación que entrega al mundo.',
-        'Creemos que una corporación del siglo XXI no se mide únicamente por su alcance económico, sino por la elevación humana, cultural, científica y espiritual que despierta en cada comunidad con la que interactúa.',
+        'Desde una convicción profunda de servicio universal, ELLOHIWM® UNIVERSAL ESSENCE CORPORATION proclama este manifiesto como brújula permanente de su expansión internacional, su gobernanza y cada creación que entrega al mundo.',
+        'Creemos que una corporación del siglo XXI no se mide únicamente por su alcance económico, sino por la elevación humana, cultural, científica y emocional que despierta en cada comunidad con la que interactúa.',
       ],
       en: [
-        'Grounded in a deep conviction of universal service, JOURNEY ELLOHIWM® — UNIVERSAL ESSENCE CORPORATION sets forth this manifesto as the enduring compass for its international growth, governance, and every creation offered to the world.',
-        'We believe a twenty-first-century corporation is measured not merely by economic reach, but by the human, cultural, scientific, and spiritual elevation it awakens in every community it touches.',
+        'Grounded in a deep conviction of universal service, ELLOHIWM® UNIVERSAL ESSENCE CORPORATION sets forth this manifesto as the enduring compass for its international growth, governance, and every creation offered to the world.',
+        'We believe a twenty-first-century corporation is measured not merely by economic reach, but by the human, cultural, scientific, and emotional elevation it awakens in every community it touches.',
       ],
     },
     globalVisionPillars: {
@@ -229,7 +236,7 @@ export const INSTITUTIONAL_CHARTER = {
           horizon: 'Ecosistema Multidivisional',
           title: 'Sinergia Entre Arte, Ciencia y Humanidad',
           detail:
-            'Nuestras seis divisiones operan como un organismo vivo donde la tecnología EssenceTech potencia el bienestar natural, la cultura inspira conciencia y el éxito empresarial fortalece de manera directa la obra de la Fundación de los Milagros.',
+            'Nuestras cinco divisiones operan como un organismo vivo donde la tecnología EssenceTech potencia el bienestar natural, la cultura inspira conciencia y el éxito empresarial fortalece de manera directa la obra de la Fundación de los Milagros.',
         },
         {
           index: '03',
@@ -252,7 +259,7 @@ export const INSTITUTIONAL_CHARTER = {
           horizon: 'Multidivisional Ecosystem',
           title: 'Synergy of Art, Science & Humanity',
           detail:
-            'Our six divisions operate as one living ecosystem where EssenceTech advances natural well-being, culture awakens conscience, and business prosperity directly sustains the Foundation of Miracles.',
+            'Our five divisions operate as one living ecosystem where EssenceTech advances natural well-being, culture awakens conscience, and business prosperity directly sustains the Foundation of Miracles.',
         },
         {
           index: '03',
@@ -340,8 +347,8 @@ export const INSTITUTIONAL_CHARTER = {
       ],
     },
     closingOath: {
-      es: '«Que cada idea que nazca en JOURNEY ELLOHIWM® sea fiel a la verdad, honre la dignidad humana, cuide la Tierra y deje una huella luminosa de amor y excelencia en el mundo.»',
-      en: '“May every idea born within JOURNEY ELLOHIWM® remain faithful to truth, honor human dignity, safeguard Earth, and leave a luminous imprint of love and excellence upon the world.”',
+      es: '«Que cada idea que nazca en ELLOHIWM® UNIVERSAL ESSENCE CORPORATION sea fiel a la verdad, honre la dignidad humana, cuide la Tierra y deje una huella luminosa de amor y excelencia en el mundo.»',
+      en: '“May every idea born within ELLOHIWM® UNIVERSAL ESSENCE CORPORATION remain faithful to truth, honor human dignity, safeguard Earth, and leave a luminous imprint of love and excellence upon the world.”',
     },
   },
 } as const;
@@ -426,9 +433,9 @@ export const EMBLEM_SYMBOLIC_LAYERS: EmblemLayer[] = [
     categoryEs: 'Identidad universal y responsabilidad',
     categoryEn: 'Universal Identity & Stewardship',
     meaningEs:
-      'Refleja la vocación internacional de UNIVERSAL ESSENCE CORPORATION y su compromiso con soluciones útiles, humanas y sostenibles a escala global.',
+      'Refleja la vocación internacional de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION y su compromiso con soluciones útiles, humanas y sostenibles a escala global.',
     meaningEn:
-      'Reflects the international vocation of UNIVERSAL ESSENCE CORPORATION and its commitment to useful, human-centered, and sustainable solutions on a global scale.',
+      'Reflects the international vocation of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION and its commitment to useful, human-centered, and sustainable solutions on a global scale.',
     paletteRefEs: 'Azul imperial (#06489A), Azul luminoso (#21A8F6) y Verde terrestre (#487A35)',
     paletteRefEn: 'Imperial Blue (#06489A), Luminous Blue (#21A8F6) & Terrestrial Green (#487A35)',
   },
@@ -472,14 +479,14 @@ export const EMBLEM_SYMBOLIC_LAYERS: EmblemLayer[] = [
     number: 8,
     x: 50,
     y: 80,
-    titleEs: 'JOURNEY ELLOHIWM® y lema corporativo',
-    titleEn: 'JOURNEY ELLOHIWM® & Corporate Slogan',
+    titleEs: 'ELLOHIWM® y lema corporativo',
+    titleEn: 'ELLOHIWM® & Corporate Slogan',
     categoryEs: 'Firma institucional y promesa de marca',
     categoryEn: 'Institutional Signature & Brand Promise',
     meaningEs:
-      'Integra la denominación oficial JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION junto al lema «IDEAS QUE TRANSCIENDEN», consolidando una identidad perdurable e inalterable.',
+      'Integra la denominación oficial ELLOHIWM® UNIVERSAL ESSENCE CORPORATION junto al lema «IDEAS QUE TRANSCIENDEN», consolidando una identidad perdurable e inalterable.',
     meaningEn:
-      'Unites the official title JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION with the slogan "IDEAS THAT TRANSCEND", establishing an enduring and unmistakable identity.',
+      'Unites the official title ELLOHIWM® UNIVERSAL ESSENCE CORPORATION with the slogan "IDEAS THAT TRANSCEND", establishing an enduring and unmistakable identity.',
     paletteRefEs: 'Oro imperial (#D99A24), Azul profundo (#061A40) y Blanco diamante (#F7F4E8)',
     paletteRefEn: 'Imperial Gold (#D99A24), Deep Blue (#061A40) & Diamond White (#F7F4E8)',
   },
@@ -488,6 +495,7 @@ export const EMBLEM_SYMBOLIC_LAYERS: EmblemLayer[] = [
 export const STORAGE_KEYS = {
   language: 'ellohiwm_lang',
   theme: 'ellohiwm_theme',
+  displayScale: 'ellohiwm_display_scale',
   highContrast: 'ellohiwm_high_contrast',
   primaryLogo: 'ellohiwm_official_logo_primary',
   iconLogo: 'ellohiwm_official_logo_icon',

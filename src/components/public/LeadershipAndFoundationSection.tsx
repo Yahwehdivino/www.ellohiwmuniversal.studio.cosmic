@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
+import { Award, ChevronLeft, ChevronRight, Expand, X } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import {
-  CORPORATE_PHOTO_SESSION,
   EXECUTIVE_COUNCIL_SEATS,
   FOUNDATION_HOLISTIC_PILLARS,
   GalleryPhotoItem,
@@ -10,8 +9,22 @@ import {
 import { useApp } from '../../context/AppContext';
 import { FoundationInteractiveGallery } from './FoundationInteractiveGallery';
 
-export function LeadershipAndFoundationSection() {
+export interface LeadershipAndFoundationSectionProps {
+  mode?: 'governance' | 'foundation' | 'both';
+}
+
+export function LeadershipAndFoundationSection({
+  mode = 'both',
+}: LeadershipAndFoundationSectionProps = {}) {
   const { language, t } = useApp();
+  const showGovernance = mode === 'governance' || mode === 'both';
+  const showFoundation = mode === 'foundation' || mode === 'both';
+  const sectionId =
+    mode === 'governance'
+      ? 'gobierno-directivo'
+      : mode === 'foundation'
+        ? 'fundacion'
+        : 'consejo-fundacion';
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
   const [lightboxState, setLightboxState] = useState<{
     items: GalleryPhotoItem[];
@@ -63,28 +76,43 @@ export function LeadershipAndFoundationSection() {
 
   return (
     <section
-      id="consejo-fundacion"
-      aria-labelledby="heading-consejo"
+      id={sectionId}
+      aria-labelledby={`heading-${sectionId}`}
       className="py-16 lg:py-24 border-b border-[#061A40]/12 dark:border-[#D99A24]/20 section-veil scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 section-corporate-reveal">
         {/* Top Section Header */}
         <div className="space-y-3 max-w-3xl">
           <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#8A5510] dark:text-[#FFD86A]">
-            {t('council.kicker')}
+            {mode === 'foundation'
+              ? language === 'es'
+                ? '05. Obra Humanitaria y Acción Social'
+                : '05. Humanitarian & Social Mission'
+              : t('council.kicker')}
           </p>
           <h2
-            id="heading-consejo"
+            id={`heading-${sectionId}`}
             className="font-display text-3xl sm:text-4xl font-semibold text-[#061A40] dark:text-[#F7F4E8]"
           >
-            {t('council.title')}
+            {mode === 'governance'
+              ? language === 'es'
+                ? 'Gobierno Directivo y Estructura Corporativa'
+                : 'Executive Governance & Corporate Structure'
+              : mode === 'foundation'
+                ? t('council.foundationTitle')
+                : t('council.title')}
           </h2>
           <p className="text-base text-[#2B3D5E] dark:text-[#E2E6EE] leading-relaxed">
-            {t('council.subtitle')}
+            {mode === 'governance'
+              ? t('council.boardDesc')
+              : mode === 'foundation'
+                ? t('council.foundationSubtitle')
+                : t('council.subtitle')}
           </p>
         </div>
 
         {/* PART I: CONSEJO DIRECTIVO & SESIÓN FOTOGRÁFICA CORPORATIVA */}
+        {showGovernance && (
         <div className="space-y-10">
           <div className="rounded-2xl p-6 sm:p-8 lg:p-10 surface-card-gold space-y-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#061A40]/12 dark:border-[#D99A24]/25">
@@ -131,94 +159,12 @@ export function LeadershipAndFoundationSection() {
               ))}
             </div>
           </div>
-
-          {/* Executive Leadership & Corporate Photo Session */}
-          <div className="space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-              <div className="space-y-1">
-                <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                  {t('council.corpGalleryTitle')}
-                </h3>
-                <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-                  {t('council.corpGalleryHint')}
-                </p>
-              </div>
-              <span className="font-mono-tabular text-xs text-[#8A5510] dark:text-[#FFD86A]">
-                0{CORPORATE_PHOTO_SESSION.length}{' '}
-                {language === 'es' ? 'fotografías ejecutivas' : 'executive photographs'}
-              </span>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-              {CORPORATE_PHOTO_SESSION.map((photo, idx) => {
-                const src = BRAND.media[photo.imageKey];
-                const title = language === 'es' ? photo.titleEs : photo.titleEn;
-                const category = language === 'es' ? photo.categoryEs : photo.categoryEn;
-                const caption = language === 'es' ? photo.captionEs : photo.captionEn;
-                const isLead = idx === 0;
-
-                return (
-                  <article
-                    key={photo.id}
-                    className={`${
-                      isLead ? 'lg:col-span-7' : idx === 1 ? 'lg:col-span-5' : 'lg:col-span-6'
-                    } rounded-2xl overflow-hidden surface-card hover:border-[#D99A24]/60 transition-corporate flex flex-col`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setLightboxState({ items: CORPORATE_PHOTO_SESSION, index: idx })
-                      }
-                      aria-label={`${title} — ${t('council.corpGalleryHint')}`}
-                      className="relative aspect-[4/3] w-full overflow-hidden bg-[#041330] group cursor-pointer text-left"
-                    >
-                      {!failedImages[photo.id] ? (
-                        <img
-                          src={src}
-                          alt={title}
-                          referrerPolicy="no-referrer"
-                          onError={() => handleImageError(photo.id)}
-                          className="w-full h-full object-cover group-hover:scale-[1.02] transition-corporate"
-                        />
-                      ) : (
-                        <div className="w-full h-full flex items-center justify-center p-6 text-center text-[#FFD86A] font-display">
-                          {title}
-                        </div>
-                      )}
-                      <div
-                        className="absolute inset-0 bg-gradient-to-t from-[#041330]/75 via-transparent to-transparent pointer-events-none"
-                        aria-hidden="true"
-                      />
-                      <span className="absolute top-3 right-3 w-8 h-8 rounded-lg bg-[#041330]/85 border border-[#D99A24]/45 text-[#FFD86A] flex items-center justify-center opacity-85 group-hover:opacity-100 transition-corporate">
-                        <Expand className="w-3.5 h-3.5" aria-hidden="true" />
-                      </span>
-                    </button>
-
-                    <div className="p-5 sm:p-6 space-y-2 flex-1 flex flex-col justify-between">
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-xs text-[#536480] dark:text-[#C9CCD0]">
-                          <span>{category}</span>
-                          <span className="font-mono-tabular text-[#8A5510] dark:text-[#FFD86A]">
-                            Fig. {photo.index}
-                          </span>
-                        </div>
-                        <h4 className="font-display text-lg font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                          {title}
-                        </h4>
-                        <p className="text-sm leading-relaxed text-[#2B3D5E] dark:text-[#C9CCD0]">
-                          {caption}
-                        </p>
-                      </div>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
         </div>
+        )}
 
         {/* PART II: MARGARITA UNIVERSAL HOPE FOUNDATION — LA FUNDACIÓN DE LOS MILAGROS */}
-        <div className="pt-12 border-t border-[#061A40]/12 dark:border-[#D99A24]/30 space-y-10">
+        {showFoundation && (
+        <div className={showGovernance ? 'pt-12 border-t border-[#061A40]/12 dark:border-[#D99A24]/30 space-y-10' : 'space-y-10'}>
           {/* Sanctuary Dedication & Tribute Banner */}
           <div className="rounded-2xl p-6 sm:p-8 lg:p-10 surface-card-gold space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-6 border-b border-[#061A40]/12 dark:border-[#D99A24]/30">
@@ -239,15 +185,114 @@ export function LeadershipAndFoundationSection() {
               </div>
             </div>
 
-            {/* Spiritual & Humanitarian Dedication Statement */}
-            <blockquote className="rounded-xl p-5 sm:p-6 border border-[#D99A24]/45 bg-[#FCFBF6]/80 dark:bg-[#041330]/85 space-y-2">
-              <p className="font-display italic text-base sm:text-lg leading-relaxed text-[#061A40] dark:text-[#FFD86A]">
-                «{t('council.foundationTribute')}»
-              </p>
-              <footer className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-                MARGARITA UNIVERSAL HOPE FOUNDATION · {BRAND.institutionalName}
-              </footer>
-            </blockquote>
+            {/* Corporate Distinction Seal + Emotional & Humanitarian Dedication Statement */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <div className="lg:col-span-4 flex flex-col items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() =>
+                    !failedImages['foundation-miracles-seal'] &&
+                    setLightboxState({
+                      items: [
+                        {
+                          id: 'foundation-miracles-seal',
+                          index: '01',
+                          imageKey: 'foundationMiraclesSeal',
+                          titleEs: 'Sello de Distinción Corporativa · Fundación de los Milagros',
+                          titleEn: 'Corporate Distinction Seal · Foundation of Miracles',
+                          categoryEs: 'MARGARITA UNIVERSAL HOPE FOUNDATION',
+                          categoryEn: 'MARGARITA UNIVERSAL HOPE FOUNDATION',
+                          captionEs:
+                            'Emblema oficial de distinción corporativa y humanitaria de la Fundación de los Milagros, respaldo institucional de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
+                          captionEn:
+                            'Official corporate and humanitarian distinction seal of the Foundation of Miracles, institutional endorsement of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.',
+                        },
+                      ],
+                      index: 0,
+                    })
+                  }
+                  aria-label={
+                    language === 'es'
+                      ? 'Ampliar sello de distinción corporativa de la Fundación de los Milagros'
+                      : 'Inspect corporate distinction seal of the Foundation of Miracles'
+                  }
+                  className="group relative w-full max-w-[260px] sm:max-w-[280px] aspect-square rounded-2xl overflow-hidden border border-[#D99A24]/60 bg-[#041330] shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#21A8F6] cursor-pointer"
+                >
+                  {!failedImages['foundation-miracles-seal'] ? (
+                    <img
+                      src={BRAND.media.foundationMiraclesSeal}
+                      alt={
+                        language === 'es'
+                          ? 'Sello oficial de distinción corporativa de la Fundación de los Milagros — MARGARITA UNIVERSAL HOPE FOUNDATION'
+                          : 'Official corporate distinction seal of the Foundation of Miracles — MARGARITA UNIVERSAL HOPE FOUNDATION'
+                      }
+                      referrerPolicy="no-referrer"
+                      onError={() => handleImageError('foundation-miracles-seal')}
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#061A40] via-[#06489A]/45 to-[#041330] space-y-2">
+                      <Award className="w-12 h-12 text-[#FFD86A]" aria-hidden="true" />
+                      <p className="font-display text-sm font-semibold text-[#F7F4E8]">
+                        {language === 'es' ? 'Fundación de los Milagros' : 'Foundation of Miracles'}
+                      </p>
+                      <p className="text-[11px] tracking-[0.14em] uppercase text-[#FFD86A]">
+                        MARGARITA UNIVERSAL HOPE FOUNDATION
+                      </p>
+                    </div>
+                  )}
+                  {!failedImages['foundation-miracles-seal'] && (
+                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#041330]/88 text-[#FFD86A] border border-[#D99A24]/50 text-[11px] font-medium opacity-90 group-hover:opacity-100 transition-opacity">
+                      <Expand className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{language === 'es' ? 'Ampliar sello' : 'Inspect seal'}</span>
+                    </span>
+                  )}
+                </button>
+                <p className="text-[11px] font-mono-tabular tracking-[0.14em] uppercase text-[#8A5510] dark:text-[#FFD86A] text-center">
+                  {language === 'es'
+                    ? 'Sello Oficial de Distinción Corporativa'
+                    : 'Official Corporate Distinction Seal'}
+                </p>
+              </div>
+
+              <div className="lg:col-span-8 space-y-4">
+                <blockquote className="rounded-xl p-5 sm:p-6 border border-[#D99A24]/45 bg-[#FCFBF6]/80 dark:bg-[#041330]/85 space-y-2.5">
+                  <p className="font-display italic text-base sm:text-lg leading-relaxed text-[#061A40] dark:text-[#FFD86A]">
+                    «{t('council.foundationTribute')}»
+                  </p>
+                  <footer className="text-xs text-[#536480] dark:text-[#C9CCD0]">
+                    MARGARITA UNIVERSAL HOPE FOUNDATION · {BRAND.institutionalName}
+                  </footer>
+                </blockquote>
+
+                <div className="rounded-xl p-4 sm:p-5 border border-[#061A40]/12 dark:border-[#D99A24]/25 bg-[#F7F4E8]/75 dark:bg-[#041330]/65 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  <div>
+                    <p className="text-[#536480] dark:text-[#98A9C4]">
+                      {language === 'es' ? 'Distinción institucional' : 'Institutional seal'}
+                    </p>
+                    <p className="font-semibold text-[#061A40] dark:text-[#F7F4E8] mt-0.5">
+                      {language === 'es' ? 'Fundación de los Milagros' : 'Foundation of Miracles'}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#536480] dark:text-[#98A9C4]">
+                      {language === 'es' ? 'Co-Presidencia' : 'Co-Presidency'}
+                    </p>
+                    <p className="font-semibold text-[#061A40] dark:text-[#F7F4E8] mt-0.5">
+                      Margarita Riverol & Candelaria Riverol Castro
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[#536480] dark:text-[#98A9C4]">
+                      {language === 'es' ? 'Respaldo corporativo' : 'Corporate backing'}
+                    </p>
+                    <p className="font-semibold text-[#06489A] dark:text-[#FFD86A] mt-0.5">
+                      {BRAND.institutionalName}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* 4 Pillars of Care, Joy, Wigs/Beauty Salon & Excursions */}
             <div className="space-y-4">
@@ -278,6 +323,7 @@ export function LeadershipAndFoundationSection() {
           {/* Interactive Foundation Photo Gallery: Excursions, Clowns, Joy & Recreation */}
           <FoundationInteractiveGallery />
         </div>
+        )}
       </div>
 
       {/* Fullscreen High-Resolution Photo Lightbox */}
@@ -286,11 +332,11 @@ export function LeadershipAndFoundationSection() {
           role="dialog"
           aria-modal="true"
           aria-label={language === 'es' ? activeLightboxItem.titleEs : activeLightboxItem.titleEn}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-[#030E26]/95 modal-backdrop-enter"
         >
           <div className="fixed inset-0" aria-hidden="true" onClick={closeLightbox} />
 
-          <div className="relative z-10 w-full max-w-5xl rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl">
+          <div className="relative z-10 w-full max-w-5xl rounded-2xl overflow-hidden border border-[#D99A24]/55 bg-[#051535] text-[#F7F4E8] shadow-2xl modal-panel-enter">
             <div className="flex items-center justify-between gap-4 px-5 py-3.5 border-b border-[#D99A24]/25 bg-[#061A40]">
               <div className="min-w-0">
                 <p className="text-[11px] font-mono-tabular text-[#FFD86A]">
@@ -326,26 +372,28 @@ export function LeadershipAndFoundationSection() {
                 {language === 'es' ? activeLightboxItem.captionEs : activeLightboxItem.captionEn}
               </p>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => stepLightbox(-1)}
-                  aria-label={t('emblem.previous')}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-[#C9CCD0]/25 hover:border-[#D99A24] text-xs font-medium text-[#F7F4E8] transition-corporate cursor-pointer"
-                >
-                  <ChevronLeft className="w-4 h-4" aria-hidden="true" />
-                  <span>{t('emblem.previous')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => stepLightbox(1)}
-                  aria-label={t('emblem.next')}
-                  className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] border border-[#D99A24]/60 text-xs font-medium text-[#F7F4E8] transition-corporate cursor-pointer"
-                >
-                  <span>{t('emblem.next')}</span>
-                  <ChevronRight className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-                </button>
-              </div>
+              {lightboxState.items.length > 1 && (
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(-1)}
+                    aria-label={t('emblem.previous')}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg border border-[#C9CCD0]/25 hover:border-[#D99A24] text-xs font-medium text-[#F7F4E8] transition-corporate cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                    <span>{t('emblem.previous')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepLightbox(1)}
+                    aria-label={t('emblem.next')}
+                    className="inline-flex items-center gap-1 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] border border-[#D99A24]/60 text-xs font-medium text-[#F7F4E8] transition-corporate cursor-pointer"
+                  >
+                    <span>{t('emblem.next')}</span>
+                    <ChevronRight className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

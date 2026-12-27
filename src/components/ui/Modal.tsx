@@ -29,13 +29,13 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041330]/75 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#041330]/75 backdrop-blur-xs modal-backdrop-enter"
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-heading"
     >
       <div
-        className={`w-full ${maxWidthClass} rounded-xl surface-card-gold shadow-xl overflow-hidden max-h-[90vh] flex flex-col`}
+        className={`w-full ${maxWidthClass} rounded-xl surface-card-gold shadow-xl overflow-hidden max-h-[90vh] flex flex-col modal-panel-enter`}
       >
         <div className="flex items-center justify-between gap-4 px-6 py-4 border-b border-[#061A40]/12 dark:border-[#C9CCD0]/14">
           <h2

@@ -1,16 +1,25 @@
-import { useState } from 'react';
 import {
-  Database,
+  Boxes,
+  Code2,
+  CreditCard,
   FilePlus2,
   FolderPlus,
   Globe,
   HeartPulse,
   ImagePlus,
+  Landmark,
+  Layers,
+  Mail,
+  Megaphone,
+  Network,
+  Server,
+  ShieldCheck,
+  ShoppingBag,
+  Wallet,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
-import { seedInitialDemoWorkspace } from '../../services/dataService';
 import {
   AdminModuleId,
   CorporateDocument,
@@ -18,6 +27,7 @@ import {
   UserNotification,
 } from '../../types';
 import { BrandLogo } from '../ui/BrandLogo';
+import { CosmicGrowthChart } from './CosmicGrowthChart';
 
 interface DashboardOverviewProps {
   projects: CorporateProject[];
@@ -26,7 +36,6 @@ interface DashboardOverviewProps {
   servicesCount: number;
   loading: boolean;
   onNavigateModule: (id: AdminModuleId) => void;
-  onReloadWorkspace: () => Promise<void>;
 }
 
 export function DashboardOverview({
@@ -36,29 +45,11 @@ export function DashboardOverview({
   servicesCount,
   loading,
   onNavigateModule,
-  onReloadWorkspace,
 }: DashboardOverviewProps) {
   const { language, t } = useApp();
-  const { profile, isDemoSession, isAdmin } = useAuth();
-  const [seeding, setSeeding] = useState(false);
-  const [seedFeedback, setSeedFeedback] = useState<string | null>(null);
+  const { profile } = useAuth();
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-
-  const handleSeedDemo = async () => {
-    if (isDemoSession || !profile) return;
-    setSeeding(true);
-    setSeedFeedback(null);
-    try {
-      await seedInitialDemoWorkspace(profile.displayName);
-      await onReloadWorkspace();
-      setSeedFeedback(t('dash.seedDone'));
-    } catch (error) {
-      setSeedFeedback(error instanceof Error ? error.message : 'Error');
-    } finally {
-      setSeeding(false);
-    }
-  };
 
   const kpis = [
     { label: t('dash.kpi.projects'), value: projects.length, module: 'projects' as AdminModuleId },
@@ -82,23 +73,6 @@ export function DashboardOverview({
             </p>
           </div>
         </div>
-
-        {!isDemoSession && isAdmin && projects.length === 0 && (
-          <div className="shrink-0 space-y-2">
-            <button
-              type="button"
-              disabled={seeding}
-              onClick={() => void handleSeedDemo()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#06489A] hover:bg-[#0874D5] disabled:opacity-60 text-[#F7F4E8] text-sm font-medium border border-[#D99A24]/60 transition-corporate cursor-pointer whitespace-nowrap"
-            >
-              <Database className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-              <span>{seeding ? t('dash.seeding') : t('dash.seedDemo')}</span>
-            </button>
-            {seedFeedback && (
-              <p className="text-xs text-[#487A35] dark:text-[#86C46D]">{seedFeedback}</p>
-            )}
-          </div>
-        )}
       </section>
 
       {/* KPI Strip with Tabular Numerals */}
@@ -119,6 +93,9 @@ export function DashboardOverview({
           ))}
         </div>
       </section>
+
+      {/* Recharts Historical Growth of .cosmic DNS Records & ICANN Queries */}
+      <CosmicGrowthChart onNavigateDns={() => onNavigateModule('dns-records')} />
 
       {/* Recent Projects Table + Quick Actions */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -242,6 +219,156 @@ export function DashboardOverview({
           </div>
         </section>
       </div>
+
+      {/* Unified EllohiwmCorporation Platform Hub */}
+      <section className="rounded-xl surface-card p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="space-y-0.5">
+            <p className="text-[11px] font-mono-tabular uppercase tracking-[0.14em] text-[#8A5510] dark:text-[#FFD86A]">
+              {language === 'es'
+                ? 'Plataforma EllohiwmCorporation'
+                : 'EllohiwmCorporation Platform'}
+            </p>
+            <h3 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+              {language === 'es'
+                ? 'Dominios, Hosting, Correo, DNS, Pagos, Facturas y API'
+                : 'Domains, Hosting, Email, DNS, Payments, Invoices & API'}
+            </h3>
+          </div>
+          <span className="font-mono-tabular text-xs text-[#536480] dark:text-[#98A9C4]">
+            {BRAND.officialDomain}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              id: 'unified-hub' as AdminModuleId,
+              icon: Layers,
+              titleEs: 'Centro Unificado',
+              titleEn: 'Unified Hub',
+              metaEs: 'EllohiwmCorporation · 13 módulos',
+              metaEn: 'EllohiwmCorporation · 13 modules',
+            },
+            {
+              id: 'ellohiwmcorporation-payments' as AdminModuleId,
+              icon: Wallet,
+              titleEs: 'Pagos y Balances',
+              titleEn: 'Payments & Balances',
+              metaEs: 'Cargos · Payouts · Radar',
+              metaEn: 'Charges · Payouts · Radar',
+            },
+            {
+              id: 'ellohiwmcorporation-financial-connections' as AdminModuleId,
+              icon: Landmark,
+              titleEs: 'Financial Connections',
+              titleEn: 'Financial Connections',
+              metaEs: 'Cuentas fca_ · Balances · Ownership',
+              metaEn: 'fca_ accounts · Balances · Ownership',
+            },
+            {
+              id: 'ellohiwmcorporation-commerce' as AdminModuleId,
+              icon: ShoppingBag,
+              titleEs: 'Comercio y Facturas',
+              titleEn: 'Commerce & Invoices',
+              metaEs: 'Catálogo · MRR · Checkout',
+              metaEn: 'Catalog · MRR · Checkout',
+            },
+            {
+              id: 'ellohiwmcorporation-developers' as AdminModuleId,
+              icon: Code2,
+              titleEs: 'API, Webhooks y Código',
+              titleEn: 'API, Webhooks & Code',
+              metaEs: 'TypeScript · Eventos · .env',
+              metaEn: 'TypeScript · Events · .env',
+            },
+            {
+              id: 'domains' as AdminModuleId,
+              icon: Boxes,
+              titleEs: 'Dominios y Productos',
+              titleEn: 'Domains & Products',
+              metaEs: '7 dominios y subdominios',
+              metaEn: '7 domains & subdomains',
+            },
+            {
+              id: 'hosting' as AdminModuleId,
+              icon: Server,
+              titleEs: 'Hosting y Sitios Web',
+              titleEn: 'Hosting & Websites',
+              metaEs: 'Página + KAI + 5 divisiones',
+              metaEn: 'Page + KAI + 5 divisions',
+            },
+            {
+              id: 'email' as AdminModuleId,
+              icon: Mail,
+              titleEs: 'Correo Corporativo',
+              titleEn: 'Corporate Email',
+              metaEs: '@ellohiwmuniversal.cosmic',
+              metaEn: '@ellohiwmuniversal.cosmic',
+            },
+            {
+              id: 'dns-records' as AdminModuleId,
+              icon: Network,
+              titleEs: 'Zona DNS',
+              titleEn: 'DNS Zone',
+              metaEs: 'A · CNAME · MX · SPF',
+              metaEn: 'A · CNAME · MX · SPF',
+            },
+            {
+              id: 'ssl-certificate' as AdminModuleId,
+              icon: ShieldCheck,
+              titleEs: 'Seguridad y SSL',
+              titleEn: 'Security & SSL',
+              metaEs: 'TLS 1.3 Wildcard activo',
+              metaEn: 'TLS 1.3 Wildcard active',
+            },
+            {
+              id: 'marketing' as AdminModuleId,
+              icon: Megaphone,
+              titleEs: 'Marketing y SEO',
+              titleEn: 'Marketing & SEO',
+              metaEs: 'Sitemap · Robots · UTM',
+              metaEn: 'Sitemap · Robots · UTM',
+            },
+            {
+              id: 'billing' as AdminModuleId,
+              icon: CreditCard,
+              titleEs: 'Renovaciones y Accesos',
+              titleEn: 'Renewals & Delegates',
+              metaEs: 'Suscripciones y delegados',
+              metaEn: 'Renewals & delegates',
+            },
+            {
+              id: 'cms' as AdminModuleId,
+              icon: Globe,
+              titleEs: 'Contenido Web (CMS)',
+              titleEn: 'Web Content (CMS)',
+              metaEs: 'Nosotros · Servicios · Contacto',
+              metaEn: 'About · Services · Contact',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigateModule(item.id)}
+                className="text-left p-4 rounded-lg border border-[#061A40]/12 dark:border-[#C9CCD0]/15 hover:border-[#D99A24] bg-white/60 dark:bg-[#041330]/60 transition-corporate cursor-pointer space-y-1.5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Icon className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0" aria-hidden="true" />
+                  <span className="text-sm font-medium text-[#061A40] dark:text-[#F7F4E8] truncate">
+                    {language === 'es' ? item.titleEs : item.titleEn}
+                  </span>
+                </div>
+                <p className="font-mono-tabular text-[11px] text-[#536480] dark:text-[#98A9C4] truncate">
+                  {language === 'es' ? item.metaEs : item.metaEn}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </section>
     </div>
   );
 }

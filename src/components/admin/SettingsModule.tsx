@@ -13,8 +13,6 @@ export function SettingsModule() {
     setLanguage,
     theme,
     setTheme,
-    highContrast,
-    setHighContrast,
     brandAssets,
     setPrimaryLogo,
     setIconLogo,
@@ -95,8 +93,8 @@ export function SettingsModule() {
           </h3>
           <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0]">
             {language === 'es'
-              ? 'Cargue el archivo oficial de JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION. Se conservarán intactos sus proporciones, colores y elementos originales en el encabezado, bienvenida, inicio de sesión, panel principal, menú lateral, pie de página e icono.'
-              : 'Upload the official JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION logo file. Original proportions, colors, and visual elements are preserved verbatim across the header, welcome view, login screen, main panel, sidebar, footer, and app icon.'}
+              ? 'Cargue el archivo oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION. Se conservarán intactos sus proporciones, colores y elementos originales en el encabezado, bienvenida, inicio de sesión, panel principal, menú lateral, pie de página e icono.'
+              : 'Upload the official ELLOHIWM® UNIVERSAL ESSENCE CORPORATION logo file. Original proportions, colors, and visual elements are preserved verbatim across the header, welcome view, login screen, main panel, sidebar, footer, and app icon.'}
           </p>
         </div>
 
@@ -192,7 +190,7 @@ export function SettingsModule() {
           {language === 'es' ? 'Preferencias de interfaz' : 'Interface Preferences'}
         </h3>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div className="space-y-2">
             <p className="text-xs font-medium text-[#536480] dark:text-[#C9CCD0]">
               {t('hero.controls.language')}
@@ -252,36 +250,6 @@ export function SettingsModule() {
               </button>
             </div>
           </div>
-
-          <div className="space-y-2">
-            <p className="text-xs font-medium text-[#536480] dark:text-[#C9CCD0]">
-              {t('hero.controls.highContrast')}
-            </p>
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFECE0] dark:bg-[#041330] border border-[#061A40]/12 dark:border-[#C9CCD0]/15">
-              <button
-                type="button"
-                onClick={() => setHighContrast(false)}
-                className={`px-4 py-2 text-xs font-medium rounded-md cursor-pointer ${
-                  !highContrast
-                    ? 'bg-[#06489A] text-[#F7F4E8]'
-                    : 'text-[#2B3D5E] dark:text-[#C9CCD0]'
-                }`}
-              >
-                {language === 'es' ? 'Estándar' : 'Standard'}
-              </button>
-              <button
-                type="button"
-                onClick={() => setHighContrast(true)}
-                className={`px-4 py-2 text-xs font-medium rounded-md cursor-pointer ${
-                  highContrast
-                    ? 'bg-[#FFE37D] text-[#000000]'
-                    : 'text-[#2B3D5E] dark:text-[#C9CCD0]'
-                }`}
-              >
-                AAA
-              </button>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -336,7 +304,7 @@ export function SettingsModule() {
         </div>
       </section>
 
-      {/* 4. Official Domain (www.ellohiwmuniversal.studio.com) & Squarespace Association */}
+      {/* 4. Official Domain (www.ellohiwmuniversal.cosmic) & Squarespace Association */}
       <section className="rounded-xl p-6 surface-card-gold space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
@@ -344,8 +312,8 @@ export function SettingsModule() {
               <Globe className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A]" aria-hidden="true" />
               <span>
                 {language === 'es'
-                  ? 'Dominio oficial (www.ellohiwmuniversal.studio.com) y Squarespace'
-                  : 'Official Domain (www.ellohiwmuniversal.studio.com) & Squarespace'}
+                  ? 'Dominio oficial (www.ellohiwmuniversal.cosmic) y Squarespace'
+                  : 'Official Domain (www.ellohiwmuniversal.cosmic) & Squarespace'}
               </span>
             </h3>
             <p className="text-xs text-[#2B3D5E] dark:text-[#C9CCD0] leading-relaxed">
@@ -356,7 +324,21 @@ export function SettingsModule() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg p-4 bg-[#EFECE0]/90 dark:bg-[#041330]/90 border border-[#061A40]/12 dark:border-[#D99A24]/30">
+            <div className="space-y-0.5 min-w-0">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#536480] dark:text-[#98A9C4] block">
+                {language === 'es' ? 'Extensión Web Oficial' : 'Official Web Extension'}
+              </span>
+              <code className="font-mono-tabular text-sm font-semibold text-[#8A5510] dark:text-[#FFD86A] break-all">
+                {BRAND.officialExtension}
+              </code>
+            </div>
+            <span className="text-[11px] font-medium px-2.5 py-1 rounded-md bg-[#487A35]/15 text-[#487A35] dark:text-[#86C46D] border border-[#487A35]/30 shrink-0 self-start sm:self-auto">
+              {language === 'es' ? 'Activa' : 'Active'}
+            </span>
+          </div>
+
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-lg p-4 bg-[#EFECE0]/90 dark:bg-[#041330]/90 border border-[#061A40]/12 dark:border-[#D99A24]/30">
             <div className="space-y-0.5 min-w-0">
               <span className="text-[11px] uppercase tracking-[0.14em] text-[#536480] dark:text-[#98A9C4] block">
@@ -424,18 +406,18 @@ export function SettingsModule() {
           </li>
           <li>
             {language === 'es'
-              ? 'En Google Cloud Run > Custom Domains, agregue el dominio www.ellohiwmuniversal.studio.com (y opcionalmente ellohiwmuniversal.studio.com) para obtener los registros DNS CNAME, A/AAAA y TXT.'
-              : 'In Google Cloud Run > Custom Domains, map www.ellohiwmuniversal.studio.com (and optionally ellohiwmuniversal.studio.com) to obtain the required CNAME, A/AAAA, and TXT DNS records.'}
+              ? 'En Google Cloud Run > Custom Domains, agregue el dominio www.ellohiwmuniversal.cosmic para obtener los registros DNS CNAME, A/AAAA y TXT.'
+              : 'In Google Cloud Run > Custom Domains, map www.ellohiwmuniversal.cosmic to obtain the required CNAME, A/AAAA, and TXT DNS records.'}
           </li>
           <li>
             {language === 'es'
-              ? 'En su proveedor de dominio (Squarespace Domains / registrador > DNS), añada dichos registros DNS para apuntar www.ellohiwmuniversal.studio.com directamente a su sitio publicado con HTTPS automático.'
-              : 'In your domain registrar (Squarespace Domains / registrar > DNS), add those DNS records to point www.ellohiwmuniversal.studio.com directly to your published site with automatic HTTPS.'}
+              ? 'En su proveedor de dominio > DNS, añada dichos registros DNS para apuntar www.ellohiwmuniversal.cosmic directamente a su sitio publicado con HTTPS automático.'
+              : 'In your domain registrar > DNS, add those DNS records to point www.ellohiwmuniversal.cosmic directly to your published site with automatic HTTPS.'}
           </li>
           <li>
             {language === 'es'
-              ? 'En Firebase Console > Authentication > Settings > Authorized domains, añada www.ellohiwmuniversal.studio.com (y ellohiwmuniversal.studio.com) para habilitar el acceso al Área privada desde su dominio.'
-              : 'In Firebase Console > Authentication > Settings > Authorized domains, add www.ellohiwmuniversal.studio.com (and ellohiwmuniversal.studio.com) so Private Area sign-in works seamlessly on your custom domain.'}
+              ? 'En Firebase Console > Authentication > Settings > Authorized domains, añada www.ellohiwmuniversal.cosmic para habilitar el acceso al Área privada desde su dominio.'
+              : 'In Firebase Console > Authentication > Settings > Authorized domains, add www.ellohiwmuniversal.cosmic so Private Area sign-in works seamlessly on your custom domain.'}
           </li>
         </ol>
       </section>

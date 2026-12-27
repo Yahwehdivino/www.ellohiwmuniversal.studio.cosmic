@@ -13,15 +13,28 @@ export interface AdminModuleDefinition {
     | 'Globe'
     | 'Bell'
     | 'UserCircle'
-    | 'Settings';
+    | 'Settings'
+    | 'ShieldCheck'
+    | 'Boxes'
+    | 'Server'
+    | 'Mail'
+    | 'Megaphone'
+    | 'CreditCard'
+    | 'Network'
+    | 'Layers'
+    | 'Wallet'
+    | 'ShoppingBag'
+    | 'Code2'
+    | 'Landmark'
+    | 'Store';
   minRole: UserRole;
-  section: 'core' | 'governance' | 'account';
+  section: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
 }
 
 /**
- * Extensible Module Registry for JOURNEY ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.
- * Add new corporate modules here to expose them in the navigation sidebar and router
- * without rebuilding the application shell.
+ * Extensible Module Registry for ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.
+ * Integrates corporate operations with EllohiwmCorporation web administration architecture
+ * (Domains & Products, Hosting, Professional Email, DNS, SSL Security, Marketing/SEO, Billing).
  */
 export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
   {
@@ -29,6 +42,14 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     labelKey: 'admin.nav.dashboard',
     descriptionKey: 'admin.desc.dashboard',
     iconName: 'LayoutDashboard',
+    minRole: 'member',
+    section: 'core',
+  },
+  {
+    id: 'unified-hub',
+    labelKey: 'admin.nav.unifiedHub',
+    descriptionKey: 'admin.desc.unifiedHub',
+    iconName: 'Layers',
     minRole: 'member',
     section: 'core',
   },
@@ -56,6 +77,97 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     minRole: 'member',
     section: 'core',
   },
+  // EllohiwmCorporation Web Administration & Products Structure
+  {
+    id: 'domains',
+    labelKey: 'admin.nav.domains',
+    descriptionKey: 'admin.desc.domains',
+    iconName: 'Boxes',
+    minRole: 'editor',
+    section: 'infrastructure',
+  },
+  {
+    id: 'hosting',
+    labelKey: 'admin.nav.hosting',
+    descriptionKey: 'admin.desc.hosting',
+    iconName: 'Server',
+    minRole: 'editor',
+    section: 'infrastructure',
+  },
+  {
+    id: 'email',
+    labelKey: 'admin.nav.email',
+    descriptionKey: 'admin.desc.email',
+    iconName: 'Mail',
+    minRole: 'admin',
+    section: 'infrastructure',
+  },
+  {
+    id: 'dns-records',
+    labelKey: 'admin.nav.dns',
+    descriptionKey: 'admin.desc.dns',
+    iconName: 'Network',
+    minRole: 'admin',
+    section: 'infrastructure',
+  },
+  {
+    id: 'ssl-certificate',
+    labelKey: 'admin.nav.ssl',
+    descriptionKey: 'admin.desc.ssl',
+    iconName: 'ShieldCheck',
+    minRole: 'admin',
+    section: 'infrastructure',
+  },
+  {
+    id: 'marketing',
+    labelKey: 'admin.nav.marketing',
+    descriptionKey: 'admin.desc.marketing',
+    iconName: 'Megaphone',
+    minRole: 'editor',
+    section: 'infrastructure',
+  },
+  // EllohiwmCorporation Payments, Commerce & Developers Structure
+  {
+    id: 'ellohiwmcorporation-payments',
+    labelKey: 'admin.nav.ellohiwmPayments',
+    descriptionKey: 'admin.desc.ellohiwmPayments',
+    iconName: 'Wallet',
+    minRole: 'admin',
+    section: 'payments',
+  },
+  {
+    id: 'ellohiwmcorporation-financial-connections',
+    labelKey: 'admin.nav.ellohiwmFinancialConnections',
+    descriptionKey: 'admin.desc.ellohiwmFinancialConnections',
+    iconName: 'Landmark',
+    minRole: 'admin',
+    section: 'payments',
+  },
+  {
+    id: 'ellohiwmcorporation-commerce',
+    labelKey: 'admin.nav.ellohiwmCommerce',
+    descriptionKey: 'admin.desc.ellohiwmCommerce',
+    iconName: 'ShoppingBag',
+    minRole: 'editor',
+    section: 'payments',
+  },
+  {
+    id: 'ellohiwmcorporation-store',
+    labelKey: 'admin.nav.ellohiwmStore',
+    descriptionKey: 'admin.desc.ellohiwmStore',
+    iconName: 'Store',
+    minRole: 'editor',
+    section: 'payments',
+  },
+  {
+    id: 'ellohiwmcorporation-developers',
+    labelKey: 'admin.nav.ellohiwmDevelopers',
+    descriptionKey: 'admin.desc.ellohiwmDevelopers',
+    iconName: 'Code2',
+    minRole: 'admin',
+    section: 'payments',
+  },
+  // Governance & Content
   {
     id: 'cms',
     labelKey: 'admin.nav.cms',
@@ -71,6 +183,14 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Users',
     minRole: 'admin',
     section: 'governance',
+  },
+  {
+    id: 'billing',
+    labelKey: 'admin.nav.billing',
+    descriptionKey: 'admin.desc.billing',
+    iconName: 'CreditCard',
+    minRole: 'admin',
+    section: 'account',
   },
   {
     id: 'notifications',

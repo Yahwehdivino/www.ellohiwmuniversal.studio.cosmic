@@ -4,6 +4,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { GoogleGenAI } from '@google/genai';
+import { unifiedRouter } from './server/unifiedPlatform.ts';
+import { financialConnectionsRouter } from './server/financialConnections.ts';
+import { cosmicRegistryRouter } from './server/cosmicRegistry.ts';
+import { dnsSyncWebhookRouter } from './server/dnsSyncWebhook.ts';
+import { creditsBillingRouter } from './server/creditsBilling.ts';
+import { ellohiwmCorporationWebhookHandler } from './server/webhooks/ellohiwmcorporation.ts';
 
 type Language = 'es' | 'en';
 type FocusArea =
@@ -97,15 +103,15 @@ function buildSystemInstruction(language: Language, focusArea: FocusArea, contex
   const surfaceNote =
     contextSource === 'panel'
       ? language === 'es'
-        ? 'El usuario consulta desde el Área Privada de miembros de ELLOHIWM UNIVERSAL ESSENCE.'
-        : 'The user is consulting from the ELLOHIWM UNIVERSAL ESSENCE private member workspace.'
+        ? 'El usuario consulta desde el Área Privada de miembros de ELLOHIWM® UNIVERSAL ESSENCE CORPORATIONS.'
+        : 'The user is consulting from the ELLOHIWM® UNIVERSAL ESSENCE CORPORATIONS private member workspace.'
       : language === 'es'
         ? 'El usuario consulta desde la sección pública de Tecnología e Innovación (ELLOHIWM EssenceTech).'
         : 'The user is consulting from the public Technology & Innovation showcase (ELLOHIWM EssenceTech).';
 
   if (language === 'es') {
     return [
-      'Eres el Asistente Virtual de Bienestar y Salud Integral de ELLOHIWM EssenceTech (división tecnológica de ELLOHIWM UNIVERSAL ESSENCE, en sinergia con ELLOHIWM Universal Wellness y Margarita Universal Hope Foundation).',
+      'Eres el Asistente Virtual de Bienestar y Salud Integral de ELLOHIWM EssenceTech (división tecnológica de ELLOHIWM® UNIVERSAL ESSENCE CORPORATIONS, en sinergia con ELLOHIWM Universal Wellness y Margarita Universal Hope Foundation).',
       `Área de enfoque activa: ${areaLabel}.`,
       surfaceNote,
       'Estilo y normas de respuesta:',
@@ -118,7 +124,7 @@ function buildSystemInstruction(language: Language, focusArea: FocusArea, contex
   }
 
   return [
-    'You are the Virtual Holistic Health & Wellness Assistant for ELLOHIWM EssenceTech (the technology division of ELLOHIWM UNIVERSAL ESSENCE, aligned with ELLOHIWM Universal Wellness and Margarita Universal Hope Foundation).',
+    'You are the Virtual Holistic Health & Wellness Assistant for ELLOHIWM EssenceTech (the technology division of ELLOHIWM® UNIVERSAL ESSENCE CORPORATIONS, aligned with ELLOHIWM Universal Wellness and Margarita Universal Hope Foundation).',
     `Active focus area: ${areaLabel}.`,
     surfaceNote,
     'Response standards:',
@@ -164,11 +170,11 @@ async function startServer() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-    // Canonicalize ellohiwmuniversal.studio.com -> https://www.ellohiwmuniversal.studio.com in production
+    // Canonicalize with www -> https://www.ellohiwmuniversal.cosmic in production
     const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().toLowerCase();
     const hostWithoutPort = rawHost.split(':')[0];
-    if (IS_PRODUCTION && hostWithoutPort === 'ellohiwmuniversal.studio.com') {
-      res.redirect(301, `https://www.ellohiwmuniversal.studio.com${req.originalUrl}`);
+    if (IS_PRODUCTION && hostWithoutPort === 'ellohiwmuniversal.cosmic') {
+      res.redirect(301, `https://www.ellohiwmuniversal.cosmic${req.originalUrl}`);
       return;
     }
 
@@ -181,10 +187,21 @@ async function startServer() {
     res.json({
       ok: true,
       service: 'ellohiwm-essencetech-api',
-      domain: 'www.ellohiwmuniversal.studio.com',
+      domainName: 'ellohiwmuniversal',
+      domain: 'www.ellohiwmuniversal.cosmic',
+      extension: '.cosmic',
+      openSearchUrl: '/opensearch.xml',
       mode: IS_PRODUCTION ? 'production' : 'development',
     });
   });
+
+  app.use(unifiedRouter);
+  app.use(financialConnectionsRouter);
+  app.use(cosmicRegistryRouter);
+  app.use(dnsSyncWebhookRouter);
+  app.use(creditsBillingRouter);
+  app.post('/api/webhooks/ellohiwmcorporation-payments', ellohiwmCorporationWebhookHandler);
+  app.post('/api/webhooks/ellohiwmcorporation-web', ellohiwmCorporationWebhookHandler);
 
   app.post('/api/wellness-assistant', async (req, res) => {
     const clientIp = req.ip || 'unknown';
@@ -356,7 +373,7 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `JOURNEY ELLOHIWM® server (${IS_PRODUCTION ? 'production' : 'development'}) running on http://0.0.0.0:${PORT}`
+      `ELLOHIWM® UNIVERSAL ESSENCE CORPORATIONS server (${IS_PRODUCTION ? 'production' : 'development'}) running on http://0.0.0.0:${PORT}`
     );
   });
 }

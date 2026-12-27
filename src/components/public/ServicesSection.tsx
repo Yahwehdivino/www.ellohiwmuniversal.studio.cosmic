@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BRAND } from '../../config/brand';
+import { DivisionTemplate } from '../../config/demoData';
 import { useApp } from '../../context/AppContext';
+import { doesServiceMatchDivision } from '../../utils/divisionFilters';
 
 function resolveServiceImage(division: string): string {
   const normalized = division.toLowerCase();
@@ -19,16 +21,24 @@ function resolveServiceImage(division: string): string {
   if (normalized.includes('celestiar') || normalized.includes('studio')) {
     return BRAND.media.divisionCelestiarStudios;
   }
-  if (normalized.includes('aeterlum')) {
-    return BRAND.media.divisionAeterlumHeritage;
-  }
-  return BRAND.media.heroArchitecture;
+  return BRAND.media.corporateTowerHeadquarters;
 }
 
-export function ServicesSection() {
+interface ServicesSectionProps {
+  externalDivisions?: DivisionTemplate[];
+  hasActiveFilters?: boolean;
+  onResetFilters?: () => void;
+}
+
+export function ServicesSection({
+  externalDivisions,
+  hasActiveFilters = false,
+  onResetFilters,
+}: ServicesSectionProps = {}) {
   const { language, publicServices, t } = useApp();
   const [selectedDivision, setSelectedDivision] = useState<string>('all');
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const isExternallyControlled = Array.isArray(externalDivisions);
 
   const activeServices = useMemo(
     () => publicServices.filter((s) => s.active).sort((a, b) => a.order - b.order),
@@ -41,6 +51,7 @@ export function ServicesSection() {
   }, [activeServices]);
 
   useEffect(() => {
+    if (isExternallyControlled) return;
     const onFilterServices = (event: Event) => {
       const custom = event as CustomEvent<{ division?: string }>;
       const targetDivision = custom.detail?.division;
@@ -62,12 +73,18 @@ export function ServicesSection() {
     return () => {
       window.removeEventListener('ellohiwm:filter-services', onFilterServices as EventListener);
     };
-  }, [divisions]);
+  }, [divisions, isExternallyControlled]);
 
   const filtered = useMemo(() => {
+    if (isExternallyControlled && externalDivisions) {
+      if (externalDivisions.length === 0) return [];
+      return activeServices.filter((service) =>
+        externalDivisions.some((div) => doesServiceMatchDivision(service, div))
+      );
+    }
     if (selectedDivision === 'all') return activeServices;
     return activeServices.filter((s) => s.division === selectedDivision);
-  }, [activeServices, selectedDivision]);
+  }, [activeServices, externalDivisions, isExternallyControlled, selectedDivision]);
 
   return (
     <section
@@ -75,7 +92,7 @@ export function ServicesSection() {
       aria-labelledby="heading-servicios"
       className="py-16 lg:py-24 border-b border-[#061A40]/12 dark:border-[#D99A24]/20 section-veil scroll-mt-16"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 section-corporate-reveal">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#8A5510] dark:text-[#FFD86A]">
@@ -92,47 +109,63 @@ export function ServicesSection() {
             </p>
           </div>
 
-          {/* Interactive Division Filter Tabs */}
-          <div
-            className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/10 dark:border-[#C9CCD0]/12"
-            role="tablist"
-            aria-label={t('common.division')}
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={selectedDivision === 'all'}
-              onClick={() => setSelectedDivision('all')}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-corporate whitespace-nowrap cursor-pointer ${
-                selectedDivision === 'all'
-                  ? 'bg-[#06489A] text-[#F7F4E8]'
-                  : 'text-[#2B3D5E] dark:text-[#C9CCD0] hover:text-[#061A40] dark:hover:text-[#F7F4E8]'
-              }`}
+          {isExternallyControlled ? (
+            <p className="font-mono-tabular text-xs text-[#536480] dark:text-[#34D399] shrink-0">
+              {filtered.length} / {activeServices.length}{' '}
+              {language === 'es' ? 'servicios vinculados' : 'linked services'}
+            </p>
+          ) : (
+            /* Interactive Division Filter Tabs (standalone fallback) */
+            <div
+              className="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/10 dark:border-[#C9CCD0]/12"
+              role="tablist"
+              aria-label={t('common.division')}
             >
-              {t('services.allDivisions')}
-            </button>
-            {divisions.map((div) => (
               <button
-                key={div}
                 type="button"
                 role="tab"
-                aria-selected={selectedDivision === div}
-                onClick={() => setSelectedDivision(div)}
+                aria-selected={selectedDivision === 'all'}
+                onClick={() => setSelectedDivision('all')}
                 className={`px-3 py-1.5 text-xs font-medium rounded-md transition-corporate whitespace-nowrap cursor-pointer ${
-                  selectedDivision === div
+                  selectedDivision === 'all'
                     ? 'bg-[#06489A] text-[#F7F4E8]'
                     : 'text-[#2B3D5E] dark:text-[#C9CCD0] hover:text-[#061A40] dark:hover:text-[#F7F4E8]'
                 }`}
               >
-                {div}
+                {t('services.allDivisions')}
               </button>
-            ))}
-          </div>
+              {divisions.map((div) => (
+                <button
+                  key={div}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedDivision === div}
+                  onClick={() => setSelectedDivision(div)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-corporate whitespace-nowrap cursor-pointer ${
+                    selectedDivision === div
+                      ? 'bg-[#06489A] text-[#F7F4E8]'
+                      : 'text-[#2B3D5E] dark:text-[#C9CCD0] hover:text-[#061A40] dark:hover:text-[#F7F4E8]'
+                  }`}
+                >
+                  {div}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {filtered.length === 0 ? (
-          <div className="rounded-xl p-10 text-center surface-card text-sm text-[#536480] dark:text-[#C9CCD0]">
-            {t('services.empty')}
+          <div className="rounded-xl p-10 text-center surface-card space-y-3 text-sm text-[#536480] dark:text-[#C9CCD0]">
+            <p>{t('services.empty')}</p>
+            {hasActiveFilters && onResetFilters && (
+              <button
+                type="button"
+                onClick={onResetFilters}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#D99A24]/60 text-xs font-medium text-[#061A40] dark:text-[#FFD86A] hover:bg-[#D99A24]/10 transition-corporate cursor-pointer"
+              >
+                {language === 'es' ? 'Limpiar filtros' : 'Clear filters'}
+              </button>
+            )}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
