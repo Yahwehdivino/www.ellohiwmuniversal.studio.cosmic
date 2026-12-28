@@ -3,6 +3,7 @@ import { LoginView } from './components/auth/LoginView';
 import { AmbientAudioPlayer } from './components/public/AmbientAudioPlayer';
 import { CorporatePresentationModal } from './components/public/CorporatePresentationModal';
 import { CorporateSlideDeck } from './components/public/CorporateSlideDeck';
+import { IndependentCheckoutPage } from './components/public/IndependentCheckoutPage';
 import { KaiPresentationPage } from './components/public/KaiPresentationPage';
 import { PublicFooter } from './components/public/PublicFooter';
 import { PublicHeader } from './components/public/PublicHeader';
@@ -17,7 +18,9 @@ function AppRouter() {
   const soundscapeActive = view === 'presentation' || view === 'public';
 
   let content: React.ReactNode;
-  if (view === 'login') {
+  if (view === 'checkout') {
+    content = <IndependentCheckoutPage />;
+  } else if (view === 'login') {
     content = <LoginView />;
   } else if (view === 'admin') {
     if (!authReady) {

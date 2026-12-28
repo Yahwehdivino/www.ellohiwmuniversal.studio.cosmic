@@ -1,4 +1,4 @@
-import { AdminModuleId, UserRole } from '../types';
+import { AdminModuleId, AdminWorkspace, UserRole } from '../types';
 
 export interface AdminModuleDefinition {
   id: AdminModuleId;
@@ -26,17 +26,22 @@ export interface AdminModuleDefinition {
     | 'ShoppingBag'
     | 'Code2'
     | 'Landmark'
-    | 'Store';
+    | 'Store'
+    | 'LayoutGrid'
+    | 'Cloud';
   minRole: UserRole;
   section: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
+  workspace: AdminWorkspace;
 }
 
 /**
  * Extensible Module Registry for ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.
- * Integrates corporate operations with EllohiwmCorporation web administration architecture
- * (Domains & Products, Hosting, Professional Email, DNS, SSL Security, Marketing/SEO, Billing).
+ * Strictly separates:
+ *  - workspace: 'system' (Independent Payments, Commerce, Treasury, API, Users, Projects, Governance)
+ *  - workspace: 'web'    (Public Website Content CMS, SEO/Marketing, .cosmic Domains, Hosting, DNS, SSL, Email)
  */
 export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
+  // SYSTEM ADMINISTRATION WORKSPACE
   {
     id: 'dashboard',
     labelKey: 'admin.nav.dashboard',
@@ -44,6 +49,16 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'LayoutDashboard',
     minRole: 'member',
     section: 'core',
+    workspace: 'system',
+  },
+  {
+    id: 'commerce-os',
+    labelKey: 'admin.nav.commerceOs',
+    descriptionKey: 'admin.desc.commerceOs',
+    iconName: 'LayoutGrid',
+    minRole: 'member',
+    section: 'core',
+    workspace: 'system',
   },
   {
     id: 'unified-hub',
@@ -52,81 +67,8 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Layers',
     minRole: 'member',
     section: 'core',
+    workspace: 'system',
   },
-  {
-    id: 'wellness-ai',
-    labelKey: 'admin.nav.wellnessAi',
-    descriptionKey: 'admin.desc.wellnessAi',
-    iconName: 'HeartPulse',
-    minRole: 'member',
-    section: 'core',
-  },
-  {
-    id: 'projects',
-    labelKey: 'admin.nav.projects',
-    descriptionKey: 'admin.desc.projects',
-    iconName: 'FolderKanban',
-    minRole: 'member',
-    section: 'core',
-  },
-  {
-    id: 'documents',
-    labelKey: 'admin.nav.documents',
-    descriptionKey: 'admin.desc.documents',
-    iconName: 'FileText',
-    minRole: 'member',
-    section: 'core',
-  },
-  // EllohiwmCorporation Web Administration & Products Structure
-  {
-    id: 'domains',
-    labelKey: 'admin.nav.domains',
-    descriptionKey: 'admin.desc.domains',
-    iconName: 'Boxes',
-    minRole: 'editor',
-    section: 'infrastructure',
-  },
-  {
-    id: 'hosting',
-    labelKey: 'admin.nav.hosting',
-    descriptionKey: 'admin.desc.hosting',
-    iconName: 'Server',
-    minRole: 'editor',
-    section: 'infrastructure',
-  },
-  {
-    id: 'email',
-    labelKey: 'admin.nav.email',
-    descriptionKey: 'admin.desc.email',
-    iconName: 'Mail',
-    minRole: 'admin',
-    section: 'infrastructure',
-  },
-  {
-    id: 'dns-records',
-    labelKey: 'admin.nav.dns',
-    descriptionKey: 'admin.desc.dns',
-    iconName: 'Network',
-    minRole: 'admin',
-    section: 'infrastructure',
-  },
-  {
-    id: 'ssl-certificate',
-    labelKey: 'admin.nav.ssl',
-    descriptionKey: 'admin.desc.ssl',
-    iconName: 'ShieldCheck',
-    minRole: 'admin',
-    section: 'infrastructure',
-  },
-  {
-    id: 'marketing',
-    labelKey: 'admin.nav.marketing',
-    descriptionKey: 'admin.desc.marketing',
-    iconName: 'Megaphone',
-    minRole: 'editor',
-    section: 'infrastructure',
-  },
-  // EllohiwmCorporation Payments, Commerce & Developers Structure
   {
     id: 'ellohiwmcorporation-payments',
     labelKey: 'admin.nav.ellohiwmPayments',
@@ -134,6 +76,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Wallet',
     minRole: 'admin',
     section: 'payments',
+    workspace: 'system',
   },
   {
     id: 'ellohiwmcorporation-financial-connections',
@@ -142,6 +85,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Landmark',
     minRole: 'admin',
     section: 'payments',
+    workspace: 'system',
   },
   {
     id: 'ellohiwmcorporation-commerce',
@@ -150,6 +94,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'ShoppingBag',
     minRole: 'editor',
     section: 'payments',
+    workspace: 'system',
   },
   {
     id: 'ellohiwmcorporation-store',
@@ -158,6 +103,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Store',
     minRole: 'editor',
     section: 'payments',
+    workspace: 'system',
   },
   {
     id: 'ellohiwmcorporation-developers',
@@ -166,15 +112,16 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Code2',
     minRole: 'admin',
     section: 'payments',
+    workspace: 'system',
   },
-  // Governance & Content
   {
-    id: 'cms',
-    labelKey: 'admin.nav.cms',
-    descriptionKey: 'admin.desc.cms',
-    iconName: 'Globe',
-    minRole: 'editor',
-    section: 'governance',
+    id: 'billing',
+    labelKey: 'admin.nav.billing',
+    descriptionKey: 'admin.desc.billing',
+    iconName: 'CreditCard',
+    minRole: 'admin',
+    section: 'payments',
+    workspace: 'system',
   },
   {
     id: 'users',
@@ -183,14 +130,34 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Users',
     minRole: 'admin',
     section: 'governance',
+    workspace: 'system',
   },
   {
-    id: 'billing',
-    labelKey: 'admin.nav.billing',
-    descriptionKey: 'admin.desc.billing',
-    iconName: 'CreditCard',
-    minRole: 'admin',
-    section: 'account',
+    id: 'projects',
+    labelKey: 'admin.nav.projects',
+    descriptionKey: 'admin.desc.projects',
+    iconName: 'FolderKanban',
+    minRole: 'member',
+    section: 'governance',
+    workspace: 'system',
+  },
+  {
+    id: 'documents',
+    labelKey: 'admin.nav.documents',
+    descriptionKey: 'admin.desc.documents',
+    iconName: 'FileText',
+    minRole: 'member',
+    section: 'governance',
+    workspace: 'system',
+  },
+  {
+    id: 'wellness-ai',
+    labelKey: 'admin.nav.wellnessAi',
+    descriptionKey: 'admin.desc.wellnessAi',
+    iconName: 'HeartPulse',
+    minRole: 'member',
+    section: 'core',
+    workspace: 'system',
   },
   {
     id: 'notifications',
@@ -199,6 +166,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Bell',
     minRole: 'member',
     section: 'account',
+    workspace: 'system',
   },
   {
     id: 'profile',
@@ -207,6 +175,7 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'UserCircle',
     minRole: 'member',
     section: 'account',
+    workspace: 'system',
   },
   {
     id: 'settings',
@@ -215,6 +184,81 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     iconName: 'Settings',
     minRole: 'member',
     section: 'account',
+    workspace: 'system',
+  },
+
+  // PUBLIC WEBSITE INFORMATION & WEB PRESENCE WORKSPACE
+  {
+    id: 'cms',
+    labelKey: 'admin.nav.cms',
+    descriptionKey: 'admin.desc.cms',
+    iconName: 'Globe',
+    minRole: 'editor',
+    section: 'governance',
+    workspace: 'web',
+  },
+  {
+    id: 'marketing',
+    labelKey: 'admin.nav.marketing',
+    descriptionKey: 'admin.desc.marketing',
+    iconName: 'Megaphone',
+    minRole: 'editor',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'domains',
+    labelKey: 'admin.nav.domains',
+    descriptionKey: 'admin.desc.domains',
+    iconName: 'Boxes',
+    minRole: 'editor',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'hosting',
+    labelKey: 'admin.nav.hosting',
+    descriptionKey: 'admin.desc.hosting',
+    iconName: 'Server',
+    minRole: 'editor',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'dns-records',
+    labelKey: 'admin.nav.dns',
+    descriptionKey: 'admin.desc.dns',
+    iconName: 'Network',
+    minRole: 'admin',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'cloudflare-route53-dns',
+    labelKey: 'admin.nav.cloudflareRoute53',
+    descriptionKey: 'admin.desc.cloudflareRoute53',
+    iconName: 'Cloud',
+    minRole: 'admin',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'ssl-certificate',
+    labelKey: 'admin.nav.ssl',
+    descriptionKey: 'admin.desc.ssl',
+    iconName: 'ShieldCheck',
+    minRole: 'admin',
+    section: 'infrastructure',
+    workspace: 'web',
+  },
+  {
+    id: 'email',
+    labelKey: 'admin.nav.email',
+    descriptionKey: 'admin.desc.email',
+    iconName: 'Mail',
+    minRole: 'admin',
+    section: 'infrastructure',
+    workspace: 'web',
   },
 ];
 

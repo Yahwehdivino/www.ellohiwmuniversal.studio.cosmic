@@ -179,8 +179,8 @@ const ESSENCE_SLIDES: EssenceSlide[] = [
     imageKey: 'essencetechCorporatePlatform',
     titleEs: 'Plataformas y Paneles Modulares',
     titleEn: 'Modular Platforms & Panels',
-    taglineEs: 'Una arquitectura web unificada para cinco divisiones globales.',
-    taglineEn: 'One unified web architecture serving five global divisions.',
+    taglineEs: 'Una arquitectura web unificada para siete divisiones globales.',
+    taglineEn: 'One unified web architecture serving seven global divisions.',
     descriptionEs:
       'Sistema administrativo y página pública conectados en tiempo real con control de acceso por roles, bóveda documental corporativa y estándares de accesibilidad universal.',
     descriptionEn:

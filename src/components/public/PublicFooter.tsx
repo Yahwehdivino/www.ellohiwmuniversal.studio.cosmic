@@ -61,8 +61,8 @@ export function PublicFooter() {
               >
                 {BRAND.officialDomain}
               </a>
-              <span aria-label={isEs ? 'Identificador de perfil Squarespace' : 'Squarespace profile identifier'}>
-                Squarespace ID: {BRAND.squarespaceProfileId}
+              <span aria-label={isEs ? 'Extensión oficial independiente' : 'Official independent extension'}>
+                {isEs ? 'Dominio Independiente · Extensión Oficial .cosmic' : 'Independent Domain · Official .cosmic Extension'}
               </span>
             </div>
           </div>

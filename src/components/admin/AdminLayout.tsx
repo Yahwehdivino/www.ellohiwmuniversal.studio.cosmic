@@ -4,6 +4,7 @@ import {
   Boxes,
   ChevronLeft,
   ChevronRight,
+  Cloud,
   Code2,
   CreditCard,
   ExternalLink,
@@ -14,6 +15,7 @@ import {
   Landmark,
   Layers,
   LayoutDashboard,
+  LayoutGrid,
   LogOut,
   Mail,
   Megaphone,
@@ -44,6 +46,7 @@ import { EllohiwmDevelopersModule } from './EllohiwmDevelopersModule';
 import { EllohiwmPaymentsModule } from './EllohiwmPaymentsModule';
 import { EllohiwmStoreModule } from './EllohiwmStoreModule';
 import { UnifiedPlatformHubModule } from './UnifiedPlatformHubModule';
+import { CommerceCorporateOsModule } from './CommerceCorporateOsModule';
 import { DEMO_USERS } from '../../config/demoData';
 import { ADMIN_MODULE_REGISTRY, hasModuleAccess } from '../../config/modules';
 import { useApp } from '../../context/AppContext';
@@ -57,6 +60,7 @@ import {
 } from '../../services/dataService';
 import {
   AdminModuleId,
+  AdminWorkspace,
   ContactInquiry,
   CorporateDocument,
   CorporateProject,
@@ -95,9 +99,11 @@ const MODULE_ICONS = {
   Layers,
   Wallet,
   ShoppingBag,
+  Cloud,
   Code2,
   Landmark,
   Store,
+  LayoutGrid,
 };
 
 export function AdminLayout() {
@@ -175,6 +181,24 @@ export function AdminLayout() {
   const currentModDef =
     allowedModules.find((m) => m.id === activeModule) || allowedModules[0];
 
+  const [workspace, setWorkspace] = useState<AdminWorkspace>(() => currentModDef.workspace);
+
+  useEffect(() => {
+    setWorkspace(currentModDef.workspace);
+  }, [currentModDef.workspace]);
+
+  const workspaceModules = allowedModules.filter((m) => m.workspace === workspace);
+  const hasWebModules = allowedModules.some((m) => m.workspace === 'web');
+
+  const handleSwitchWorkspace = (nextWs: AdminWorkspace) => {
+    setWorkspace(nextWs);
+    const firstInWs = allowedModules.find((m) => m.workspace === nextWs);
+    if (firstInWs && currentModDef.workspace !== nextWs) {
+      setActiveModule(firstInWs.id);
+    }
+    setMobileMenuOpen(false);
+  };
+
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handleSelectModule = (id: AdminModuleId) => {
@@ -182,69 +206,161 @@ export function AdminLayout() {
     setMobileMenuOpen(false);
   };
 
+  const renderWorkspaceSwitcher = (isCompact: boolean) => {
+    if (!hasWebModules) return null;
+    if (isCompact) {
+      return (
+        <div className="px-2 pt-3 pb-1 flex flex-col gap-1 border-b border-white/10">
+          <button
+            type="button"
+            onClick={() => handleSwitchWorkspace('system')}
+            title={language === 'es' ? 'Administración del Sistema' : 'System Administration'}
+            aria-pressed={workspace === 'system'}
+            className={`w-full h-10 rounded-lg flex items-center justify-center cursor-pointer border ${
+              workspace === 'system'
+                ? 'bg-[#06489A] text-[#FFD86A] border-[#D99A24]/70'
+                : 'text-[#C9CCD0] border-transparent hover:bg-white/8'
+            }`}
+          >
+            <Layers className="w-4 h-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => handleSwitchWorkspace('web')}
+            title={language === 'es' ? 'Información de la Página Web' : 'Public Website Information'}
+            aria-pressed={workspace === 'web'}
+            className={`w-full h-10 rounded-lg flex items-center justify-center cursor-pointer border ${
+              workspace === 'web'
+                ? 'bg-[#06489A] text-[#FFD86A] border-[#D99A24]/70'
+                : 'text-[#C9CCD0] border-transparent hover:bg-white/8'
+            }`}
+          >
+            <Globe className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      );
+    }
+    return (
+      <div className="px-3 pt-3 pb-3 border-b border-white/10 space-y-1.5">
+        <p className="px-1 text-[10px] font-mono-tabular uppercase tracking-[0.16em] text-[#98A9C4]">
+          {language === 'es' ? 'Entorno Separado' : 'Isolated Workspace'}
+        </p>
+        <div className="grid grid-cols-1 gap-1.5">
+          <button
+            type="button"
+            aria-pressed={workspace === 'system'}
+            onClick={() => handleSwitchWorkspace('system')}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium border cursor-pointer transition-corporate text-left ${
+              workspace === 'system'
+                ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/70'
+                : 'border-white/10 text-[#C9CCD0] hover:bg-white/8'
+            }`}
+          >
+            <Layers className={`w-4 h-4 shrink-0 ${workspace === 'system' ? 'text-[#FFD86A]' : 'text-[#98A9C4]'}`} aria-hidden="true" />
+            <span className="truncate">
+              {language === 'es' ? 'Administración del Sistema' : 'System Administration'}
+            </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={workspace === 'web'}
+            onClick={() => handleSwitchWorkspace('web')}
+            className={`w-full flex items-center gap-2.5 px-3 py-2 min-h-[40px] rounded-lg text-xs font-medium border cursor-pointer transition-corporate text-left ${
+              workspace === 'web'
+                ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/70'
+                : 'border-white/10 text-[#C9CCD0] hover:bg-white/8'
+            }`}
+          >
+            <Globe className={`w-4 h-4 shrink-0 ${workspace === 'web' ? 'text-[#FFD86A]' : 'text-[#98A9C4]'}`} aria-hidden="true" />
+            <span className="truncate">
+              {language === 'es' ? 'Información Página Web' : 'Public Website Info'}
+            </span>
+          </button>
+        </div>
+      </div>
+    );
+  };
+
   const renderSidebarNav = (isCompact: boolean) => {
     const sections: {
       key: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
       title: string;
-    }[] = [
-      { key: 'core', title: t('admin.section.core') },
-      { key: 'infrastructure', title: t('admin.section.infrastructure') },
-      { key: 'payments', title: t('admin.section.payments') },
-      { key: 'governance', title: t('admin.section.governance') },
-      { key: 'account', title: t('admin.section.account') },
-    ];
+    }[] =
+      workspace === 'web'
+        ? [
+            {
+              key: 'governance',
+              title: language === 'es' ? 'Contenido Público (Web)' : 'Public Content (Web)',
+            },
+            {
+              key: 'infrastructure',
+              title: language === 'es' ? 'Dominio .cosmic, DNS y Web' : '.cosmic Domain, DNS & Web',
+            },
+          ]
+        : [
+            { key: 'core', title: t('admin.section.core') },
+            {
+              key: 'payments',
+              title: language === 'es' ? 'Pagos y Tesorería Independiente' : 'Independent Payments & Treasury',
+            },
+            { key: 'governance', title: t('admin.section.governance') },
+            { key: 'account', title: t('admin.section.account') },
+          ];
 
     return (
-      <nav aria-label="Menú administrativo" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-        {sections.map((sec) => {
-          const mods = allowedModules.filter((m) => m.section === sec.key);
-          if (mods.length === 0) return null;
-          return (
-            <div key={sec.key} className="space-y-1">
-              {!isCompact && (
-                <p className="px-3 pb-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[#98A9C4]">
-                  {sec.title}
-                </p>
-              )}
-              {mods.map((mod) => {
-                const Icon = MODULE_ICONS[mod.iconName];
-                const isActive = currentModDef.id === mod.id;
-                return (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => handleSelectModule(mod.id)}
-                    title={isCompact ? t(mod.labelKey) : undefined}
-                    className={`w-full flex items-center ${
-                      isCompact ? 'justify-center px-2' : 'justify-between px-3'
-                    } py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-corporate cursor-pointer ${
-                      isActive
-                        ? 'bg-[#06489A] text-[#F7F4E8] border border-[#D99A24]/60'
-                        : 'text-[#C9CCD0] hover:bg-white/8 hover:text-[#F7F4E8] border border-transparent'
-                    }`}
-                  >
-                    <span className="flex items-center gap-3 min-w-0">
-                      <Icon
-                        className={`w-4 h-4 shrink-0 ${
-                          isActive ? 'text-[#FFD86A]' : 'text-[#C9CCD0]'
-                        }`}
-                        aria-hidden="true"
-                      />
-                      {!isCompact && <span className="truncate">{t(mod.labelKey)}</span>}
-                    </span>
-                    {!isCompact && mod.id === 'notifications' && unreadCount > 0 && (
-                      <span className="font-mono-tabular text-xs text-[#FFD86A]">
-                        {unreadCount}
+      <>
+        {renderWorkspaceSwitcher(isCompact)}
+        <nav aria-label="Menú administrativo" className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {sections.map((sec) => {
+            const mods = workspaceModules.filter((m) => m.section === sec.key);
+            if (mods.length === 0) return null;
+            return (
+              <div key={sec.key} className="space-y-1">
+                {!isCompact && (
+                  <p className="px-3 pb-1 text-[11px] font-medium tracking-[0.14em] uppercase text-[#98A9C4]">
+                    {sec.title}
+                  </p>
+                )}
+                {mods.map((mod) => {
+                  const Icon = MODULE_ICONS[mod.iconName];
+                  const isActive = currentModDef.id === mod.id;
+                  return (
+                    <button
+                      key={mod.id}
+                      type="button"
+                      aria-current={isActive ? 'page' : undefined}
+                      onClick={() => handleSelectModule(mod.id)}
+                      title={isCompact ? t(mod.labelKey) : undefined}
+                      className={`w-full flex items-center ${
+                        isCompact ? 'justify-center px-2' : 'justify-between px-3'
+                      } py-2.5 min-h-[44px] rounded-lg text-sm font-medium transition-corporate cursor-pointer ${
+                        isActive
+                          ? 'bg-[#06489A] text-[#F7F4E8] border border-[#D99A24]/60'
+                          : 'text-[#C9CCD0] hover:bg-white/8 hover:text-[#F7F4E8] border border-transparent'
+                      }`}
+                    >
+                      <span className="flex items-center gap-3 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 ${
+                            isActive ? 'text-[#FFD86A]' : 'text-[#C9CCD0]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {!isCompact && <span className="truncate">{t(mod.labelKey)}</span>}
                       </span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          );
-        })}
-      </nav>
+                      {!isCompact && mod.id === 'notifications' && unreadCount > 0 && (
+                        <span className="font-mono-tabular text-xs text-[#FFD86A]">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })}
+        </nav>
+      </>
     );
   };
 
@@ -359,8 +475,14 @@ export function AdminLayout() {
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0 flex items-center gap-2 text-sm truncate">
-              <span className="hidden sm:inline font-display font-semibold text-[#8A5510] dark:text-[#FFD86A]">
-                {BRAND.shortName}
+              <span className="hidden sm:inline font-mono-tabular text-[11px] uppercase tracking-[0.12em] text-[#8A5510] dark:text-[#FFD86A]">
+                {workspace === 'web'
+                  ? language === 'es'
+                    ? 'PÁGINA WEB'
+                    : 'PUBLIC WEB'
+                  : language === 'es'
+                    ? 'SISTEMA'
+                    : 'SYSTEM'}
               </span>
               <span className="hidden sm:inline text-[#536480]/50 dark:text-[#C9CCD0]/40">/</span>
               <h1 className="font-display font-semibold text-[#061A40] dark:text-[#F7F4E8] truncate">
@@ -370,6 +492,14 @@ export function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Quick Surface Boundary Indicator */}
+            <span className="hidden xl:inline-flex items-center gap-1.5 font-mono-tabular text-[11px] text-[#536480] dark:text-[#98A9C4] pr-1">
+              <span>{BRAND.officialDomain}</span>
+              <span>·</span>
+              <span className="text-[#8A5510] dark:text-[#FFD86A]">
+                {workspace === 'web' ? '/sitio' : '/admin'}
+              </span>
+            </span>
             {/* Language Switcher */}
             <div className="inline-flex items-center p-0.5 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/12 dark:border-[#C9CCD0]/15">
               <button
@@ -473,6 +603,10 @@ export function AdminLayout() {
             />
           )}
 
+          {currentModDef.id === 'commerce-os' && (
+            <CommerceCorporateOsModule onNavigateModule={setActiveModule} />
+          )}
+
           {currentModDef.id === 'unified-hub' && (
             <UnifiedPlatformHubModule onNavigateModule={setActiveModule} />
           )}
@@ -546,7 +680,11 @@ export function AdminLayout() {
 
           {currentModDef.id === 'ssl-certificate' && <SslCertificateModule />}
 
-          {currentModDef.id === 'dns-records' && <DnsRecordsModule />}
+          {currentModDef.id === 'dns-records' && <DnsRecordsModule key="dns-records" initialTab="records" />}
+
+          {currentModDef.id === 'cloudflare-route53-dns' && (
+            <DnsRecordsModule key="cf-route53" initialTab="cf-route53" />
+          )}
 
           {currentModDef.id === 'ellohiwmcorporation-payments' && <EllohiwmPaymentsModule />}
 

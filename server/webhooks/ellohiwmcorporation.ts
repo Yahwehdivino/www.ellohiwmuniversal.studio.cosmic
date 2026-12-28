@@ -1,31 +1,18 @@
-import crypto from 'crypto';
 import type { RequestHandler } from 'express';
-
-function verifyWebhookSignature(payload: unknown, signatureHeader: string, secret: string): boolean {
-  const normalizedSig = signatureHeader.trim().replace(/^sha256=/i, '');
-  if (!/^[a-f0-9]{64}$/i.test(normalizedSig)) {
-    return false;
-  }
-  const serialized = JSON.stringify(payload ?? {});
-  const expectedHex = crypto.createHmac('sha256', secret).update(serialized).digest('hex');
-  const expectedBuf = Buffer.from(expectedHex, 'hex');
-  const providedBuf = Buffer.from(normalizedSig.toLowerCase(), 'hex');
-  if (expectedBuf.length !== providedBuf.length) {
-    return false;
-  }
-  return crypto.timingSafeEqual(expectedBuf, providedBuf);
-}
+import {
+  COMPANY_DOMAIN,
+  verifyIndependentSignature,
+} from '../independentBillingEngine.ts';
 
 export const ellohiwmCorporationWebhookHandler: RequestHandler = async (req, res) => {
   const sig = req.header('x-ellohiwmcorporation-signature');
-  const webhookSecret = process.env.ELLOHIWMCORPORATION_WEBHOOK_SECRET?.trim();
 
-  if (!sig || !webhookSecret) {
-    res.status(400).json({ error: 'Missing signature or webhook secret' });
+  if (!sig) {
+    res.status(400).json({ error: 'Missing x-ellohiwmcorporation-signature header' });
     return;
   }
 
-  if (!verifyWebhookSignature(req.body, sig, webhookSecret)) {
+  if (!verifyIndependentSignature(req.body, sig)) {
     res.status(401).json({ error: 'Invalid webhook signature' });
     return;
   }
@@ -34,7 +21,10 @@ export const ellohiwmCorporationWebhookHandler: RequestHandler = async (req, res
 
   switch (event.type) {
     case 'payment_intent.succeeded':
-      // Record confirmed charge and issue receipt
+      // Record confirmed independent charge and issue signed receipt
+      break;
+    case 'checkout.session.completed':
+      // Reconcile self-hosted checkout completion on www.ellohiwmuniversal.cosmic
       break;
     case 'credits.purchased':
       // Register purchased Wondera AI credits awaiting charge settlement
@@ -48,6 +38,12 @@ export const ellohiwmCorporationWebhookHandler: RequestHandler = async (req, res
     case 'customer.subscription.updated':
       // Update MRR state / division access
       break;
+    case 'charge.refunded':
+      // Reconcile independent refund ledger
+      break;
+    case 'payout.paid':
+      // Record corporate treasury settlement
+      break;
     case 'charge.dispute.created':
       // Raise priority alert in Radar and Disputes
       break;
@@ -55,5 +51,10 @@ export const ellohiwmCorporationWebhookHandler: RequestHandler = async (req, res
       break;
   }
 
-  res.status(200).json({ received: true, eventType: event.type || 'unknown' });
+  res.status(200).json({
+    received: true,
+    verified: true,
+    domain: COMPANY_DOMAIN,
+    eventType: event.type || 'unknown',
+  });
 };

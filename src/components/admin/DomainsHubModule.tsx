@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
   Check,
+  Cloud,
   Copy,
   CreditCard,
+  Download,
   ExternalLink,
   Globe,
   Lock,
@@ -18,7 +20,10 @@ import {
   ShieldCheck,
   Trash2,
   Unlock,
+  Wand2,
 } from 'lucide-react';
+import { DnsCloudflareAutoWizard } from './DnsCloudflareAutoWizard';
+import { loadDnsRecords } from './DnsRecordsModule';
 import { BRAND } from '../../config/brand';
 import { CORPORATE_DIVISIONS } from '../../config/demoData';
 import {
@@ -30,7 +35,7 @@ import {
   isValidWebDomain,
   saveWebExtensions,
 } from '../../config/webExtensions';
-import { WONDERA_COMMERCE_TAB_KEY } from '../../config/unifiedPlatformData';
+import { exportRowsToCsv, WONDERA_COMMERCE_TAB_KEY } from '../../config/unifiedPlatformData';
 import { useApp } from '../../context/AppContext';
 import { AdminModuleId } from '../../types';
 
@@ -219,6 +224,8 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
   const [kindFilter, setKindFilter] = useState<'all' | 'primary' | 'domain' | 'subdomain' | 'alias'>('all');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
+  const [showDnsWizard, setShowDnsWizard] = useState(false);
+  const [wizardDomainId, setWizardDomainId] = useState<string | null>(null);
 
   const [newSubPrefix, setNewSubPrefix] = useState('');
   const [newDivisionCode, setNewDivisionCode] = useState('CORP');
@@ -341,7 +348,7 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
       divisionCode: newDivisionCode,
       divisionLabelEs: matchedDivision
         ? matchedDivision.nameEs
-        : 'Corporación Matriz ELLOHIWM®',
+        : 'Corporación Matrix ELLOHIWM®',
       divisionLabelEn: matchedDivision
         ? matchedDivision.nameEn
         : 'ELLOHIWM® Parent Corporation',
@@ -368,6 +375,84 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
     setDomains(DEFAULT_DOMAINS);
   };
 
+  const openDnsWizardFor = (domainId?: string) => {
+    setWizardDomainId(domainId || domains[0]?.id || null);
+    setShowAddForm(false);
+    setShowDnsWizard(true);
+  };
+
+  const [dnsExportNotice, setDnsExportNotice] = useState<string | null>(null);
+
+  const handleUpdateDomainNameservers = (domainId: string, nameservers: string[]) => {
+    setDomains((prev) =>
+      prev.map((item) => (item.id === domainId ? { ...item, nameservers } : item))
+    );
+  };
+
+  const handleExportDnsJson = () => {
+    const records = loadDnsRecords();
+    const payload = {
+      domain: OFFICIAL_DOMAIN_NAME,
+      exportedAt: new Date().toISOString(),
+      totalRecords: records.length,
+      records,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json;charset=utf-8',
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `ellohiwm-dns-records-${new Date().toISOString().slice(0, 10)}.json`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    setDnsExportNotice(
+      isEs
+        ? `Exportados ${records.length} registros DNS en formato JSON.`
+        : `Exported ${records.length} DNS records as JSON.`
+    );
+    window.setTimeout(() => setDnsExportNotice(null), 3500);
+  };
+
+  const handleExportDnsCsv = () => {
+    const records = loadDnsRecords();
+    exportRowsToCsv(
+      `ellohiwm-dns-records-${new Date().toISOString().slice(0, 10)}.csv`,
+      [
+        'id',
+        'type',
+        'host',
+        'value',
+        'ttl',
+        'priority',
+        'weight',
+        'port',
+        'verified',
+        'locked',
+        'description',
+      ],
+      records.map((r) => [
+        r.id,
+        r.type,
+        r.host,
+        r.value,
+        r.ttl,
+        r.priority ?? '',
+        r.weight ?? '',
+        r.port ?? '',
+        r.verified ? 'true' : 'false',
+        r.locked ? 'true' : 'false',
+        isEs ? r.descriptionEs : r.descriptionEn,
+      ])
+    );
+    setDnsExportNotice(
+      isEs
+        ? `Exportados ${records.length} registros DNS en formato CSV.`
+        : `Exported ${records.length} DNS records as CSV.`
+    );
+    window.setTimeout(() => setDnsExportNotice(null), 3500);
+  };
+
   return (
     <div className="space-y-6">
       {/* Top EllohiwmCorporation Product Portfolio Summary Banner */}
@@ -383,19 +468,35 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
           </h3>
           <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0] max-w-2xl">
             {isEs
-              ? 'Gestione el dominio institucional y los subdominios de las 5 divisiones con acceso directo a Zona DNS, SSL, Hosting Cloud y Correo Corporativo.'
-              : 'Manage the institutional domain and all 5 divisional subdomains with direct routing to DNS Zone, SSL, Cloud Hosting, and Corporate Email.'}
+              ? 'Gestione el dominio institucional y los subdominios de las 7 divisiones con acceso directo a Zona DNS, SSL, Hosting Cloud y Correo Corporativo.'
+              : 'Manage the institutional domain and all 7 divisional subdomains with direct routing to DNS Zone, SSL, Cloud Hosting, and Corporate Email.'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <button
             type="button"
-            onClick={() => onNavigateModule('dns-records')}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 transition-corporate cursor-pointer whitespace-nowrap shrink-0"
+            onClick={() => openDnsWizardFor(domains[0]?.id)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/70 transition-corporate cursor-pointer whitespace-nowrap shrink-0"
           >
-            <Network className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
+            <Wand2 className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
+            <span>{isEs ? 'Asistente DNS y Cloudflare' : 'DNS & Cloudflare Wizard'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateModule('dns-records')}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 hover:border-[#D99A24] text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Network className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6]" aria-hidden="true" />
             <span>{isEs ? 'Administrar DNS' : 'Manage DNS'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateModule('cloudflare-route53-dns')}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#06489A]/40 bg-[#06489A]/8 hover:bg-[#06489A]/15 text-xs font-medium text-[#06489A] dark:text-[#FFD86A] transition-corporate cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Cloud className="w-4 h-4 text-[#06489A] dark:text-[#FFD86A]" aria-hidden="true" />
+            <span>{isEs ? 'Cloudflare y Route53' : 'Cloudflare & Route53'}</span>
           </button>
           <button
             type="button"
@@ -407,7 +508,26 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
           </button>
           <button
             type="button"
-            onClick={() => setShowAddForm((prev) => !prev)}
+            onClick={handleExportDnsJson}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 hover:border-[#D99A24] text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 text-[#06489A] dark:text-[#FFD86A]" aria-hidden="true" />
+            <span>{isEs ? 'Exportar DNS JSON' : 'Export DNS JSON'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={handleExportDnsCsv}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 hover:border-[#D99A24] text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer whitespace-nowrap shrink-0"
+          >
+            <Download className="w-3.5 h-3.5 text-[#487A35] dark:text-[#86C46D]" aria-hidden="true" />
+            <span>{isEs ? 'Exportar DNS CSV' : 'Export DNS CSV'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowDnsWizard(false);
+              setShowAddForm((prev) => !prev);
+            }}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#D99A24]/60 bg-[#D99A24]/10 hover:bg-[#D99A24]/20 text-xs font-medium text-[#8A5510] dark:text-[#FFD86A] transition-corporate cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -415,6 +535,16 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
           </button>
         </div>
       </section>
+
+      {dnsExportNotice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="rounded-lg px-4 py-2.5 border border-[#487A35]/40 bg-[#487A35]/10 text-xs font-medium text-[#2E5420] dark:text-[#86C46D]"
+        >
+          {dnsExportNotice}
+        </div>
+      )}
 
       {/* KPI Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -451,6 +581,17 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
           </p>
         </div>
       </div>
+
+      {/* Automatic DNS & Cloudflare Configuration Wizard */}
+      {showDnsWizard && (
+        <DnsCloudflareAutoWizard
+          domains={domains}
+          initialDomainId={wizardDomainId}
+          onClose={() => setShowDnsWizard(false)}
+          onUpdateDomainNameservers={handleUpdateDomainNameservers}
+          onNavigateModule={onNavigateModule}
+        />
+      )}
 
       {/* Add Subdomain / Alias Drawer Form */}
       {showAddForm && (
@@ -515,7 +656,7 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
                 onChange={(e) => setNewDivisionCode(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#041330] text-sm text-[#061A40] dark:text-[#F7F4E8]"
               >
-                <option value="CORP">CORP · ELLOHIWM® Matriz</option>
+                <option value="CORP">CORP · ELLOHIWM® Matrix</option>
                 {CORPORATE_DIVISIONS.map((div) => (
                   <option key={div.id} value={div.code}>
                     {div.code} · {isEs ? div.nameEs : div.nameEn}
@@ -799,6 +940,19 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
                             <span>{isEs ? 'Cobrar Créditos' : 'Bill Credits'}</span>
                           </button>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => openDnsWizardFor(dom.id)}
+                          title={
+                            isEs
+                              ? 'Configuración automática de DNS y Cloudflare'
+                              : 'Automatic DNS & Cloudflare setup'
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-[#D99A24]/50 bg-[#D99A24]/10 hover:bg-[#D99A24]/20 text-xs font-medium text-[#8A5510] dark:text-[#FFD86A] cursor-pointer whitespace-nowrap"
+                        >
+                          <Cloud className="w-3 h-3" aria-hidden="true" />
+                          <span>{isEs ? 'Auto CF' : 'Auto CF'}</span>
+                        </button>
                         <button
                           type="button"
                           onClick={() => onNavigateModule('dns-records')}

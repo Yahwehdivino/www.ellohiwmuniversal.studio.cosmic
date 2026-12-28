@@ -39,7 +39,7 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
     titleEn: 'Corporate Quality Management System',
     authorityEs: 'Organización Internacional de Normalización (ISO)',
     authorityEn: 'International Organization for Standardization (ISO)',
-    scopeEs: 'Dirección Matriz · Cinco Divisiones Corporativas',
+    scopeEs: 'Dirección Matrix · Cinco Divisiones Corporativas',
     scopeEn: 'Parent Governance · Five Corporate Divisions',
     summaryEs:
       'Establece procesos documentados, trazabilidad operativa y ciclos de mejora continua para asegurar estándares consistentes de excelencia en cada división.',
@@ -457,8 +457,8 @@ export function CertificationsSection() {
                     ? 'Sello oficial en oro de 24k y esmalte zafiro dedicado a las creaciones de alta costura, fragancias de autor y lujo sensorial de ELLOHIWM DIVINE MAISON FASHION. Respalda trazabilidad botánica, seguridad dérmica y cumplimiento de estándares ISO 22716 e IFRA.'
                     : 'Official 24k gold and royal sapphire enamel seal dedicated to the haute couture, signature fragrances, and sensory luxury creations of ELLOHIWM DIVINE MAISON FASHION. Attests botanical traceability, dermal safety, and alignment with ISO 22716 and IFRA standards.'
                   : language === 'es'
-                    ? 'Emblema institucional que respalda el cumplimiento integral de ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000 y accesibilidad WCAG 2.2 AA/AAA en las cinco divisiones de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'
-                    : 'Institutional seal attesting comprehensive alignment with ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000, and WCAG 2.2 AA/AAA accessibility across all five divisions of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'}
+                    ? 'Emblema institucional que respalda el cumplimiento integral de ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000 y accesibilidad WCAG 2.2 AA/AAA en las siete divisiones de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'
+                    : 'Institutional seal attesting comprehensive alignment with ISO 9001, ISO 22716 / IFRA, ISO/IEC 27001, ISO 14001, ISO 26000, and WCAG 2.2 AA/AAA accessibility across all seven divisions of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION.'}
               </p>
             </div>
 

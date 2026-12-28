@@ -307,6 +307,104 @@ export const CORPORATE_DIVISIONS: DivisionTemplate[] = [
     imageKey: 'divisionCelestiarStudios',
     accent: 'blue',
   },
+  {
+    id: 'bienes-y-raices',
+    index: '06',
+    code: 'DIV-CONST',
+    nameEs: 'ELLOHIWM BIENES Y RAÍCES',
+    nameEn: 'ELLOHIWM REAL ESTATE & CONSTRUCTION (BIENES Y RAÍCES)',
+    subtitleEs: 'División de Construcción, Bienes y Raíces y Desarrollo Inmobiliario',
+    subtitleEn: 'Construction, Real Estate & Architectural Development Division',
+    mottoEs: 'Cimientos sólidos. Espacios que elevan la vida.',
+    mottoEn: 'Solid foundations. Spaces that elevate life.',
+    summaryEs:
+      'División especializada en construcción residencial y corporativa, bienes y raíces, desarrollo inmobiliario sostenible, ingeniería civil, remodelación integral y gestión patrimonial.',
+    summaryEn:
+      'Division specializing in residential and corporate construction, real estate development, sustainable architecture, civil engineering, luxury remodeling, and property management.',
+    paragraphsEs: [
+      'ELLOHIWM BIENES Y RAÍCES constituye la división de construcción, desarrollo inmobiliario, arquitectura e ingeniería civil de la corporación, dedicada a proyectar, edificar y gestionar propiedades de alto valor.',
+      'Su modelo integra precisión estructural, eficiencia energética, materiales nobles, inversión inmobiliaria responsable y planificación urbana para levantar residencias emblemáticas, sedes corporativas, centros de bienestar y proyectos comunitarios.',
+      'Cada obra y operación inmobiliaria se ejecuta bajo estrictos controles de seguridad ocupacional, calidad certificada, transparencia jurídica y respeto ambiental.',
+    ],
+    paragraphsEn: [
+      'ELLOHIWM REAL ESTATE & CONSTRUCTION (BIENES Y RAÍCES) is the corporation’s dedicated division for construction, real estate development, architecture, and civil engineering, focused on designing, building, and managing high-value properties.',
+      'Its model combines structural precision, energy efficiency, noble materials, responsible property investment, and urban planning to build landmark residences, corporate headquarters, wellness sanctuaries, and community projects.',
+      'Every building and real estate transaction is executed under strict occupational safety controls, certified quality standards, legal transparency, and environmental stewardship.',
+    ],
+    scopeHeadingEs: 'Áreas estratégicas',
+    scopeHeadingEn: 'Strategic Areas',
+    scopeEs: [
+      'Construcción residencial, comercial y corporativa',
+      'Desarrollo inmobiliario y bienes y raíces',
+      'Arquitectura y diseño estructural contemporáneo',
+      'Ingeniería civil y gestión integral de obras',
+      'Remodelación de lujo, compra-venta y administración patrimonial',
+      'Edificación sostenible e infraestructura comunitaria',
+    ],
+    scopeEn: [
+      'Residential, commercial & corporate construction',
+      'Real estate development & property brokerage',
+      'Contemporary architecture & structural design',
+      'Civil engineering & turnkey project management',
+      'Luxury remodeling & real estate asset management',
+      'Sustainable building & community infrastructure',
+    ],
+    noteEs:
+      'Todos los proyectos cumplen códigos de edificación vigentes, normas de seguridad estructural y criterios de sostenibilidad ambiental ISO 14001.',
+    noteEn:
+      'All projects comply with local building codes, structural safety regulations, and ISO 14001 environmental sustainability standards.',
+    imageKey: 'divisionArchitectureConstruction',
+    accent: 'blue',
+  },
+  {
+    id: 'lumiere-cosmetology',
+    index: '07',
+    code: 'DIV-COSM',
+    nameEs: 'ELLOHIWM LUMIÈRE COSMETOLOGY',
+    nameEn: 'ELLOHIWM LUMIÈRE COSMETOLOGY',
+    subtitleEs: 'División de Cosmetología, Dermocosmética y Estética Avanzada',
+    subtitleEn: 'Cosmetology, Dermocosmetics & Advanced Aesthetics Division',
+    mottoEs: 'Ciencia estética y pureza para revelar tu luz natural.',
+    mottoEn: 'Aesthetic science and purity revealing your natural radiance.',
+    summaryEs:
+      'División especializada en cosmetología profesional, formulación dermocosmética, tratamientos faciales y capilares de alta gama, estética regenerativa y formación en belleza consciente.',
+    summaryEn:
+      'Division specializing in professional cosmetology, dermocosmetic formulation, high-end facial and hair care treatments, regenerative aesthetics, and conscious beauty education.',
+    paragraphsEs: [
+      'ELLOHIWM LUMIÈRE COSMETOLOGY une la ciencia dermocosmética, la aparatología estética de última generación y activos botánicos puros para ofrecer soluciones integrales de cuidado de la piel, el cabello y la imagen personal.',
+      'Su oferta abarca desde líneas cosméticas profesionales formuladas bajo estándares dermatológicos internacionales hasta estudios de estética avanzada, protocolos faciales personalizados y academias de formación especializada.',
+      'En estrecha sinergia con ELLOHIWM Universal Wellness y Margarita Universal Hope Foundation, la división promueve una belleza respetuosa, saludable y dignificante para cada etapa de la vida.',
+    ],
+    paragraphsEn: [
+      'ELLOHIWM LUMIÈRE COSMETOLOGY unites dermocosmetic science, next-generation aesthetic instrumentation, and pure botanical actives to deliver comprehensive skin, hair, and personal care solutions.',
+      'Its portfolio spans professional cosmetic lines formulated under international dermatological standards, advanced aesthetic ateliers, personalized facial protocols, and specialized cosmetology academies.',
+      'In close synergy with ELLOHIWM Universal Wellness and Margarita Universal Hope Foundation, the division champions respectful, healthy, and empowering beauty for every stage of life.',
+    ],
+    scopeHeadingEs: 'Áreas estratégicas',
+    scopeHeadingEn: 'Strategic Areas',
+    scopeEs: [
+      'Dermocosmética avanzada y cuidado facial clínico',
+      'Cosmetología profesional, maquillaje y colorimetría',
+      'Tratamientos capilares y salud del cuero cabelludo',
+      'Estudios de estética integral y cabina especializada',
+      'Formulación botánica libre de crueldad',
+      'Academia de formación y certificación cosmética',
+    ],
+    scopeEn: [
+      'Advanced dermocosmetics & clinical facial care',
+      'Professional cosmetology, makeup & color artistry',
+      'Hair therapy & scalp wellness treatments',
+      'Full-service aesthetic studios & clinical cabins',
+      'Cruelty-free botanical cosmetic formulation',
+      'Cosmetology training & certification academy',
+    ],
+    noteEs:
+      'Todas las fórmulas y protocolos cosméticos se desarrollan bajo buenas prácticas de fabricación ISO 22716, pruebas dermatológicas y normativa sanitaria vigente.',
+    noteEn:
+      'All cosmetic formulas and protocols are developed under ISO 22716 cosmetic GMP, dermatological testing, and applicable health regulations.',
+    imageKey: 'divisionLumiereCosmetology',
+    accent: 'gold',
+  },
 ];
 
 export interface TechnologyProgram {
@@ -459,6 +557,34 @@ export const DEMO_SERVICES: CorporateService[] = [
     division: 'ELLOHIWM CELESTIAR STUDIOS',
     active: true,
     order: 5,
+    isDemo: false,
+    createdBy: 'institutional',
+  },
+  {
+    id: 'srv-construction',
+    titleEs: 'Construcción, Bienes y Raíces y Desarrollo Inmobiliario',
+    titleEn: 'Construction, Real Estate & Property Development',
+    descriptionEs:
+      'Construcción residencial y corporativa, desarrollo inmobiliario, arquitectura, remodelación de lujo, gestión integral de obras y administración patrimonial bajo ELLOHIWM BIENES Y RAÍCES.',
+    descriptionEn:
+      'Residential and corporate construction, real estate development, architecture, luxury remodeling, turnkey site engineering, and property management under ELLOHIWM REAL ESTATE & CONSTRUCTION (BIENES Y RAÍCES).',
+    division: 'ELLOHIWM BIENES Y RAÍCES',
+    active: true,
+    order: 6,
+    isDemo: false,
+    createdBy: 'institutional',
+  },
+  {
+    id: 'srv-cosmetology',
+    titleEs: 'Cosmetología Profesional, Dermocosmética y Estética Avanzada',
+    titleEn: 'Professional Cosmetology, Dermocosmetics & Advanced Aesthetics',
+    descriptionEs:
+      'Líneas dermocosméticas de pureza botánica, protocolos faciales y capilares de cabina, estética integral y programas de formación profesional bajo ELLOHIWM LUMIÈRE COSMETOLOGY.',
+    descriptionEn:
+      'Botanical dermocosmetic lines, clinical facial and scalp treatments, full aesthetic studios, and certified cosmetology education under ELLOHIWM LUMIÈRE COSMETOLOGY.',
+    division: 'ELLOHIWM LUMIÈRE COSMETOLOGY',
+    active: true,
+    order: 7,
     isDemo: false,
     createdBy: 'institutional',
   },

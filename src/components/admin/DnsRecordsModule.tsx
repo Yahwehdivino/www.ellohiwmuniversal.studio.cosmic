@@ -3,11 +3,13 @@ import {
   Activity,
   AlertCircle,
   Check,
+  Cloud,
   Copy,
   Download,
   Edit3,
   FileCode,
   FileJson,
+  GitBranch,
   Globe,
   Lock,
   Mail,
@@ -33,6 +35,7 @@ import {
 import { AUTHORITATIVE_NAMESERVERS } from '../../config/webExtensions';
 import { useApp } from '../../context/AppContext';
 import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
+import { AdvancedCnameTxtPanel } from './AdvancedCnameTxtPanel';
 import { CosmicGrowthChart, incrementCosmicQueryTelemetry } from './CosmicGrowthChart';
 import { CosmicHealthCheckPanel } from './CosmicHealthCheckPanel';
 import {
@@ -41,6 +44,11 @@ import {
   DnsSyncWebhookConfig,
   DnsSyncWebhookPanel,
 } from './DnsSyncWebhookPanel';
+import {
+  CloudflareCosmicRecord,
+  CloudflareCosmicSyncPanel,
+} from './CloudflareCosmicSyncPanel';
+import { CloudflareRoute53Manager } from './CloudflareRoute53Manager';
 
 export type DnsRecordType =
   | 'A'
@@ -56,7 +64,7 @@ export type DnsRecordType =
 export type CaaTag = 'issue' | 'issuewild' | 'iodef';
 export type SrvProtocol = '_tcp' | '_udp' | '_tls';
 
-interface DnsRecordItem {
+export interface DnsRecordItem {
   id: string;
   type: DnsRecordType;
   host: string;
@@ -108,6 +116,9 @@ interface ResolverResult {
 
 type DnsTab =
   | 'records'
+  | 'cloudflare-cosmic'
+  | 'cf-route53'
+  | 'cname-txt'
   | 'caa-srv'
   | 'subdomains'
   | 'health'
@@ -447,6 +458,36 @@ const DEFAULT_SUBDOMAINS: CosmicSubdomainEntry[] = [
     dnssecSigned: true,
     anycastProxy: false,
   },
+  {
+    id: 'sub-bienesraices',
+    prefix: 'bienesraices',
+    hostname: `bienesraices.${APEX_DOMAIN}`,
+    divisionCode: 'DIV-CONST',
+    divisionLabelEs: 'ELLOHIWM BIENES Y RAÍCES',
+    divisionLabelEn: 'ELLOHIWM REAL ESTATE & CONSTRUCTION',
+    recordType: 'CNAME',
+    target: `www.${APEX_DOMAIN}.`,
+    internalRoute: '/?division=DIV-CONST',
+    status: 'active',
+    tlsEnforced: true,
+    dnssecSigned: true,
+    anycastProxy: true,
+  },
+  {
+    id: 'sub-cosmetologia',
+    prefix: 'cosmetologia',
+    hostname: `cosmetologia.${APEX_DOMAIN}`,
+    divisionCode: 'DIV-COSM',
+    divisionLabelEs: 'ELLOHIWM LUMIÈRE COSMETOLOGY',
+    divisionLabelEn: 'ELLOHIWM LUMIÈRE COSMETOLOGY',
+    recordType: 'CNAME',
+    target: `www.${APEX_DOMAIN}.`,
+    internalRoute: '/?division=DIV-COSM',
+    status: 'active',
+    tlsEnforced: true,
+    dnssecSigned: true,
+    anycastProxy: true,
+  },
 ];
 
 const DEFAULT_RECORDS: DnsRecordItem[] = [
@@ -557,6 +598,28 @@ const DEFAULT_RECORDS: DnsRecordItem[] = [
     descriptionEn: 'Divisional routing for ELLOHIWM CELESTIAR STUDIOS.',
     verified: true,
     linkedSubdomainId: 'sub-studios',
+  },
+  {
+    id: 'rec-div-bienesraices',
+    type: 'CNAME',
+    host: 'bienesraices',
+    value: `www.${APEX_DOMAIN}.`,
+    ttl: 3600,
+    descriptionEs: 'Enrutamiento divisional para ELLOHIWM BIENES Y RAÍCES.',
+    descriptionEn: 'Divisional routing for ELLOHIWM REAL ESTATE & CONSTRUCTION.',
+    verified: true,
+    linkedSubdomainId: 'sub-bienesraices',
+  },
+  {
+    id: 'rec-div-cosmetologia',
+    type: 'CNAME',
+    host: 'cosmetologia',
+    value: `www.${APEX_DOMAIN}.`,
+    ttl: 3600,
+    descriptionEs: 'Enrutamiento divisional para ELLOHIWM LUMIÈRE COSMETOLOGY.',
+    descriptionEn: 'Divisional routing for ELLOHIWM LUMIÈRE COSMETOLOGY.',
+    verified: true,
+    linkedSubdomainId: 'sub-cosmetologia',
   },
   {
     id: 'rec-a-mail',
@@ -842,6 +905,10 @@ function parseCaaIssuerValue(rawTarget: string): {
   return { domain, validationMethods, accountUri };
 }
 
+export function loadDnsRecords(): DnsRecordItem[] {
+  return loadRecords();
+}
+
 function loadRecords(): DnsRecordItem[] {
   try {
     const raw = localStorage.getItem(RECORDS_STORAGE_KEY);
@@ -878,12 +945,17 @@ function isValidIpv4(value: string): boolean {
   );
 }
 
-export const DnsRecordsModule: React.FC = () => {
+export const DnsRecordsModule: React.FC<{ initialTab?: DnsTab }> = ({
+  initialTab = 'records',
+}) => {
   const { language } = useApp();
   const { updateState: updateUnifiedPlatform } = useUnifiedPlatform();
   const isEs = language === 'es';
 
-  const [tab, setTab] = useState<DnsTab>('records');
+  const [tab, setTab] = useState<DnsTab>(initialTab);
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
   const [records, setRecords] = useState<DnsRecordItem[]>(() => loadRecords());
   const [subdomains, setSubdomains] = useState<CosmicSubdomainEntry[]>(() => loadSubdomains());
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -1001,8 +1073,16 @@ export const DnsRecordsModule: React.FC = () => {
   }, []);
 
   const triggerDnsWebhookSync = useCallback(
-    async (eventType: string, targetRecords: DnsRecordItem[]) => {
+    async (
+      eventType: string,
+      targetRecords: DnsRecordItem[],
+      overrideProviders?: typeof syncConfig.providers
+    ) => {
       if (targetRecords.length === 0) return;
+      const providersToUse =
+        overrideProviders && overrideProviders.length > 0
+          ? overrideProviders
+          : syncConfig.providers;
       setSyncingWebhook(true);
       setSyncWebhookError(null);
       try {
@@ -1011,8 +1091,8 @@ export const DnsRecordsModule: React.FC = () => {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             eventType,
-            providers: syncConfig.providers,
-            customWebhookUrl: syncConfig.providers.includes('custom-webhook')
+            providers: providersToUse,
+            customWebhookUrl: providersToUse.includes('custom-webhook')
               ? syncConfig.customWebhookUrl.trim()
               : undefined,
             records: targetRecords.map((r) => ({
@@ -1910,7 +1990,7 @@ export const DnsRecordsModule: React.FC = () => {
       divisionCode: subDivision,
       divisionLabelEs: matchedDivision
         ? matchedDivision.nameEs
-        : 'Corporación Matriz ELLOHIWM®',
+        : 'Corporación Matrix ELLOHIWM®',
       divisionLabelEn: matchedDivision
         ? matchedDivision.nameEn
         : 'ELLOHIWM® Parent Corporation',
@@ -2393,6 +2473,24 @@ export const DnsRecordsModule: React.FC = () => {
                 labelEs: 'Registros DNS Avanzados',
                 labelEn: 'Advanced DNS Records',
                 icon: Network,
+              },
+              {
+                id: 'cloudflare-cosmic' as const,
+                labelEs: 'Cloudflare .cosmic Sync',
+                labelEn: 'Cloudflare .cosmic Sync',
+                icon: Cloud,
+              },
+              {
+                id: 'cf-route53' as const,
+                labelEs: 'Cloudflare y Route53',
+                labelEn: 'Cloudflare & Route53',
+                icon: Server,
+              },
+              {
+                id: 'cname-txt' as const,
+                labelEs: 'CNAME y TXT Avanzados',
+                labelEn: 'Advanced CNAME & TXT',
+                icon: GitBranch,
               },
               {
                 id: 'caa-srv' as const,
@@ -2944,6 +3042,36 @@ export const DnsRecordsModule: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB 1B: ADVANCED CNAME & TXT MANAGEMENT */}
+      {tab === 'cname-txt' && (
+        <AdvancedCnameTxtPanel
+          isEs={isEs}
+          apexDomain={APEX_DOMAIN}
+          records={records}
+          onCreateRecord={(record) => {
+            pendingSyncEventRef.current = 'dns.record.created';
+            setRecords((prev) => [
+              ...prev,
+              {
+                id: `rec-${record.type.toLowerCase()}-${Date.now()}`,
+                ...record,
+                verified: true,
+              },
+            ]);
+          }}
+          onUpdateRecord={(id, patch) => {
+            pendingSyncEventRef.current = 'dns.record.updated';
+            setRecords((prev) =>
+              prev.map((item) => (item.id === id ? { ...item, ...patch } : item))
+            );
+          }}
+          onDeleteRecord={(id) => {
+            pendingSyncEventRef.current = 'dns.record.deleted';
+            setRecords((prev) => prev.filter((item) => item.id !== id || item.locked));
+          }}
+        />
       )}
 
       {/* TAB 2: CORPORATE CAA & SRV POLICIES */}
@@ -3761,7 +3889,7 @@ export const DnsRecordsModule: React.FC = () => {
                   onChange={(e) => setSubDivision(e.target.value)}
                   className="w-full px-3 py-2 rounded-lg dns-input text-xs text-[var(--text-primary)]"
                 >
-                  <option value="CORP">CORP · Matriz</option>
+                  <option value="CORP">CORP · Matrix</option>
                   {CORPORATE_DIVISIONS.map((d) => (
                     <option key={d.id} value={d.code}>
                       {d.code}
@@ -3981,6 +4109,125 @@ export const DnsRecordsModule: React.FC = () => {
         />
       )}
 
+      {/* TAB 1B: CLOUDFLARE & .COSMIC REAL-TIME SYNC PANEL */}
+      {tab === 'cloudflare-cosmic' && (
+        <CloudflareCosmicSyncPanel
+          records={records}
+          syncConfig={syncConfig}
+          onSyncConfigChange={setSyncConfig}
+          providerStatuses={syncProviderStatuses}
+          secretConfiguredInEnv={syncSecretConfigured}
+          deliveries={syncDeliveries}
+          syncing={syncingWebhook}
+          lastError={syncWebhookError}
+          onAddRecord={(rec: Omit<CloudflareCosmicRecord, 'id'>) => {
+            const created: DnsRecordItem = {
+              ...rec,
+              id: `cf-cosmic-${Date.now()}`,
+            };
+            const nextRecords = [...records, created];
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              void triggerDnsWebhookSync('dns.cloudflare.cosmic_record_added', nextRecords);
+            }
+          }}
+          onUpdateRecord={(id, patch) => {
+            const nextRecords = records.map((r) => (r.id === id ? { ...r, ...patch } : r));
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              void triggerDnsWebhookSync('dns.cloudflare.cosmic_record_updated', nextRecords);
+            }
+          }}
+          onDeleteRecord={(id) => {
+            const nextRecords = records.filter((r) => r.id !== id);
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              void triggerDnsWebhookSync('dns.cloudflare.cosmic_record_deleted', nextRecords);
+            }
+          }}
+          onToggleLock={(id) => {
+            const nextRecords = records.map((r) =>
+              r.id === id ? { ...r, locked: !r.locked } : r
+            );
+            setRecords(nextRecords);
+          }}
+          onSyncCloudflare={() => void triggerDnsWebhookSync('dns.cloudflare.cosmic_sync', records)}
+          onApplyOutlookFix={handleApplyOutlookPreset}
+        />
+      )}
+
+      {/* TAB 1C: CLOUDFLARE & AWS ROUTE53 DUAL AUTO-SYNC MANAGER */}
+      {tab === 'cf-route53' && (
+        <CloudflareRoute53Manager
+          records={records}
+          syncConfig={syncConfig}
+          onSyncConfigChange={setSyncConfig}
+          providerStatuses={syncProviderStatuses}
+          deliveries={syncDeliveries}
+          syncing={syncingWebhook}
+          lastError={syncWebhookError}
+          onAddRecord={(rec) => {
+            const created: DnsRecordItem = {
+              ...rec,
+              id: `cfr53-${Date.now()}`,
+            };
+            const nextRecords = [...records, created];
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              const targets = syncConfig.providers.filter(
+                (p) => p === 'cloudflare' || p === 'aws-route53'
+              );
+              void triggerDnsWebhookSync(
+                'dns.cf_route53.record_added',
+                nextRecords,
+                targets.length > 0 ? targets : ['cloudflare', 'aws-route53']
+              );
+            }
+          }}
+          onUpdateRecord={(id, patch) => {
+            const nextRecords = records.map((r) => (r.id === id ? { ...r, ...patch } : r));
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              const targets = syncConfig.providers.filter(
+                (p) => p === 'cloudflare' || p === 'aws-route53'
+              );
+              void triggerDnsWebhookSync(
+                'dns.cf_route53.record_updated',
+                nextRecords,
+                targets.length > 0 ? targets : ['cloudflare', 'aws-route53']
+              );
+            }
+          }}
+          onDeleteRecord={(id) => {
+            const nextRecords = records.filter((r) => r.id !== id);
+            setRecords(nextRecords);
+            if (syncConfig.autoSync) {
+              const targets = syncConfig.providers.filter(
+                (p) => p === 'cloudflare' || p === 'aws-route53'
+              );
+              void triggerDnsWebhookSync(
+                'dns.cf_route53.record_deleted',
+                nextRecords,
+                targets.length > 0 ? targets : ['cloudflare', 'aws-route53']
+              );
+            }
+          }}
+          onToggleLock={(id) => {
+            setRecords(records.map((r) => (r.id === id ? { ...r, locked: !r.locked } : r)));
+          }}
+          onSyncBoth={() => {
+            const targets = syncConfig.providers.filter(
+              (p) => p === 'cloudflare' || p === 'aws-route53'
+            );
+            void triggerDnsWebhookSync(
+              'dns.cf_route53.manual_sync',
+              records,
+              targets.length > 0 ? targets : ['cloudflare', 'aws-route53']
+            );
+          }}
+        />
+      )}
+
       {/* TAB 3B: REAL-TIME CLOUD DNS SYNC WEBHOOK */}
       {tab === 'webhook-sync' && (
         <DnsSyncWebhookPanel
@@ -4012,8 +4259,8 @@ export const DnsRecordsModule: React.FC = () => {
               </div>
               <p className="text-xs text-[var(--text-muted)]">
                 {isEs
-                  ? `MX principal (${OUTLOOK_COSMIC_CONFIG.mxPrimaryHost}), Autodiscover (${OUTLOOK_COSMIC_CONFIG.autodiscoverHost}), SPF Outlook, DKIM y SRV configurados (${outlookSyncStatus.syncedCount}/${outlookSyncStatus.totalChecks}).`
-                  : `Primary MX (${OUTLOOK_COSMIC_CONFIG.mxPrimaryHost}), Autodiscover (${OUTLOOK_COSMIC_CONFIG.autodiscoverHost}), Outlook SPF, DKIM, and SRV configured (${outlookSyncStatus.syncedCount}/${outlookSyncStatus.totalChecks}).`}
+                  ? `Buzón ejecutivo ${OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail} asociado a ${OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount} · MX (${OUTLOOK_COSMIC_CONFIG.mxPrimaryHost}), Autodiscover (${OUTLOOK_COSMIC_CONFIG.autodiscoverHost}), SPF Outlook, DKIM y SRV (${outlookSyncStatus.syncedCount}/${outlookSyncStatus.totalChecks}).`
+                  : `Executive mailbox ${OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail} linked to ${OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount} · MX (${OUTLOOK_COSMIC_CONFIG.mxPrimaryHost}), Autodiscover (${OUTLOOK_COSMIC_CONFIG.autodiscoverHost}), Outlook SPF, DKIM, and SRV (${outlookSyncStatus.syncedCount}/${outlookSyncStatus.totalChecks}).`}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">

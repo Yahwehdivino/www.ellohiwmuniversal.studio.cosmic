@@ -2,7 +2,8 @@ export type Language = 'es' | 'en';
 export type ThemeMode = 'dark' | 'light' | 'kai';
 export type DisplayScaleMode = 'auto' | 'compact' | 'standard' | 'large';
 export type ViewportProfile = 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'ultra';
-export type AppView = 'presentation' | 'public' | 'login' | 'admin';
+export type AppView = 'presentation' | 'public' | 'login' | 'admin' | 'checkout';
+export type AdminWorkspace = 'system' | 'web';
 
 export type UserRole = 'admin' | 'editor' | 'member';
 export type UserStatus = 'active' | 'inactive';
@@ -124,6 +125,7 @@ export interface BrandAssets {
 
 export type AdminModuleId =
   | 'dashboard'
+  | 'commerce-os'
   | 'unified-hub'
   | 'wellness-ai'
   | 'users'
@@ -140,6 +142,7 @@ export type AdminModuleId =
   | 'billing'
   | 'ssl-certificate'
   | 'dns-records'
+  | 'cloudflare-route53-dns'
   | 'ellohiwmcorporation-payments'
   | 'ellohiwmcorporation-financial-connections'
   | 'ellohiwmcorporation-commerce'

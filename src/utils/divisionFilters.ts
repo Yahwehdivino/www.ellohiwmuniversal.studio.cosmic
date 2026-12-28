@@ -198,12 +198,12 @@ export function buildFilterSummaryLabel(
     const axisLabel =
       state.axis === 'gold'
         ? isEs
-          ? 'Lujo e Impacto Social'
-          : 'Luxury & Social Impact'
+          ? 'Lujo, Cosmetología e Impacto Social'
+          : 'Luxury, Cosmetology & Social Impact'
         : state.axis === 'blue'
           ? isEs
-            ? 'Tecnología y Audiovisual'
-            : 'Technology & Audiovisual'
+            ? 'Tecnología, Bienes y Raíces y Audiovisual'
+            : 'Technology, Real Estate & Audiovisual'
           : isEs
             ? 'Bienestar Natural'
             : 'Natural Wellness';

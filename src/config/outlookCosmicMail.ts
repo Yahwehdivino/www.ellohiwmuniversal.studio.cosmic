@@ -1,7 +1,11 @@
 export const OUTLOOK_COSMIC_CONFIG = {
   providerName: 'Microsoft Outlook · Exchange Online',
   webmailUrl: 'https://outlook.office.com',
+  outlookLiveWebmailUrl: 'https://outlook.live.com/mail/',
   domain: 'ellohiwmuniversal.cosmic',
+  primaryCorporateEmail: 'direccion@ellohiwmuniversal.cosmic',
+  linkedOutlookAccount: 'journeycubano@outlook.com',
+  associationMode: 'Forwarding + Connected Outlook Alias (Reply-To / Send-As)',
   mxPrimaryHost: 'ellohiwmuniversal-cosmic.mail.protection.outlook.com.',
   mxPrimaryPriority: 0,
   autodiscoverHost: 'autodiscover.ellohiwmuniversal.cosmic',
@@ -19,6 +23,10 @@ export const OUTLOOK_COSMIC_CONFIG = {
   smtpSecurity: 'STARTTLS',
   authMethod: 'OAuth 2.0 / Modern Auth (Exchange Online)',
 } as const;
+
+export const OUTLOOK_MAILBOX_ASSOCIATIONS: Record<string, string> = {
+  'direccion@ellohiwmuniversal.cosmic': 'journeycubano@outlook.com',
+};
 
 export const DNS_ZONE_STORAGE_KEY = 'ellohiwmcorporation_dns_zone_v2';
 export const SUBDOMAINS_STORAGE_KEY = 'ellohiwmcorporation_cosmic_subdomains_v1';

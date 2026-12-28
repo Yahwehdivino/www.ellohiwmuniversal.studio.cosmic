@@ -100,6 +100,8 @@ const ALLOWED_DIVISIONS = new Set([
   'DIV-WELL',
   'DIV-HOPE',
   'DIV-CINE',
+  'DIV-CONST',
+  'DIV-COSM',
   'CORP',
 ]);
 const ALLOWED_CURRENCIES = new Set<CreditCurrency>(['USD', 'EUR']);

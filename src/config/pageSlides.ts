@@ -66,7 +66,7 @@ export const PUBLIC_SLIDES: PublicSlideMeta[] = [
     titleEn: 'Five Divisions Ecosystem & Services',
     focusEs: 'Cinco divisiones especializadas, buscador avanzado y catálogo activo',
     focusEn: 'Five specialized divisions, advanced search & active catalog',
-    tableTitleEs: 'Tabla 04 · Matriz Comparativa de Divisiones Corporativas',
+    tableTitleEs: 'Tabla 04 · Matrix Comparativa de Divisiones Corporativas',
     tableTitleEn: 'Table 04 · Corporate Divisions Comparison Matrix',
   },
   {

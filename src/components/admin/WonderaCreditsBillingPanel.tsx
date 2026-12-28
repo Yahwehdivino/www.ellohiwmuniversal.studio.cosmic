@@ -30,7 +30,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
 
-const DIVISION_CODES = ['DIV-TECH', 'DIV-LUX', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'CORP'];
+const DIVISION_CODES = ['DIV-TECH', 'DIV-LUX', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
 export function WonderaCreditsBillingPanel() {
   const { language } = useApp();

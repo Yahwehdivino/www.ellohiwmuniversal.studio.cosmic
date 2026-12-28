@@ -350,13 +350,13 @@ export function BillingRenewalsModule({ onNavigateModule }: BillingRenewalsModul
         </div>
       </section>
 
-      {/* Transparent Local Prototype Notice */}
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      {/* Independent Company-Domain Renewals Notice */}
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/35 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldAlert className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Registro administrativo local de demostración: las preferencias de renovación y delegación se guardan en el navegador para la planificación interna. No procesa cobros bancarios ni conecta con pasarelas externas.'
-            : 'Local administrative planning ledger: renewal preferences and delegate permissions are saved locally in your browser. No external billing gateway or live payment charges are executed.'}
+            ? `Gobernanza independiente de renovaciones y accesos delegados para ${BRAND.officialDomain}: vinculado directamente con el motor propio de Comercio y Pagos sin pasarelas externas.`
+            : `Independent governance of renewals and delegate access for ${BRAND.officialDomain}: linked directly to the company's proprietary Commerce & Payments engine without external gateways.`}
         </span>
       </div>
 

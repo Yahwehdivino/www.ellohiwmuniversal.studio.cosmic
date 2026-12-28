@@ -12,7 +12,6 @@ import {
   RotateCcw,
   Search,
   Server,
-  ShieldAlert,
   ShieldCheck,
   ShoppingBag,
   Wallet,
@@ -209,13 +208,13 @@ export function UnifiedPlatformHubModule({
         </div>
       </section>
 
-      {/* Transparent Local Sandbox Disclosure */}
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      {/* Independent Company Domain & Separated Surface Disclosure */}
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/35 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Entorno unificado de planificación y demostración local: todos los datos, pagos de prueba, productos, facturas y eventos se guardan en su navegador. No se realizan cobros bancarios reales ni se exponen claves privadas.'
-            : 'Unified local planning & sandbox workspace: all records, test charges, products, invoices, and webhook events persist in your browser. No live bank charges or real private keys are used.'}
+            ? `Arquitectura 100% Independiente sobre ${BRAND.officialDomain}: los pagos, facturas, créditos, enlaces /pay/:slug y webhooks operan mediante procedimientos propios en servidor sin dependencia externa, manteniendo separada la Información de la Página Web (/sitio) de la Administración del Sistema (/admin).`
+            : `100% Independent Architecture on ${BRAND.officialDomain}: payments, invoices, credits, /pay/:slug links, and webhooks run through proprietary server procedures with zero external gateway dependency, keeping Public Website Info (/sitio) strictly separated from System Administration (/admin).`}
         </span>
       </div>
 

@@ -81,8 +81,12 @@ export const BRAND = {
     divineMaisonQualitySeal: '/src/assets/images/divine_maison_quality_seal_1798096053309.jpg',
     foundationMiraclesSeal: '/src/assets/images/foundation_miracles_seal_1798069342350.jpg',
     corporateTowerHeadquarters: '/src/assets/images/sede_corporations_tower_1798081189153.jpg',
+    divisionArchitectureConstruction: '/src/assets/images/division_architecture_construction_1798397198222.jpg',
+    divisionLumiereCosmetology: '/src/assets/images/division_lumiere_cosmetology_1798397199082.jpg',
   },
   bootstrappedAdminEmail: 'journeycubano@gmail.com',
+  corporatePrimaryEmail: 'direccion@ellohiwmuniversal.cosmic',
+  linkedOutlookEmail: 'journeycubano@outlook.com',
   domainName: 'ellohiwmuniversal',
   officialExtension: '.cosmic',
   officialDomain: 'www.ellohiwmuniversal.cosmic',
@@ -168,7 +172,7 @@ export const INSTITUTIONAL_CHARTER = {
   governance: {
     introEs: [
       'ELLOHIWM® UNIVERSAL ESSENCE CORPORATION promoverá un modelo de gobierno orientado a garantizar la coordinación estratégica, la transparencia y la responsabilidad de sus distintas áreas empresariales.',
-      'La entidad matriz asumirá, conforme a su futura estructura jurídica, las funciones generales de dirección institucional, supervisión financiera, planificación estratégica, protección de activos y coordinación corporativa.',
+      'La entidad matrix asumirá, conforme a su futura estructura jurídica, las funciones generales de dirección institucional, supervisión financiera, planificación estratégica, protección de activos y coordinación corporativa.',
       'Cada división desarrollará sus actividades mediante responsabilidades definidas, objetivos específicos y mecanismos adecuados de seguimiento y evaluación.',
     ],
     introEn: [
@@ -236,7 +240,7 @@ export const INSTITUTIONAL_CHARTER = {
           horizon: 'Ecosistema Multidivisional',
           title: 'Sinergia Entre Arte, Ciencia y Humanidad',
           detail:
-            'Nuestras cinco divisiones operan como un organismo vivo donde la tecnología EssenceTech potencia el bienestar natural, la cultura inspira conciencia y el éxito empresarial fortalece de manera directa la obra de la Fundación de los Milagros.',
+            'Nuestras siete divisiones operan como un organismo vivo donde la tecnología EssenceTech potencia el bienestar natural, la cosmetología avanzada y la arquitectura sostenible se unen a la cultura para fortalecer la obra de la Fundación de los Milagros.',
         },
         {
           index: '03',
@@ -259,7 +263,7 @@ export const INSTITUTIONAL_CHARTER = {
           horizon: 'Multidivisional Ecosystem',
           title: 'Synergy of Art, Science & Humanity',
           detail:
-            'Our five divisions operate as one living ecosystem where EssenceTech advances natural well-being, culture awakens conscience, and business prosperity directly sustains the Foundation of Miracles.',
+            'Our seven divisions operate as one living ecosystem where EssenceTech advances natural well-being, advanced cosmetology and sustainable construction join culture, and business prosperity directly sustains the Foundation of Miracles.',
         },
         {
           index: '03',

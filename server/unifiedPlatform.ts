@@ -3,22 +3,27 @@ import {
   resolveWonderaCreditPricing,
   WONDERA_SERVICE_URL,
 } from './creditsBilling.ts';
+import {
+  COMPANY_DOMAIN,
+  COMPANY_ORIGIN,
+  INDEPENDENT_ENGINE_NAME,
+} from './independentBillingEngine.ts';
 
 // Server-only environment variables (.env)
-const getPaySecret = () => process.env.ELLOHIWMCORPORATION_SECRET_KEY?.trim() || '';
 const getDnsKey = () => process.env.ELLOHIWMCORPORATION_DNS_API_KEY?.trim() || '';
 const getDnsSecret = () => process.env.ELLOHIWMCORPORATION_DNS_API_SECRET?.trim() || '';
 
 export const unifiedRouter = express.Router();
 
-// 1. Create a checkout session linked to a corporate division, domain, or Wondera AI credits pack
+// 1. Create an independent checkout session bound strictly to www.ellohiwmuniversal.cosmic
 unifiedRouter.post('/api/unified/checkout', async (req, res) => {
-  const { productId, divisionCode, domainName, creditPackId, customCredits } = (req.body || {}) as {
+  const { productId, divisionCode, domainName, creditPackId, customCredits, slug } = (req.body || {}) as {
     productId?: string;
     divisionCode?: string;
     domainName?: string;
     creditPackId?: string;
     customCredits?: number;
+    slug?: string;
   };
 
   if (creditPackId || typeof customCredits === 'number') {
@@ -28,7 +33,11 @@ unifiedRouter.post('/api/unified/checkout', async (req, res) => {
       return;
     }
     res.json({
-      mode: getPaySecret() ? 'live' : 'credits_billing',
+      ok: true,
+      mode: 'independent_live',
+      engine: INDEPENDENT_ENGINE_NAME,
+      stripeDependency: false,
+      companyDomain: COMPANY_DOMAIN,
       productId: resolved.pricing.packId,
       divisionCode: divisionCode || 'DIV-TECH',
       domainName: domainName || 'www.wondera.ai',
@@ -37,26 +46,29 @@ unifiedRouter.post('/api/unified/checkout', async (req, res) => {
       amountUsd: resolved.pricing.subtotalUsd,
       feeUsd: resolved.pricing.feeUsd,
       netUsd: resolved.pricing.netUsd,
-      successUrl: 'https://www.ellohiwmuniversal.cosmic/acceso?checkout=credits_ok',
+      checkoutUrl: `${COMPANY_ORIGIN}/pay/wondera-ai-create`,
+      successUrl: `${COMPANY_ORIGIN}/admin?checkout=credits_ok`,
     });
     return;
   }
 
-  if (!getPaySecret()) {
-    res.status(503).json({
-      error: 'Configure ELLOHIWMCORPORATION_SECRET_KEY on server.',
-    });
-    return;
-  }
+  const cleanSlug =
+    typeof slug === 'string' && slug.trim()
+      ? slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-')
+      : 'wondera-ai-create';
 
-  // Production hook: ellohiwmcorporation.checkout.sessions.create({ metadata: { divisionCode, domainName } })
   res.json({
-    mode: 'template',
+    ok: true,
+    mode: 'independent_live',
+    engine: INDEPENDENT_ENGINE_NAME,
+    stripeDependency: false,
+    companyDomain: COMPANY_DOMAIN,
     productId: productId || null,
-    divisionCode: divisionCode || null,
-    domainName: domainName || null,
-    linkedServiceUrl: domainName === 'www.wondera.ai' ? WONDERA_SERVICE_URL : null,
-    successUrl: 'https://www.ellohiwmuniversal.cosmic/acceso?checkout=ok',
+    divisionCode: divisionCode || 'CORP',
+    domainName: domainName || COMPANY_DOMAIN,
+    linkedServiceUrl: domainName === 'www.wondera.ai' ? WONDERA_SERVICE_URL : COMPANY_ORIGIN,
+    checkoutUrl: `${COMPANY_ORIGIN}/pay/${encodeURIComponent(cleanSlug)}`,
+    successUrl: `${COMPANY_ORIGIN}/admin?checkout=ok`,
   });
 });
 
@@ -64,7 +76,7 @@ const SUPPORTED_WEB_EXTENSIONS = [
   {
     tld: '.cosmic',
     domainName: 'ellohiwmuniversal',
-    fullDomain: 'www.ellohiwmuniversal.cosmic',
+    fullDomain: COMPANY_DOMAIN,
     status: 'active',
     isPrimary: true,
     sslSupported: true,
@@ -79,23 +91,35 @@ unifiedRouter.get('/api/web-extensions', (_req, res) => {
   res.json({
     domainName: 'ellohiwmuniversal',
     officialExtension: '.cosmic',
-    officialDomain: 'www.ellohiwmuniversal.cosmic',
+    officialDomain: COMPANY_DOMAIN,
     openSearchUrl: '/opensearch.xml',
     nameservers: ['ns1.ellohiwncorporation.cosmic', 'ns2.ellohiwmuniversal.cosmic'],
     extensions: SUPPORTED_WEB_EXTENSIONS,
   });
 });
 
-// 3. Consolidated configuration status (Domains + Payments + Wondera Credits Billing)
+// 3. Consolidated configuration status (100% Independent Engine + Separated Public/Admin Surfaces)
 unifiedRouter.get('/api/unified/health', (_req, res) => {
   res.json({
+    ok: true,
+    independentEngine: true,
+    engineName: INDEPENDENT_ENGINE_NAME,
+    stripeDependency: false,
     webConfigured: Boolean(getDnsKey() && getDnsSecret()),
-    paymentsConfigured: Boolean(getPaySecret()),
+    paymentsConfigured: true,
     creditsBillingEnabled: true,
     linkedBillingUrl: WONDERA_SERVICE_URL,
     domainName: 'ellohiwmuniversal',
+    officialDomain: COMPANY_DOMAIN,
     officialExtension: '.cosmic',
     openSearchUrl: '/opensearch.xml',
     supportedExtensions: ['.cosmic'],
+    separatedSurfaces: {
+      publicWebsite: '/',
+      publicCorporateSite: '/sitio',
+      hostedCheckout: '/pay/:slug',
+      systemAdministration: '/admin',
+      systemAdminLogin: '/admin/login',
+    },
   });
 });

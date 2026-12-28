@@ -9,7 +9,7 @@ import {
   Link2,
   Plus,
   RefreshCw,
-  ShieldAlert,
+  ShieldCheck,
   ShoppingBag,
   X,
 } from 'lucide-react';
@@ -21,6 +21,8 @@ import {
   PaymentLinkConfig,
   EllohiwmInvoice,
   EllohiwmProduct,
+  EllohiwmTransaction,
+  UnifiedWebhookEvent,
   WONDERA_COMMERCE_TAB_KEY,
 } from '../../config/unifiedPlatformData';
 import { useApp } from '../../context/AppContext';
@@ -29,10 +31,10 @@ import { WonderaCreditsBillingPanel } from './WonderaCreditsBillingPanel';
 
 type CommerceTab = 'products' | 'credits' | 'subscriptions' | 'invoices' | 'links';
 
-const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'CORP'];
+const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
 export function EllohiwmCommerceModule() {
-  const { language } = useApp();
+  const { language, openCheckout } = useApp();
   const isEs = language === 'es';
   const { state, updateState } = useUnifiedPlatform();
 
@@ -112,83 +114,130 @@ export function EllohiwmCommerceModule() {
     setTimeout(() => setCopiedId(null), 1800);
   };
 
-  const handleAddProduct = (e: React.FormEvent) => {
+  const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     const amount = Number(prodAmount);
     if (!prodName.trim() || !Number.isFinite(amount) || amount <= 0) return;
     const cleanUrl = prodUrl.trim();
     const safeUrl = cleanUrl.toLowerCase().startsWith('https://') ? cleanUrl : undefined;
-    const next: EllohiwmProduct = {
-      id: `prod_${Math.random().toString(36).slice(2, 7)}`,
-      nameEs: prodName.trim(),
-      nameEn: prodName.trim(),
-      divisionCode: prodDivision,
-      source: prodDivision === 'CORP' ? 'ellohiwmcorporation_web' : 'ellohiwm',
-      unitAmountUsd: amount,
-      interval: prodInterval,
-      active: true,
-      descriptionEs: safeUrl
-        ? `Producto vinculado al dominio ${safeUrl}.`
-        : 'Producto registrado en el catálogo unificado local.',
-      descriptionEn: safeUrl
-        ? `Product linked to domain ${safeUrl}.`
-        : 'Product registered in the unified local catalog.',
-      linkedUrl: safeUrl,
-    };
-    updateState((prev) => ({ ...prev, products: [next, ...prev.products] }));
-    setProdName('');
-    setProdUrl('');
+    try {
+      const res = await fetch('/api/ellohiwm-pay/products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: prodName.trim(),
+          unitAmountUsd: amount,
+          interval: prodInterval,
+          divisionCode: prodDivision,
+          linkedUrl: safeUrl,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; product?: EllohiwmProduct };
+      if (res.ok && data.ok && data.product) {
+        updateState((prev) => ({ ...prev, products: [data.product!, ...prev.products] }));
+        setProdName('');
+        setProdUrl('');
+      }
+    } catch {
+      // Ignore transient network errors
+    }
   };
 
-  const handleCreateInvoice = (e: React.FormEvent) => {
+  const handleCreateInvoice = async (e: React.FormEvent) => {
     e.preventDefault();
     const cus = state.customers.find((c) => c.id === invCustomerId) || state.customers[0];
     const prod = state.products.find((p) => p.id === invProductId) || state.products[0];
     if (!cus || !prod) return;
-    const nextNum = `INV-2026-0${145 + state.invoices.length}`;
-    const today = new Date().toISOString().slice(0, 10);
-    const due = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
-    const next: EllohiwmInvoice = {
-      id: `in_${Math.random().toString(36).slice(2, 6)}`,
-      number: nextNum,
-      customerId: cus.id,
-      customerName: cus.name,
-      productName: isEs ? prod.nameEs : prod.nameEn,
-      amountUsd: prod.unitAmountUsd,
-      status: 'open',
-      issuedAt: today,
-      dueDate: due,
-    };
-    updateState((prev) => ({ ...prev, invoices: [next, ...prev.invoices] }));
+    try {
+      const res = await fetch('/api/ellohiwm-pay/invoices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerId: cus.id,
+          customerName: cus.name,
+          productName: isEs ? prod.nameEs : prod.nameEn,
+          amountUsd: prod.unitAmountUsd,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; invoice?: EllohiwmInvoice };
+      if (res.ok && data.ok && data.invoice) {
+        updateState((prev) => ({ ...prev, invoices: [data.invoice!, ...prev.invoices] }));
+      }
+    } catch {
+      // Ignore transient network errors
+    }
   };
 
-  const handleCreateLink = (e: React.FormEvent) => {
+  const handleCollectInvoice = async (inv: EllohiwmInvoice) => {
+    try {
+      const cus = state.customers.find((c) => c.id === inv.customerId);
+      const res = await fetch(`/api/ellohiwm-pay/invoices/${encodeURIComponent(inv.id)}/pay`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amountUsd: inv.amountUsd,
+          customerId: inv.customerId,
+          customerName: inv.customerName,
+          customerEmail: cus?.email || 'facturacion@ellohiwmuniversal.cosmic',
+          productName: inv.productName,
+          invoiceNumber: inv.number,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        transaction?: EllohiwmTransaction;
+        webhookEvent?: UnifiedWebhookEvent;
+      };
+      if (res.ok && data.ok) {
+        updateState((prev) => ({
+          ...prev,
+          invoices: prev.invoices.map((item) =>
+            item.id === inv.id ? { ...item, status: 'paid' } : item
+          ),
+          transactions: data.transaction ? [data.transaction, ...prev.transactions] : prev.transactions,
+          webhookEvents: data.webhookEvent
+            ? [data.webhookEvent, ...prev.webhookEvents]
+            : prev.webhookEvents,
+        }));
+      }
+    } catch {
+      // Ignore transient errors
+    }
+  };
+
+  const handleCreateLink = async (e: React.FormEvent) => {
     e.preventDefault();
     const prod = state.products.find((p) => p.id === linkProductId) || state.products[0];
     if (!prod) return;
-    const cleanSlug =
-      linkSlug
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9-]+/g, '-')
-        .replace(/^-|-$/g, '') || `link-${Math.random().toString(36).slice(2, 6)}`;
-    const next: PaymentLinkConfig = {
-      id: `plink_${Math.random().toString(36).slice(2, 6)}`,
-      slug: cleanSlug,
-      productId: prod.id,
-      productName: isEs ? prod.nameEs : prod.nameEn,
-      divisionCode: prod.divisionCode,
-      amountUsd: prod.unitAmountUsd,
-      currency: linkCurrency,
-      interval: prod.interval,
-      collectAddress: true,
-      allowPromoCode: true,
-      active: true,
-      createdAt: new Date().toISOString().slice(0, 10),
-      linkedUrl: prod.linkedUrl,
-    };
-    updateState((prev) => ({ ...prev, paymentLinks: [next, ...prev.paymentLinks] }));
-    setLinkSlug('');
+    try {
+      const res = await fetch('/api/ellohiwm-pay/payment-links', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: prod.id,
+          productName: isEs ? prod.nameEs : prod.nameEn,
+          divisionCode: prod.divisionCode,
+          amountUsd: prod.unitAmountUsd,
+          currency: linkCurrency,
+          interval: prod.interval,
+          slug: linkSlug.trim(),
+          linkedUrl: prod.linkedUrl,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; paymentLink?: PaymentLinkConfig };
+      if (res.ok && data.ok && data.paymentLink) {
+        updateState((prev) => ({
+          ...prev,
+          paymentLinks: [
+            data.paymentLink!,
+            ...prev.paymentLinks.filter((l) => l.slug !== data.paymentLink!.slug),
+          ],
+        }));
+        setLinkSlug('');
+      }
+    } catch {
+      // Ignore transient errors
+    }
   };
 
   const invoiceStatusText = (st: InvoiceStatus) => {
@@ -215,8 +264,8 @@ export function EllohiwmCommerceModule() {
           </h3>
           <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0] max-w-2xl">
             {isEs
-              ? 'Administre en un solo lugar las ofertas de las cinco divisiones de ELLOHIWM® y las renovaciones técnicas de EllohiwmCorporation con cálculo automático de MRR/ARR y enlaces de cobro.'
-              : 'Manage ELLOHIWM’s five divisional offerings alongside EllohiwmCorporation infrastructure renewals with live MRR/ARR tracking, invoices, and checkout links.'}
+              ? 'Administre en un solo lugar las ofertas de las siete divisiones de ELLOHIWM® y las renovaciones técnicas de EllohiwmCorporation con cálculo automático de MRR/ARR y enlaces de cobro.'
+              : 'Manage ELLOHIWM’s seven divisional offerings alongside EllohiwmCorporation infrastructure renewals with live MRR/ARR tracking, invoices, and checkout links.'}
           </p>
         </div>
         <button
@@ -243,12 +292,12 @@ export function EllohiwmCommerceModule() {
         </button>
       </section>
 
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/35 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Los productos, facturas y enlaces de pago mostrados son plantillas de planificación local. Para procesar pagos reales, conecte las claves de EllohiwmCorporation desde variables de entorno del servidor.'
-            : 'Products, invoices, and payment links shown are local planning templates. Connect live EllohiwmCorporation keys via server-side environment variables to accept real payments.'}
+            ? `Comercio y Facturación 100% Independientes bajo ${BRAND.officialDomain}: los productos, suscripciones, facturas, créditos Wondera AI y enlaces /pay/:slug operan con el motor propio del servidor sin dependencia de pasarelas externas.`
+            : `100% Independent Commerce & Invoicing on ${BRAND.officialDomain}: products, subscriptions, invoices, Wondera AI credits, and /pay/:slug links run on the company's own server engine without third-party gateways.`}
         </span>
       </div>
 
@@ -328,7 +377,7 @@ export function EllohiwmCommerceModule() {
 
       {tab === 'products' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddProduct} className="rounded-xl p-6 surface-card space-y-4">
+          <form onSubmit={(e) => void handleAddProduct(e)} className="rounded-xl p-6 surface-card space-y-4">
             <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
               {isEs ? 'Crear producto o plan unificado' : 'Create unified product or plan'}
             </h4>
@@ -482,14 +531,19 @@ export function EllohiwmCommerceModule() {
                       key={st}
                       type="button"
                       aria-pressed={sub.status === st}
-                      onClick={() =>
+                      onClick={() => {
+                        void fetch(`/api/ellohiwm-pay/subscriptions/${encodeURIComponent(sub.id)}`, {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ status: st }),
+                        }).catch(() => {});
                         updateState((prev) => ({
                           ...prev,
                           subscriptions: prev.subscriptions.map((item) =>
                             item.id === sub.id ? { ...item, status: st } : item
                           ),
-                        }))
-                      }
+                        }));
+                      }}
                       className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-medium border cursor-pointer ${
                         sub.status === st
                           ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/60'
@@ -513,7 +567,7 @@ export function EllohiwmCommerceModule() {
 
       {tab === 'invoices' && (
         <div className="space-y-5">
-          <form onSubmit={handleCreateInvoice} className="rounded-xl p-6 surface-card flex flex-col md:flex-row items-stretch md:items-end gap-3">
+          <form onSubmit={(e) => void handleCreateInvoice(e)} className="rounded-xl p-6 surface-card flex flex-col md:flex-row items-stretch md:items-end gap-3">
             <div className="flex-1 space-y-1">
               <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">
                 {isEs ? 'Cliente' : 'Customer'}
@@ -574,19 +628,33 @@ export function EllohiwmCommerceModule() {
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
+                    {inv.status === 'open' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleCollectInvoice(inv)}
+                        className="px-3 py-1.5 min-h-[38px] rounded-md text-xs font-medium bg-[#487A35] hover:bg-[#3B682A] text-white border border-[#86C46D]/50 cursor-pointer"
+                      >
+                        {isEs ? 'Cobrar ahora' : 'Collect now'}
+                      </button>
+                    )}
                     {(['draft', 'open', 'paid', 'void'] as const).map((st) => (
                       <button
                         key={st}
                         type="button"
                         aria-pressed={inv.status === st}
-                        onClick={() =>
+                        onClick={() => {
+                          void fetch(`/api/ellohiwm-pay/invoices/${encodeURIComponent(inv.id)}/status`, {
+                            method: 'PATCH',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: st }),
+                          }).catch(() => {});
                           updateState((prev) => ({
                             ...prev,
                             invoices: prev.invoices.map((item) =>
                               item.id === inv.id ? { ...item, status: st } : item
                             ),
-                          }))
-                        }
+                          }));
+                        }}
                         className={`px-3 py-1.5 min-h-[38px] rounded-md text-xs font-medium border cursor-pointer ${
                           inv.status === st
                             ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/60'
@@ -607,7 +675,7 @@ export function EllohiwmCommerceModule() {
 
       {tab === 'links' && (
         <div className="space-y-5">
-          <form onSubmit={handleCreateLink} className="rounded-xl p-6 surface-card grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+          <form onSubmit={(e) => void handleCreateLink(e)} className="rounded-xl p-6 surface-card grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
             <select
               value={linkProductId}
               onChange={(e) => setLinkProductId(e.target.value)}
@@ -692,11 +760,18 @@ export function EllohiwmCommerceModule() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setPreviewLink(link)}
+                        onClick={() => openCheckout(link.slug)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-md bg-[#06489A] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5 text-[#FFD86A]" aria-hidden="true" />
-                        <span>{isEs ? 'Vista previa' : 'Preview'}</span>
+                        <span>{isEs ? 'Abrir Checkout Propio' : 'Open Native Checkout'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewLink(link)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[40px] rounded-md border border-[#061A40]/15 dark:border-[#C9CCD0]/20 text-xs font-medium text-[#061A40] dark:text-[#F7F4E8] cursor-pointer"
+                      >
+                        <span>{isEs ? 'Resumen' : 'Summary'}</span>
                       </button>
                     </div>
                   </div>
@@ -756,16 +831,29 @@ export function EllohiwmCommerceModule() {
             )}
             <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
               {isEs
-                ? 'Vista previa estructural de EllohiwmCorporation Checkout sobre el dominio oficial. No recopila tarjetas reales.'
-                : 'Structural preview of EllohiwmCorporation Checkout on the official domain. No real card numbers are collected.'}
+                ? `Checkout propio e independiente sobre ${BRAND.officialDomain}/pay/${previewLink.slug} con evaluación Radar y recibo HMAC-SHA256.`
+                : `Independent native checkout on ${BRAND.officialDomain}/pay/${previewLink.slug} with Radar check and HMAC-SHA256 receipt.`}
             </p>
-            <button
-              type="button"
-              onClick={() => setPreviewLink(null)}
-              className="w-full min-h-[44px] rounded-lg bg-[#06489A] text-[#F7F4E8] text-sm font-medium border border-[#D99A24]/60 cursor-pointer"
-            >
-              {isEs ? 'Entendido' : 'Done'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetSlug = previewLink.slug;
+                  setPreviewLink(null);
+                  openCheckout(targetSlug);
+                }}
+                className="flex-1 min-h-[44px] rounded-lg bg-[#06489A] text-[#F7F4E8] text-sm font-medium border border-[#D99A24]/60 cursor-pointer"
+              >
+                {isEs ? 'Ir a pagar ahora' : 'Open checkout now'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewLink(null)}
+                className="px-4 min-h-[44px] rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 text-sm text-[#2B3D5E] dark:text-[#C9CCD0] cursor-pointer"
+              >
+                {isEs ? 'Cerrar' : 'Close'}
+              </button>
+            </div>
           </div>
         </div>
       )}

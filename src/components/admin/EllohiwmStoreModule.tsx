@@ -40,7 +40,7 @@ import { useApp } from '../../context/AppContext';
 
 type StoreTab = 'orders' | 'inventory' | 'pos' | 'coupons' | 'shipping' | 'appointments';
 
-const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'CORP'];
+const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
 function todayStamp(): string {
   return new Date().toISOString().slice(0, 10);
@@ -509,12 +509,12 @@ export function EllohiwmStoreModule() {
         </button>
       </section>
 
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/30 dark:border-[#86C46D]/30 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldAlert className="w-4 h-4 text-[#487A35] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Base operativa local virgen: todos los pedidos, existencias, terminales, cupones, reglas fiscales y citas se almacenan localmente en su navegador sin cargos ni conexiones externas reales.'
-            : 'Clean local store database: orders, inventory, terminals, coupons, tax rules, and appointments are stored locally in your browser with no live external charges or third-party sessions.'}
+            ? 'Tienda Omnicanal Independiente (www.ellohiwmuniversal.cosmic): pedidos, inventario, POS, cupones, envíos, impuestos y citas operan bajo el sistema propio de EllohiwmCorporation, sin pasarelas de terceros ni dependencia de Stripe.'
+            : 'Independent Omnichannel Store (www.ellohiwmuniversal.cosmic): orders, inventory, POS, coupons, shipping, taxes, and appointments run under EllohiwmCorporation’s own system with zero third-party gateways or Stripe dependency.'}
         </span>
       </div>
 

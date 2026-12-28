@@ -24,12 +24,12 @@ const INSTITUTIONAL_FAQS: FaqItem[] = [
   },
   {
     id: 'five-divisions',
-    questionEs: '¿Cómo están organizadas las cinco divisiones corporativas?',
-    questionEn: 'How are the five corporate divisions organized?',
+    questionEs: '¿Cómo están organizadas las siete divisiones corporativas?',
+    questionEn: 'How are the seven corporate divisions organized?',
     answerEs:
-      'Cada división posee un enfoque especializado y liderazgo dedicado: ELLOHIWM DIVINE MAISON FASHION (alta perfumería y lujo), ELLOHIWM EssenceTech (tecnología y asistente personal avanzado para el bienestar), ELLOHIWM Universal Wellness (aceites esenciales, infusiones y cuidado natural), MARGARITA UNIVERSAL HOPE FOUNDATION (acción social) y ELLOHIWM Celestiar Studios (cine, música y cultura).',
+      'Cada división posee un enfoque especializado y liderazgo dedicado: ELLOHIWM DIVINE MAISON FASHION (alta perfumería y lujo), ELLOHIWM EssenceTech (tecnología y asistente personal avanzado para el bienestar), ELLOHIWM Universal Wellness (aceites esenciales, infusiones y cuidado natural), MARGARITA UNIVERSAL HOPE FOUNDATION (acción social), ELLOHIWM Celestiar Studios (cine, música y cultura), ELLOHIWM BIENES Y RAÍCES (construcción, bienes y raíces y desarrollo inmobiliario) y ELLOHIWM LUMIÈRE COSMETOLOGY (cosmetología profesional, dermocosmética y estética avanzada).',
     answerEn:
-      'Each division operates with specialized focus and dedicated leadership: ELLOHIWM DIVINE MAISON FASHION (haute perfumery & luxury), ELLOHIWM EssenceTech (wellness technology & AI), ELLOHIWM Universal Wellness (essential oils, botanicals & natural care), MARGARITA UNIVERSAL HOPE FOUNDATION (humanitarian mission), and ELLOHIWM Celestiar Studios (film, music & culture).',
+      'Each division operates with specialized focus and dedicated leadership: ELLOHIWM DIVINE MAISON FASHION (haute perfumery & luxury), ELLOHIWM EssenceTech (wellness technology & AI), ELLOHIWM Universal Wellness (essential oils, botanicals & natural care), MARGARITA UNIVERSAL HOPE FOUNDATION (humanitarian mission), ELLOHIWM Celestiar Studios (film, music & culture), ELLOHIWM BIENES Y RAÍCES (construction, real estate & property development), and ELLOHIWM LUMIÈRE COSMETOLOGY (professional cosmetology, dermocosmetics & advanced aesthetics).',
   },
   {
     id: 'foundation-miracles',
@@ -86,7 +86,7 @@ export function PlatformSection() {
           { label: 'Corporación', value: BRAND.institutionalName },
           { label: 'CEO y GEO', value: BRAND.ceoAndGeo },
           { label: 'Dominio oficial', value: BRAND.officialDomain },
-          { label: 'Estructura corporativa', value: '5 divisiones integradas' },
+          { label: 'Estructura corporativa', value: '7 divisiones integradas' },
           { label: 'Obra humanitaria', value: 'Fundación de los Milagros' },
           { label: 'Idiomas disponibles', value: 'Español e Inglés (ES / EN)' },
         ]
@@ -94,7 +94,7 @@ export function PlatformSection() {
           { label: 'Corporation', value: BRAND.institutionalName },
           { label: 'CEO & GEO', value: BRAND.ceoAndGeo },
           { label: 'Official web domain', value: BRAND.officialDomain },
-          { label: 'Corporate structure', value: '5 integrated divisions' },
+          { label: 'Corporate structure', value: '7 integrated divisions' },
           { label: 'Humanitarian arm', value: 'Foundation of Miracles' },
           { label: 'Available languages', value: 'Spanish & English (ES / EN)' },
         ];

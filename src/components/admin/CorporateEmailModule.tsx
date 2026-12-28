@@ -4,8 +4,10 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  Edit3,
   ExternalLink,
   Forward,
+  Link2,
   Mail,
   Network,
   PauseCircle,
@@ -23,6 +25,7 @@ import {
   DNS_ZONE_STORAGE_KEY,
   mergeOutlookRecordsIntoZone,
   OUTLOOK_COSMIC_CONFIG,
+  OUTLOOK_MAILBOX_ASSOCIATIONS,
   readOutlookStatusFromStorage,
   type OutlookDnsSyncStatus,
 } from '../../config/outlookCosmicMail';
@@ -39,9 +42,11 @@ interface CorporateMailbox {
   quotaGb: number;
   status: 'active' | 'suspended';
   forwardTo: string;
+  outlookAccount?: string;
 }
 
-const STORAGE_KEY = 'ellohiwmcorporation_email_v1';
+const LEGACY_STORAGE_KEY = 'ellohiwmcorporation_email_v1';
+const STORAGE_KEY = 'ellohiwmcorporation_email_v2';
 
 const DEFAULT_MAILBOXES: CorporateMailbox[] = [
   {
@@ -53,7 +58,8 @@ const DEFAULT_MAILBOXES: CorporateMailbox[] = [
     usedGb: 14.2,
     quotaGb: 50,
     status: 'active',
-    forwardTo: BRAND.bootstrappedAdminEmail,
+    forwardTo: OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
+    outlookAccount: OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
   },
   {
     id: 'mb-fashion',
@@ -111,6 +117,28 @@ const DEFAULT_MAILBOXES: CorporateMailbox[] = [
     forwardTo: '',
   },
   {
+    id: 'mb-bienesraices',
+    address: 'bienesraices@ellohiwmuniversal.cosmic',
+    ownerName: 'ELLOHIWM Bienes y Raíces',
+    divisionCode: 'DIV-CONST',
+    plan: 'Business 10 GB',
+    usedGb: 2.4,
+    quotaGb: 10,
+    status: 'active',
+    forwardTo: 'direccion@ellohiwmuniversal.cosmic',
+  },
+  {
+    id: 'mb-cosmetologia',
+    address: 'cosmetologia@ellohiwmuniversal.cosmic',
+    ownerName: 'ELLOHIWM Lumière Cosmetology',
+    divisionCode: 'DIV-COSM',
+    plan: 'Business 10 GB',
+    usedGb: 1.9,
+    quotaGb: 10,
+    status: 'active',
+    forwardTo: 'direccion@ellohiwmuniversal.cosmic',
+  },
+  {
     id: 'mb-contact',
     address: 'contacto@ellohiwmuniversal.cosmic',
     ownerName: 'Canal Institucional Público',
@@ -125,10 +153,45 @@ const DEFAULT_MAILBOXES: CorporateMailbox[] = [
 
 function loadMailboxes(): CorporateMailbox[] {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_MAILBOXES;
-    const parsed = JSON.parse(raw) as CorporateMailbox[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_MAILBOXES;
+    const rawV2 = localStorage.getItem(STORAGE_KEY);
+    if (rawV2) {
+      const parsed = JSON.parse(rawV2) as CorporateMailbox[];
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((m) =>
+          m.address.toLowerCase() === OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail && !m.outlookAccount
+            ? {
+                ...m,
+                forwardTo: m.forwardTo || OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
+                outlookAccount: OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
+              }
+            : m
+        );
+      }
+    }
+
+    const rawLegacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (rawLegacy) {
+      const legacy = JSON.parse(rawLegacy) as CorporateMailbox[];
+      if (Array.isArray(legacy) && legacy.length > 0) {
+        const migrated = legacy.map((m) => {
+          if (m.address.toLowerCase() === OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail) {
+            return {
+              ...m,
+              forwardTo: OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
+              outlookAccount: OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
+            };
+          }
+          return m;
+        });
+        for (const def of DEFAULT_MAILBOXES) {
+          if (!migrated.some((item) => item.address.toLowerCase() === def.address.toLowerCase())) {
+            migrated.push(def);
+          }
+        }
+        return migrated;
+      }
+    }
+    return DEFAULT_MAILBOXES;
   } catch {
     return DEFAULT_MAILBOXES;
   }
@@ -154,8 +217,18 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
   const [formError, setFormError] = useState<string | null>(null);
 
   const [selectedOutlookMailbox, setSelectedOutlookMailbox] = useState<string>(
-    'direccion@ellohiwmuniversal.cosmic'
+    OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail
   );
+  const [outlookLinkInput, setOutlookLinkInput] = useState<string>(() => {
+    const initial = loadMailboxes().find(
+      (m) => m.address.toLowerCase() === OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail
+    );
+    return (
+      initial?.outlookAccount ||
+      initial?.forwardTo ||
+      OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount
+    );
+  });
   const [outlookSync, setOutlookSync] = useState<OutlookDnsSyncStatus>(
     () => readOutlookStatusFromStorage().sync
   );
@@ -169,6 +242,56 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
       // Ignore storage errors
     }
   }, [mailboxes]);
+
+  const selectedMailboxObj = useMemo(
+    () => mailboxes.find((m) => m.address === selectedOutlookMailbox) || mailboxes[0],
+    [mailboxes, selectedOutlookMailbox]
+  );
+
+  useEffect(() => {
+    if (!selectedMailboxObj) return;
+    const defaultLinked =
+      OUTLOOK_MAILBOX_ASSOCIATIONS[selectedMailboxObj.address.toLowerCase()] || '';
+    setOutlookLinkInput(
+      selectedMailboxObj.outlookAccount || selectedMailboxObj.forwardTo || defaultLinked
+    );
+  }, [selectedMailboxObj]);
+
+  const handleSaveOutlookAssociation = (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = outlookLinkInput.trim().toLowerCase();
+    if (cleaned && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleaned)) {
+      setSyncMessage(
+        isEs
+          ? 'Ingrese una cuenta de correo Outlook válida (ejemplo: journeycubano@outlook.com).'
+          : 'Enter a valid Outlook email address (e.g. journeycubano@outlook.com).'
+      );
+      window.setTimeout(() => setSyncMessage(null), 4000);
+      return;
+    }
+
+    setMailboxes((prev) =>
+      prev.map((m) =>
+        m.address === selectedOutlookMailbox
+          ? {
+              ...m,
+              outlookAccount: cleaned || undefined,
+              forwardTo: cleaned || m.forwardTo,
+            }
+          : m
+      )
+    );
+    setSyncMessage(
+      cleaned
+        ? isEs
+          ? `Asociación guardada: ${selectedOutlookMailbox} -> ${cleaned} (reenvío y cuenta Outlook vinculados).`
+          : `Association saved: ${selectedOutlookMailbox} -> ${cleaned} (forwarding & Outlook account linked).`
+        : isEs
+          ? `Se eliminó la cuenta Outlook externa vinculada a ${selectedOutlookMailbox}.`
+          : `Cleared external Outlook account linked to ${selectedOutlookMailbox}.`
+    );
+    window.setTimeout(() => setSyncMessage(null), 4500);
+  };
 
   const handleCopyOutlookParam = (key: string, value: string) => {
     navigator.clipboard.writeText(value);
@@ -247,6 +370,13 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
       return;
     }
 
+    const trimmedForward = forwardTo.trim().toLowerCase();
+    const isOutlookTarget =
+      trimmedForward.endsWith('@outlook.com') ||
+      trimmedForward.endsWith('@outlook.es') ||
+      trimmedForward.endsWith('@hotmail.com') ||
+      trimmedForward.endsWith('@live.com');
+
     const quotaGb = plan === 'Executive 50 GB' ? 50 : 10;
     const nextItem: CorporateMailbox = {
       id: `mb-${Date.now()}`,
@@ -257,7 +387,8 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
       usedGb: 0.1,
       quotaGb,
       status: 'active',
-      forwardTo: forwardTo.trim(),
+      forwardTo: trimmedForward,
+      outlookAccount: isOutlookTarget ? trimmedForward : undefined,
     };
 
     setMailboxes((prev) => [...prev, nextItem]);
@@ -304,13 +435,13 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <a
-            href={OUTLOOK_COSMIC_CONFIG.webmailUrl}
+            href={OUTLOOK_COSMIC_CONFIG.outlookLiveWebmailUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 transition-corporate whitespace-nowrap shrink-0"
           >
             <ExternalLink className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-            <span>{isEs ? 'Abrir Outlook Web' : 'Open Outlook Web'}</span>
+            <span>{isEs ? 'Abrir Outlook (journeycubano)' : 'Open Outlook (journeycubano)'}</span>
           </a>
           <button
             type="button"
@@ -447,7 +578,7 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
                 onChange={(e) => setDivisionCode(e.target.value)}
                 className="w-full px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#041330] text-sm text-[#061A40] dark:text-[#F7F4E8]"
               >
-                <option value="CORP">CORP · Corporación Matriz</option>
+                <option value="CORP">CORP · Corporación Matrix</option>
                 {CORPORATE_DIVISIONS.map((div) => (
                   <option key={div.id} value={div.code}>
                     {div.code} · {isEs ? div.nameEs : div.nameEn}
@@ -572,10 +703,18 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
                       <button
                         type="button"
                         onClick={() => setSelectedOutlookMailbox(mb.address)}
+                        title={
+                          mb.outlookAccount
+                            ? `${mb.address} -> ${mb.outlookAccount}`
+                            : 'Outlook 365'
+                        }
                         className="inline-flex items-center gap-1.5 text-xs font-mono-tabular text-[#06489A] dark:text-[#21A8F6] hover:underline cursor-pointer"
                       >
-                        <CheckCircle2 className="w-3.5 h-3.5 text-[#487A35] dark:text-[#86C46D]" aria-hidden="true" />
-                        <span>Outlook 365</span>
+                        <CheckCircle2 className="w-3.5 h-3.5 text-[#487A35] dark:text-[#86C46D] shrink-0" aria-hidden="true" />
+                        <span className="truncate max-w-[185px]">
+                          {mb.outlookAccount || 'Outlook 365'}
+                        </span>
+                        <Edit3 className="w-3 h-3 opacity-65 shrink-0" aria-hidden="true" />
                       </button>
                     </td>
                     <td className="py-3.5 px-4 whitespace-nowrap">
@@ -690,7 +829,38 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
           </div>
         )}
 
-        {/* Mailbox Selector + Copyable Outlook Parameters */}
+        {/* Active Association Callout */}
+        <div className="rounded-lg p-4 border border-[#D99A24]/45 bg-white/80 dark:bg-[#041330]/85 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <p className="text-[11px] font-mono-tabular uppercase tracking-wider text-[#8A5510] dark:text-[#FFD86A]">
+              {isEs ? 'Asociación Activa de Dirección Corporativa' : 'Active Executive Mailbox Association'}
+            </p>
+            <p className="font-mono-tabular text-sm font-semibold text-[#061A40] dark:text-[#F7F4E8] flex flex-wrap items-center gap-2">
+              <span>{OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail}</span>
+              <ArrowRight className="w-4 h-4 text-[#D99A24] shrink-0" aria-hidden="true" />
+              <span className="text-[#06489A] dark:text-[#21A8F6]">
+                {mailboxes.find((m) => m.address === OUTLOOK_COSMIC_CONFIG.primaryCorporateEmail)
+                  ?.outlookAccount || OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount}
+              </span>
+            </p>
+            <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
+              {isEs
+                ? 'Todo correo recibido en direccion@ellohiwmuniversal.cosmic se enruta y sincroniza con la cuenta Microsoft Outlook journeycubano@outlook.com (reenvío activo + alias de respuesta).'
+                : 'All mail received at direccion@ellohiwmuniversal.cosmic routes and syncs to the Microsoft Outlook account journeycubano@outlook.com (active forwarder + Reply-To alias).'}
+            </p>
+          </div>
+          <a
+            href={OUTLOOK_COSMIC_CONFIG.outlookLiveWebmailUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 whitespace-nowrap shrink-0 self-start md:self-center"
+          >
+            <span>outlook.live.com</span>
+            <ExternalLink className="w-3.5 h-3.5 text-[#FFD86A]" aria-hidden="true" />
+          </a>
+        </div>
+
+        {/* Mailbox Selector + Editable Outlook Association + Copyable Outlook Parameters */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5 space-y-3">
             <div className="space-y-1">
@@ -709,6 +879,40 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
                 ))}
               </select>
             </div>
+
+            <form
+              onSubmit={handleSaveOutlookAssociation}
+              className="rounded-lg p-3.5 border border-[#061A40]/12 dark:border-white/12 bg-white/70 dark:bg-[#041330]/75 space-y-2.5"
+            >
+              <label className="flex items-center gap-1.5 text-xs font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                <Link2 className="w-3.5 h-3.5 text-[#8A5510] dark:text-[#FFD86A]" aria-hidden="true" />
+                <span>
+                  {isEs
+                    ? 'Cuenta Microsoft Outlook asociada / reenvío'
+                    : 'Linked Microsoft Outlook account / forwarder'}
+                </span>
+              </label>
+              <div className="flex items-center gap-2">
+                <input
+                  type="email"
+                  value={outlookLinkInput}
+                  onChange={(e) => setOutlookLinkInput(e.target.value)}
+                  placeholder="journeycubano@outlook.com"
+                  className="flex-1 min-w-0 px-3 py-1.5 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#030D22] text-xs font-mono-tabular text-[#061A40] dark:text-[#F7F4E8]"
+                />
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer whitespace-nowrap shrink-0"
+                >
+                  {isEs ? 'Asociar' : 'Link'}
+                </button>
+              </div>
+              <p className="text-[11px] text-[#536480] dark:text-[#98A9C4]">
+                {isEs
+                  ? 'Actualiza el destino Outlook y la regla de reenvío para el buzón .cosmic seleccionado.'
+                  : 'Updates the linked Outlook destination and forwarding rule for the selected .cosmic mailbox.'}
+              </p>
+            </form>
 
             <div className="rounded-lg p-3.5 border border-[#061A40]/12 dark:border-white/12 bg-white/70 dark:bg-[#041330]/75 space-y-2 text-xs">
               <p className="font-semibold text-[#061A40] dark:text-[#F7F4E8]">
@@ -743,9 +947,18 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
             {[
               {
                 key: 'upn',
-                labelEs: 'Usuario / Correo Outlook (UPN)',
-                labelEn: 'Outlook Username / Email (UPN)',
+                labelEs: 'Correo Corporativo .cosmic (Origen)',
+                labelEn: 'Corporate .cosmic Email (Source)',
                 value: selectedOutlookMailbox,
+              },
+              {
+                key: 'linked-outlook',
+                labelEs: 'Cuenta Outlook Asociada (Destino)',
+                labelEn: 'Linked Outlook Account (Destination)',
+                value:
+                  selectedMailboxObj?.outlookAccount ||
+                  selectedMailboxObj?.forwardTo ||
+                  OUTLOOK_COSMIC_CONFIG.linkedOutlookAccount,
               },
               {
                 key: 'autodiscover',
@@ -770,12 +983,6 @@ export function CorporateEmailModule({ onNavigateModule }: CorporateEmailModuleP
                 labelEs: 'Servidor Saliente SMTP (STARTTLS)',
                 labelEn: 'Outgoing SMTP Server (STARTTLS)',
                 value: `${OUTLOOK_COSMIC_CONFIG.smtpHost}:${OUTLOOK_COSMIC_CONFIG.smtpPort}`,
-              },
-              {
-                key: 'auth',
-                labelEs: 'Autenticación de Cuenta',
-                labelEn: 'Account Authentication',
-                value: OUTLOOK_COSMIC_CONFIG.authMethod,
               },
             ].map((param) => (
               <div

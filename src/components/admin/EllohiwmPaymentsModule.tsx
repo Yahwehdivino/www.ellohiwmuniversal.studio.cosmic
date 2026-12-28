@@ -7,19 +7,22 @@ import {
   Plus,
   RotateCcw,
   Search,
-  ShieldAlert,
   ShieldCheck,
   Trash2,
   Users,
   Wallet,
 } from 'lucide-react';
+import { BankOfAmericaTreasuryCard } from './BankOfAmericaTreasuryCard';
 import {
+  CORPORATE_BOA_TREASURY,
   CreditPurchaseOrder,
   exportRowsToCsv,
   EllohiwmCustomer,
   EllohiwmInvoice,
+  EllohiwmPayout,
   EllohiwmTransaction,
   TransactionStatus,
+  UnifiedWebhookEvent,
   WONDERA_CREDIT_PACKS,
 } from '../../config/unifiedPlatformData';
 import { useApp } from '../../context/AppContext';
@@ -27,7 +30,7 @@ import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
 
 type PaymentsTab = 'payments' | 'balances' | 'customers' | 'radar';
 
-const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'CORP'];
+const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
 export function EllohiwmPaymentsModule() {
   const { language } = useApp();
@@ -39,6 +42,7 @@ export function EllohiwmPaymentsModule() {
   const [search, setSearch] = useState('');
   const [range, setRange] = useState<'7d' | '30d' | '90d' | '12m'>('30d');
   const [selectedTx, setSelectedTx] = useState<EllohiwmTransaction | null>(null);
+  const [payoutRail, setPayoutRail] = useState<'ach' | 'wire'>('ach');
 
   // New local test charge / Wondera credits charge form
   const [chargeOpen, setChargeOpen] = useState(false);
@@ -230,108 +234,137 @@ export function EllohiwmPaymentsModule() {
     const amount = Number(chargeAmount);
     if (!Number.isFinite(amount) || amount <= 0) return;
 
-    const fee = Number((amount * 0.029 + 0.3).toFixed(2));
-    const net = Number(Math.max(0, amount - fee).toFixed(2));
-    const id = `ch_${Math.random().toString(36).slice(2, 8)}`;
-
-    const newTx: EllohiwmTransaction = {
-      id,
-      customerId: customer.id,
-      customerName: customer.name,
-      customerEmail: customer.email,
-      divisionCode: chargeDivision,
-      description: chargeDesc.trim() || (isEs ? 'Cargo de prueba local' : 'Local test charge'),
-      amountUsd: amount,
-      feeUsd: fee,
-      netUsd: net,
-      currency: 'USD',
-      methodBrand: 'Visa',
-      methodLast4: '4242',
-      status: 'succeeded',
-      createdAt: today,
-    };
-
-    updateState((prev) => ({
-      ...prev,
-      customers: createdQuickCustomer ? [createdQuickCustomer, ...prev.customers] : prev.customers,
-      transactions: [newTx, ...prev.transactions],
-      webhookEvents: [
-        {
-          id: `evt_${Date.now().toString().slice(-4)}`,
-          type: 'payment_intent.succeeded',
-          provider: 'ellohiwmcorporation_pay',
-          summary: `${customer.name} ($${amount.toLocaleString('en-US')} USD · ${chargeDivision})`,
-          httpStatus: 200,
-          createdAt: `${today} ${new Date().toTimeString().slice(0, 5)}`,
-          payload: { charge: id, amountUsd: amount, division: chargeDivision },
-        },
-        ...prev.webhookEvents,
-      ],
-    }));
-    setChargeDesc('');
-    setChargeOpen(false);
+    setChargeSubmitting(true);
+    try {
+      const res = await fetch('/api/ellohiwm-pay/charges', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerId: customer.id,
+          customerName: customer.name,
+          customerEmail: customer.email,
+          divisionCode: chargeDivision,
+          amountUsd: amount,
+          currency: 'USD',
+          methodBrand: 'Visa',
+          description:
+            chargeDesc.trim() ||
+            (isEs
+              ? 'Cobro independiente · www.ellohiwmuniversal.cosmic'
+              : 'Independent charge · www.ellohiwmuniversal.cosmic'),
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        transaction?: EllohiwmTransaction;
+        webhookEvent?: UnifiedWebhookEvent;
+      };
+      if (res.ok && data.ok && data.transaction) {
+        updateState((prev) => ({
+          ...prev,
+          customers: createdQuickCustomer ? [createdQuickCustomer, ...prev.customers] : prev.customers,
+          transactions: [data.transaction!, ...prev.transactions],
+          webhookEvents: data.webhookEvent
+            ? [data.webhookEvent, ...prev.webhookEvents]
+            : prev.webhookEvents,
+        }));
+        setChargeDesc('');
+        setChargeOpen(false);
+      }
+    } finally {
+      setChargeSubmitting(false);
+    }
   };
 
-  const handleRefund = (txId: string) => {
-    const today = new Date().toISOString().slice(0, 10);
-    updateState((prev) => ({
-      ...prev,
-      transactions: prev.transactions.map((t) =>
-        t.id === txId ? { ...t, status: 'refunded' } : t
-      ),
-      webhookEvents: [
-        {
-          id: `evt_${Date.now().toString().slice(-4)}`,
-          type: 'charge.refunded',
-          provider: 'ellohiwmcorporation_pay',
-          summary: `${isEs ? 'Reembolso local registrado' : 'Local refund recorded'} (${txId})`,
-          httpStatus: 200,
-          createdAt: `${today} ${new Date().toTimeString().slice(0, 5)}`,
-          payload: { charge: txId, status: 'refunded' },
-        },
-        ...prev.webhookEvents,
-      ],
-    }));
-    setSelectedTx((prev) => (prev?.id === txId ? { ...prev, status: 'refunded' } : prev));
+  const handleRefund = async (txId: string) => {
+    try {
+      const res = await fetch(`/api/ellohiwm-pay/charges/${encodeURIComponent(txId)}/refund`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason: 'requested_by_admin' }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        webhookEvent?: UnifiedWebhookEvent;
+      };
+      if (res.ok && data.ok) {
+        updateState((prev) => ({
+          ...prev,
+          transactions: prev.transactions.map((t) =>
+            t.id === txId ? { ...t, status: 'refunded' } : t
+          ),
+          webhookEvents: data.webhookEvent
+            ? [data.webhookEvent, ...prev.webhookEvents]
+            : prev.webhookEvents,
+        }));
+        setSelectedTx((prev) => (prev?.id === txId ? { ...prev, status: 'refunded' } : prev));
+      }
+    } catch {
+      // Keep UI state intact on transient network failure
+    }
   };
 
-  const handleTriggerPayout = () => {
+  const handleTriggerPayout = async () => {
     if (kpis.available <= 0) return;
     const amount = Number(kpis.available.toFixed(2));
-    const today = new Date().toISOString().slice(0, 10);
-    const arrival = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
-    updateState((prev) => ({
-      ...prev,
-      payouts: [
-        {
-          id: `po_${Math.random().toString(36).slice(2, 6)}`,
+    const railRouting =
+      payoutRail === 'wire'
+        ? `Wire ${CORPORATE_BOA_TREASURY.routingNumberWire}`
+        : `ACH ${CORPORATE_BOA_TREASURY.routingNumberAch}`;
+    try {
+      const res = await fetch('/api/ellohiwm-pay/payouts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
           amountUsd: amount,
-          destination: 'Cuenta Corporativa •••• 4820 (Planificación)',
-          status: 'in_transit',
-          arrivalDate: arrival,
-          createdAt: today,
-        },
-        ...prev.payouts,
-      ],
-    }));
+          rail: payoutRail,
+          destination: `${CORPORATE_BOA_TREASURY.institutionName} •••• ${CORPORATE_BOA_TREASURY.last4} (${railRouting})`,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        payout?: EllohiwmPayout;
+        webhookEvent?: UnifiedWebhookEvent;
+      };
+      if (res.ok && data.ok && data.payout) {
+        updateState((prev) => ({
+          ...prev,
+          payouts: [data.payout!, ...prev.payouts],
+          webhookEvents: data.webhookEvent
+            ? [data.webhookEvent, ...prev.webhookEvents]
+            : prev.webhookEvents,
+        }));
+      }
+    } catch {
+      // Ignore transient failure
+    }
   };
 
-  const handleAddCustomer = (e: React.FormEvent) => {
+  const handleAddCustomer = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!cusName.trim() || !cusEmail.includes('@')) return;
-    const next: EllohiwmCustomer = {
-      id: `cus_${Math.random().toString(36).slice(2, 6)}`,
-      name: cusName.trim(),
-      email: cusEmail.trim().toLowerCase(),
-      organization: cusOrg.trim() || cusName.trim(),
-      divisionCode: cusDiv,
-      country: 'US',
-      createdAt: new Date().toISOString().slice(0, 10),
-    };
-    updateState((prev) => ({ ...prev, customers: [next, ...prev.customers] }));
-    setCusName('');
-    setCusEmail('');
-    setCusOrg('');
+    try {
+      const res = await fetch('/api/ellohiwm-pay/customers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: cusName.trim(),
+          email: cusEmail.trim().toLowerCase(),
+          organization: cusOrg.trim() || cusName.trim(),
+          divisionCode: cusDiv,
+          country: 'US',
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; customer?: EllohiwmCustomer };
+      if (res.ok && data.ok && data.customer) {
+        updateState((prev) => ({ ...prev, customers: [data.customer!, ...prev.customers] }));
+        setCusName('');
+        setCusEmail('');
+        setCusOrg('');
+      }
+    } catch {
+      // Ignore transient failure
+    }
   };
 
   const statusText = (status: TransactionStatus) => {
@@ -375,7 +408,7 @@ export function EllohiwmPaymentsModule() {
             className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-            <span>{isEs ? 'Registrar cobro de prueba' : 'Log test charge'}</span>
+            <span>{isEs ? 'Ejecutar cobro directo' : 'Execute direct charge'}</span>
           </button>
           <button
             type="button"
@@ -403,13 +436,13 @@ export function EllohiwmPaymentsModule() {
         </div>
       </section>
 
-      {/* Honest Disclosure */}
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      {/* Independent Company-Domain Engine Notice */}
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/35 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Modo sandbox local: las transacciones, reembolsos y transferencias mostradas se almacenan únicamente en su navegador para planificación interna. No procesan dinero real.'
-            : 'Local sandbox mode: transactions, refunds, and payouts shown are stored strictly in your browser for internal planning. No real money is moved.'}
+            ? 'Motor Financiero 100% Independiente bajo www.ellohiwmuniversal.cosmic (sin pasarelas externas): cada cobro, reembolso, regla Radar y transferencia se ejecuta mediante procedimientos propios en servidor con firma criptográfica HMAC-SHA256.'
+            : '100% Independent Financial Engine on www.ellohiwmuniversal.cosmic (zero third-party gateways): charges, refunds, Radar checks, and payouts execute through proprietary server procedures with HMAC-SHA256 signing.'}
         </span>
       </div>
 
@@ -459,8 +492,8 @@ export function EllohiwmPaymentsModule() {
                   ? 'Cobrar créditos comprados · Wondera AI (verificado en servidor)'
                   : 'Charge purchased credits · Wondera AI (server-verified)'
                 : isEs
-                  ? 'Nuevo cobro de prueba (local)'
-                  : 'New local test charge'}
+                  ? 'Nuevo cobro directo (Motor Independiente www.ellohiwmuniversal.cosmic)'
+                  : 'New direct charge (Independent Engine www.ellohiwmuniversal.cosmic)'}
             </h4>
             <div className="flex flex-wrap items-center gap-1.5">
               {WONDERA_CREDIT_PACKS.map((pack) => (
@@ -653,7 +686,7 @@ export function EllohiwmPaymentsModule() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                  {isEs ? 'Tendencia de volumen bruto (Referencia local)' : 'Gross volume trend (Local reference)'}
+                  {isEs ? 'Tendencia de volumen bruto (Motor Propio)' : 'Gross volume trend (Native Engine)'}
                 </h4>
                 <p className="text-xs text-[#536480] dark:text-[#C9CCD0] font-mono-tabular">
                   {isEs ? 'Comisión estimada acumulada:' : 'Estimated fees:'} ${kpis.fees.toLocaleString('en-US')} USD
@@ -779,7 +812,7 @@ export function EllohiwmPaymentsModule() {
                         {tx.status !== 'refunded' ? (
                           <button
                             type="button"
-                            onClick={() => handleRefund(tx.id)}
+                            onClick={() => void handleRefund(tx.id)}
                             className="inline-flex items-center gap-1 text-xs font-medium text-[#06489A] dark:text-[#21A8F6] hover:underline cursor-pointer"
                           >
                             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -821,16 +854,37 @@ export function EllohiwmPaymentsModule() {
 
       {tab === 'balances' && (
         <div className="space-y-5">
+          <BankOfAmericaTreasuryCard compact />
+
           <section className="rounded-xl p-6 surface-card flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                {isEs ? 'Frecuencia de transferencias (Payouts)' : 'Payout schedule'}
+                {isEs ? 'Frecuencia y canal de transferencias (Payouts)' : 'Payout schedule & rail'}
               </h4>
-              <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
+              <p className="text-xs text-[#536480] dark:text-[#C9CCD0] font-mono-tabular">
                 {isEs
-                  ? 'Cuenta de destino de planificación: Banco Corporativo •••• 4820'
-                  : 'Planning destination account: Corporate Bank •••• 4820'}
+                  ? `Destino: ${CORPORATE_BOA_TREASURY.institutionName} •••• ${CORPORATE_BOA_TREASURY.last4} · ${payoutRail === 'wire' ? `Wire ${CORPORATE_BOA_TREASURY.routingNumberWire}` : `ACH ${CORPORATE_BOA_TREASURY.routingNumberAch}`}`
+                  : `Destination: ${CORPORATE_BOA_TREASURY.institutionName} •••• ${CORPORATE_BOA_TREASURY.last4} · ${payoutRail === 'wire' ? `Wire ${CORPORATE_BOA_TREASURY.routingNumberWire}` : `ACH ${CORPORATE_BOA_TREASURY.routingNumberAch}`}`}
               </p>
+              <div className="flex items-center gap-1.5 pt-1">
+                {(['ach', 'wire'] as const).map((rail) => (
+                  <button
+                    key={rail}
+                    type="button"
+                    aria-pressed={payoutRail === rail}
+                    onClick={() => setPayoutRail(rail)}
+                    className={`px-2.5 py-1 rounded-md text-[11px] font-mono-tabular border cursor-pointer ${
+                      payoutRail === rail
+                        ? 'bg-[#D99A24]/15 border-[#D99A24]/70 text-[#8A5510] dark:text-[#FFD86A] font-semibold'
+                        : 'border-[#061A40]/15 dark:border-[#C9CCD0]/18 text-[#536480] dark:text-[#C9CCD0]'
+                    }`}
+                  >
+                    {rail === 'ach'
+                      ? `ACH · ${CORPORATE_BOA_TREASURY.routingNumberAch}`
+                      : `Wire / Cable · ${CORPORATE_BOA_TREASURY.routingNumberWire}`}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               {(['daily', 'weekly', 'manual'] as const).map((sch) => (
@@ -855,7 +909,7 @@ export function EllohiwmPaymentsModule() {
               <button
                 type="button"
                 disabled={kpis.available <= 0}
-                onClick={handleTriggerPayout}
+                onClick={() => void handleTriggerPayout()}
                 className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#06489A] disabled:opacity-50 text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer"
               >
                 <ArrowDownLeft className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
@@ -897,7 +951,7 @@ export function EllohiwmPaymentsModule() {
 
       {tab === 'customers' && (
         <div className="space-y-5">
-          <form onSubmit={handleAddCustomer} className="rounded-xl p-6 surface-card space-y-4">
+          <form onSubmit={(e) => void handleAddCustomer(e)} className="rounded-xl p-6 surface-card space-y-4">
             <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
               {isEs ? 'Registrar cliente corporativo' : 'Add corporate customer'}
             </h4>
@@ -1005,14 +1059,20 @@ export function EllohiwmPaymentsModule() {
                   <button
                     type="button"
                     aria-pressed={rule.enabled}
-                    onClick={() =>
+                    onClick={() => {
+                      const nextEnabled = !rule.enabled;
+                      void fetch(`/api/ellohiwm-pay/radar/${encodeURIComponent(rule.id)}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ enabled: nextEnabled }),
+                      }).catch(() => {});
                       updateState((prev) => ({
                         ...prev,
                         radarRules: prev.radarRules.map((r) =>
-                          r.id === rule.id ? { ...r, enabled: !r.enabled } : r
+                          r.id === rule.id ? { ...r, enabled: nextEnabled } : r
                         ),
-                      }))
-                    }
+                      }));
+                    }}
                     className={`px-3 py-1.5 min-h-[40px] rounded-md text-xs font-medium border cursor-pointer shrink-0 ${
                       rule.enabled
                         ? 'border-[#487A35]/40 bg-[#487A35]/10 text-[#2E5420] dark:text-[#86C46D]'

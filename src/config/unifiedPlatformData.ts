@@ -197,6 +197,11 @@ export interface FinancialConnectionsAccount {
   transactionLastRefreshedAt: string;
   createdAt: string;
   owners: FCOwner[];
+  accountNumberMasked?: string;
+  routingNumberAch?: string;
+  routingNumberWire?: string;
+  accountNumberFull?: string;
+  settlementOnly?: boolean;
 }
 
 export interface FinancialConnectionsTransaction {
@@ -286,10 +291,63 @@ export interface UnifiedPlatformState {
 export const UNIFIED_STORAGE_KEY = 'ellohiwmcorporation_unified_v2';
 const LEGACY_UNIFIED_STORAGE_KEY = 'ellohiwmcorporation_unified_v1';
 const WONDERA_SEED_KEY = 'ellohiwmcorporation_wondera_seeded_v1';
+const BOA_TREASURY_SEED_KEY = 'ellohiwmcorporation_boa_treasury_seeded_v1';
 export const UNIFIED_SYNC_EVENT = 'ellohiwmcorporation:unified-platform-updated';
 export const WONDERA_CREATE_URL = 'https://www.wondera.ai/create';
 export const WONDERA_COMMERCE_TAB_KEY = 'ellohiwmcorporation_commerce_target_tab';
 export const WONDERA_CUSTOM_CREDIT_RATE_USD = 0.05;
+
+export const CORPORATE_BOA_TREASURY = {
+  id: 'fca_ell_boa_5969',
+  institutionName: 'Bank of America',
+  displayName: 'ELLOHIWM® Corporate Treasury Checking',
+  accountNumber: '898084395969',
+  accountNumberMasked: '••••••••5969',
+  last4: '5969',
+  routingNumberAch: '063100277',
+  routingNumberWire: '026009593',
+  holderName: 'ELLOHIWM® Universal Essence Corporation',
+  holderEmail: 'direccion@ellohiwmuniversal.cosmic',
+  divisionCode: 'CORP',
+  currency: 'USD' as const,
+};
+
+export const DEFAULT_BOA_FC_ACCOUNT: FinancialConnectionsAccount = {
+  id: CORPORATE_BOA_TREASURY.id,
+  institutionName: CORPORATE_BOA_TREASURY.institutionName,
+  displayName: CORPORATE_BOA_TREASURY.displayName,
+  last4: CORPORATE_BOA_TREASURY.last4,
+  customerId: 'cus_ell_corp_treasury',
+  customerName: CORPORATE_BOA_TREASURY.holderName,
+  divisionCode: CORPORATE_BOA_TREASURY.divisionCode,
+  category: 'cash',
+  subcategory: 'checking',
+  status: 'active',
+  currency: CORPORATE_BOA_TREASURY.currency,
+  balanceCurrentUsd: 0,
+  balanceAvailableUsd: 0,
+  permissions: ['ownership', 'payment_method'],
+  subscriptions: [],
+  supportedPaymentMethodTypes: ['us_bank_account'],
+  balanceRefreshStatus: 'pending',
+  balanceLastRefreshedAt: 'Manual ACH/Wire',
+  transactionRefreshStatus: 'pending',
+  transactionLastRefreshedAt: 'Manual ACH/Wire',
+  createdAt: '2026-12-27',
+  owners: [
+    {
+      id: 'fcown_ell_boa',
+      name: CORPORATE_BOA_TREASURY.holderName,
+      email: CORPORATE_BOA_TREASURY.holderEmail,
+      phone: '+1 (800) 555-0190',
+      address: 'Oficina Central · www.ellohiwmuniversal.cosmic',
+    },
+  ],
+  accountNumberMasked: CORPORATE_BOA_TREASURY.accountNumberMasked,
+  routingNumberAch: CORPORATE_BOA_TREASURY.routingNumberAch,
+  routingNumberWire: CORPORATE_BOA_TREASURY.routingNumberWire,
+  settlementOnly: true,
+};
 
 export const WONDERA_CREDIT_PACKS: WonderaCreditPack[] = [
   {
@@ -535,12 +593,12 @@ export const UNIFIED_SERVICE_CATALOG: UnifiedServiceItem[] = [
     provider: 'ellohiwmcorporation_pay',
     categoryEs: 'Ingeniería y API',
     categoryEn: 'Engineering & API',
-    titleEs: 'Desarrolladores, API Keys y Webhooks',
-    titleEn: 'Developers, API Keys & Webhooks',
-    summaryEs: 'Plantillas de claves sandbox, endpoints de webhooks unificados EllohiwmCorporation y código TypeScript.',
-    summaryEn: 'Sandbox key references, unified EllohiwmCorporation webhook endpoints, and copyable TypeScript SDK code.',
-    capabilitiesEs: ['Logs de eventos unificados', 'Simulador de webhooks', 'Código TS listo para integrar'],
-    capabilitiesEn: ['Unified event logs', 'Webhook test sender', 'Ready TypeScript snippets'],
+    titleEs: 'Motor Propio, API y Webhooks Independientes',
+    titleEn: 'Proprietary Engine, API & Independent Webhooks',
+    summaryEs: 'Procedimientos propios en servidor bajo www.ellohiwmuniversal.cosmic, firma HMAC-SHA256 y webhooks unificados EllohiwmCorporation.',
+    summaryEn: 'Proprietary server procedures on www.ellohiwmuniversal.cosmic, HMAC-SHA256 signing, and unified EllohiwmCorporation webhooks.',
+    capabilitiesEs: ['Logs de eventos firmados', 'Despacho HMAC-SHA256', 'Cero dependencia externa'],
+    capabilitiesEn: ['Signed event logs', 'HMAC-SHA256 dispatch', 'Zero external gateway'],
     linkedModule: 'ellohiwmcorporation-developers',
     pairedServiceId: 'ec-web-dns',
   },
@@ -636,7 +694,7 @@ export const DEFAULT_UNIFIED_PLATFORM_STATE: UnifiedPlatformState = {
     },
   ],
   webhookEvents: [],
-  fcAccounts: [],
+  fcAccounts: [DEFAULT_BOA_FC_ACCOUNT],
   fcTransactions: [],
   fcSessions: [],
 };
@@ -655,15 +713,28 @@ export interface IntegrationModuleDef {
 
 export const INTEGRATION_MODULES: IntegrationModuleDef[] = [
   {
+    id: 'independent-billing-engine',
+    titleEs: 'Motor Independiente de Pagos, Checkout y Tesorería',
+    titleEn: 'Independent Payments, Checkout & Treasury Core',
+    category: 'payments',
+    fileName: 'server/independentBillingEngine.ts',
+    descriptionEs:
+      'Ejecuta cobros directos, reembolsos, facturas, suscripciones, enlaces /pay/:slug, Radar antifraude, payouts y API pública separada /api/public/site-info bajo www.ellohiwmuniversal.cosmic sin pasarelas externas.',
+    descriptionEn:
+      'Runs direct charges, refunds, invoices, subscriptions, /pay/:slug hosted checkout, Fraud Radar, payouts, and isolated /api/public/site-info on www.ellohiwmuniversal.cosmic with zero third-party gateways.',
+    statusEs: '100% Independiente',
+    statusEn: '100% Independent',
+  },
+  {
     id: 'unified-bridge',
     titleEs: 'Orquestador Unificado (EllohiwmCorporation)',
     titleEn: 'Unified Orchestrator (EllohiwmCorporation)',
     category: 'payments',
     fileName: 'server/unifiedPlatform.ts',
     descriptionEs:
-      'Une el ciclo de compra de EllohiwmCorporation Checkout con la activación automática de dominios, DNS y hosting mediante variables de entorno del servidor.',
+      'Une el ciclo de compra de EllohiwmCorporation Checkout con la activación automática de dominios, DNS y hosting sobre el dominio oficial www.ellohiwmuniversal.cosmic.',
     descriptionEn:
-      'Connects EllohiwmCorporation Checkout lifecycle events directly with domain, DNS, and hosting provisioning via server-side environment variables.',
+      'Connects EllohiwmCorporation Checkout lifecycle events directly with domain, DNS, and hosting provisioning on the official domain www.ellohiwmuniversal.cosmic.',
     statusEs: 'Integrado en servidor',
     statusEn: 'Integrated on server',
   },
@@ -764,6 +835,15 @@ export function loadUnifiedPlatformState(): UnifiedPlatformState {
       localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(merged));
     }
 
+    if (!localStorage.getItem(BOA_TREASURY_SEED_KEY)) {
+      const existingFc = Array.isArray(merged.fcAccounts) ? merged.fcAccounts : [];
+      if (!existingFc.some((a) => a.id === DEFAULT_BOA_FC_ACCOUNT.id)) {
+        merged.fcAccounts = [DEFAULT_BOA_FC_ACCOUNT, ...existingFc];
+      }
+      localStorage.setItem(BOA_TREASURY_SEED_KEY, '1');
+      localStorage.setItem(UNIFIED_STORAGE_KEY, JSON.stringify(merged));
+    }
+
     return merged;
   } catch {
     return DEFAULT_UNIFIED_PLATFORM_STATE;
@@ -784,6 +864,7 @@ export function resetUnifiedPlatformState(): UnifiedPlatformState {
     localStorage.removeItem(LEGACY_UNIFIED_STORAGE_KEY);
     localStorage.removeItem(UNIFIED_STORAGE_KEY);
     localStorage.removeItem(WONDERA_SEED_KEY);
+    localStorage.removeItem(BOA_TREASURY_SEED_KEY);
     window.dispatchEvent(new CustomEvent(UNIFIED_SYNC_EVENT));
   } catch {
     // Ignore storage errors

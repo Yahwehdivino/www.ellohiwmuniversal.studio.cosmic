@@ -9,6 +9,7 @@ import {
   ImagePlus,
   Landmark,
   Layers,
+  LayoutGrid,
   Mail,
   Megaphone,
   Network,
@@ -243,6 +244,14 @@ export function DashboardOverview({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
+              id: 'commerce-os' as AdminModuleId,
+              icon: LayoutGrid,
+              titleEs: 'Commerce & Corporate OS',
+              titleEn: 'Commerce & Corporate OS',
+              metaEs: '7 áreas · 59 pantallas · Pedidos',
+              metaEn: '7 areas · 59 screens · Orders',
+            },
+            {
               id: 'unified-hub' as AdminModuleId,
               icon: Layers,
               titleEs: 'Centro Unificado',
@@ -295,8 +304,8 @@ export function DashboardOverview({
               icon: Server,
               titleEs: 'Hosting y Sitios Web',
               titleEn: 'Hosting & Websites',
-              metaEs: 'Página + KAI + 5 divisiones',
-              metaEn: 'Page + KAI + 5 divisions',
+              metaEs: 'Página + KAI + 7 divisiones',
+              metaEn: 'Page + KAI + 7 divisions',
             },
             {
               id: 'email' as AdminModuleId,

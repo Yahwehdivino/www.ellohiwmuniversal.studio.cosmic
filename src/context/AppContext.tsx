@@ -40,6 +40,8 @@ interface AppContextValue {
   toggleHighContrast: () => void;
   view: AppView;
   setView: (view: AppView) => void;
+  checkoutSlug: string | null;
+  openCheckout: (slug: string) => void;
   activeModule: AdminModuleId;
   setActiveModule: (moduleId: AdminModuleId) => void;
   brandAssets: BrandAssets;
@@ -111,8 +113,88 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [highContrast, setHighContrastState] = useState<boolean>(true);
 
-  const [view, setView] = useState<AppView>('presentation');
-  const [activeModule, setActiveModule] = useState<AdminModuleId>('dashboard');
+  const resolveInitialRoute = (): {
+    view: AppView;
+    checkoutSlug: string | null;
+    moduleId: AdminModuleId;
+  } => {
+    if (typeof window === 'undefined') {
+      return { view: 'presentation', checkoutSlug: null, moduleId: 'dashboard' };
+    }
+    const p = window.location.pathname.replace(/\/+$/, '') || '/';
+    if (p.startsWith('/pay/')) {
+      const slug = decodeURIComponent(p.slice('/pay/'.length)).trim() || 'wondera-ai-create';
+      return { view: 'checkout', checkoutSlug: slug, moduleId: 'dashboard' };
+    }
+    if (p === '/admin/login' || p === '/acceso') {
+      return { view: 'login', checkoutSlug: null, moduleId: 'dashboard' };
+    }
+    if (p === '/admin' || p.startsWith('/admin/')) {
+      const modSeg = p.startsWith('/admin/') ? (p.slice('/admin/'.length) as AdminModuleId) : 'dashboard';
+      return { view: 'admin', checkoutSlug: null, moduleId: modSeg || 'dashboard' };
+    }
+    if (p === '/sitio' || p === '/web') {
+      return { view: 'public', checkoutSlug: null, moduleId: 'dashboard' };
+    }
+    return { view: 'presentation', checkoutSlug: null, moduleId: 'dashboard' };
+  };
+
+  const initialRoute = resolveInitialRoute();
+  const [view, setViewState] = useState<AppView>(initialRoute.view);
+  const [checkoutSlug, setCheckoutSlug] = useState<string | null>(initialRoute.checkoutSlug);
+  const [activeModule, setActiveModuleState] = useState<AdminModuleId>(initialRoute.moduleId);
+
+  const pushPathSafe = useCallback((nextPath: string) => {
+    try {
+      if (window.location.pathname !== nextPath) {
+        window.history.pushState({}, '', nextPath);
+      }
+    } catch {
+      // Ignore restricted iframe history limits
+    }
+  }, []);
+
+  const setView = useCallback(
+    (nextView: AppView) => {
+      setViewState(nextView);
+      if (nextView === 'presentation') pushPathSafe('/');
+      else if (nextView === 'public') pushPathSafe('/sitio');
+      else if (nextView === 'login') pushPathSafe('/admin/login');
+      else if (nextView === 'admin') pushPathSafe('/admin');
+    },
+    [pushPathSafe]
+  );
+
+  const openCheckout = useCallback(
+    (slug: string) => {
+      const clean = slug.trim() || 'wondera-ai-create';
+      setCheckoutSlug(clean);
+      setViewState('checkout');
+      pushPathSafe(`/pay/${encodeURIComponent(clean)}`);
+    },
+    [pushPathSafe]
+  );
+
+  const setActiveModule = useCallback(
+    (moduleId: AdminModuleId) => {
+      setActiveModuleState(moduleId);
+      if (view === 'admin') {
+        pushPathSafe(moduleId === 'dashboard' ? '/admin' : `/admin/${moduleId}`);
+      }
+    },
+    [pushPathSafe, view]
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      const next = resolveInitialRoute();
+      setViewState(next.view);
+      setCheckoutSlug(next.checkoutSlug);
+      setActiveModuleState(next.moduleId);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const [brandAssets, setBrandAssets] = useState<BrandAssets>(() => ({
     primaryLogoUrl: safeReadStorage(STORAGE_KEYS.primaryLogo) || BRAND.officialLogoPath,
@@ -221,10 +303,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     canonical.href = canonicalUrl;
 
     const isEs = language === 'es';
-    const title = BRAND.institutionalName;
+    const title =
+      view === 'admin' || view === 'login'
+        ? isEs
+          ? `Administración del Sistema · ${BRAND.shortName}`
+          : `System Administration · ${BRAND.shortName}`
+        : view === 'checkout'
+          ? isEs
+            ? `Pago Independiente · ${BRAND.officialDomain}`
+            : `Independent Checkout · ${BRAND.officialDomain}`
+          : BRAND.institutionalName;
     const description = isEs
-      ? 'Portal oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: cinco divisiones, Fundación de los Milagros, bienestar y tecnología EssenceTech. Descubre más.'
-      : 'Official portal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: five divisions, Foundation of Miracles, holistic wellness, and EssenceTech. Explore more.';
+      ? 'Portal oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: siete divisiones, bienes y raíces, cosmetología, Fundación de los Milagros, bienestar y tecnología EssenceTech. Descubre más.'
+      : 'Official portal of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION: seven divisions including real estate & construction, cosmetology, Foundation of Miracles, holistic wellness, and EssenceTech. Explore more.';
 
     document.documentElement.lang = language;
     document.title = title;
@@ -236,7 +327,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setMeta("meta[name='twitter:url']", 'name', 'twitter:url', canonicalUrl);
     setMeta("meta[name='twitter:title']", 'name', 'twitter:title', title);
     setMeta("meta[name='twitter:description']", 'name', 'twitter:description', description);
-  }, [language]);
+  }, [language, view]);
 
   // Keep browser favicon aligned with active official icon
   useEffect(() => {
@@ -360,6 +451,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         toggleHighContrast,
         view,
         setView,
+        checkoutSlug,
+        openCheckout,
         activeModule,
         setActiveModule,
         brandAssets,

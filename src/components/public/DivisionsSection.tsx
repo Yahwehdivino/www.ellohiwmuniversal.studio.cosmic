@@ -157,8 +157,8 @@ export function DivisionsSection({
             </p>
             <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0] max-w-lg mx-auto">
               {language === 'es'
-                ? 'Pruebe con otro término, cambie el eje corporativo o restablezca los filtros para ver las cinco divisiones oficiales.'
-                : 'Try a different keyword, change the corporate axis, or reset filters to view all five official divisions.'}
+                ? 'Pruebe con otro término, cambie el eje corporativo o restablezca los filtros para ver las siete divisiones oficiales.'
+                : 'Try a different keyword, change the corporate axis, or reset filters to view all seven official divisions.'}
             </p>
             {hasActiveFilters && onResetFilters && (
               <button

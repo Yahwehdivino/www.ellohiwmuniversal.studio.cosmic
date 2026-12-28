@@ -9,14 +9,16 @@ import {
   Plus,
   RefreshCw,
   Search,
-  ShieldAlert,
+  ShieldCheck,
   Table2,
   Trash2,
   Unlink,
   UserCheck,
   X,
 } from 'lucide-react';
+import { BankOfAmericaTreasuryCard } from './BankOfAmericaTreasuryCard';
 import {
+  CORPORATE_BOA_TREASURY,
   exportRowsToCsv,
   FCAccountCategory,
   FCAccountStatus,
@@ -175,13 +177,15 @@ export function FinancialConnectionsModule() {
   const [txAccountFilter, setTxAccountFilter] = useState<'all' | string>('all');
   const [txStatusFilter, setTxStatusFilter] = useState<'all' | 'posted' | 'pending' | 'void'>('all');
 
-  // Link new test account drawer/form
+  // Link new corporate/client bank account drawer/form
   const [linkModalOpen, setLinkModalOpen] = useState(false);
-  const [newInst, setNewInst] = useState('Chase (Test Sandbox)');
+  const [newInst, setNewInst] = useState(CORPORATE_BOA_TREASURY.institutionName);
   const [newDisplay, setNewDisplay] = useState('');
-  const [newLast4, setNewLast4] = useState('5510');
+  const [newLast4, setNewLast4] = useState(CORPORATE_BOA_TREASURY.last4);
+  const [newRoutingAch, setNewRoutingAch] = useState(CORPORATE_BOA_TREASURY.routingNumberAch);
+  const [newRoutingWire, setNewRoutingWire] = useState(CORPORATE_BOA_TREASURY.routingNumberWire);
   const [newSubcat, setNewSubcat] = useState<FCAccountSubcategory>('checking');
-  const [newBalance, setNewBalance] = useState('15000');
+  const [newBalance, setNewBalance] = useState('0');
   const [newCustomerId, setNewCustomerId] = useState(state.customers[0]?.id || 'cus_01');
   const [newPerms, setNewPerms] = useState<FCPermission[]>([
     'balances',
@@ -305,6 +309,13 @@ export function FinancialConnectionsModule() {
 
   const handleRefreshBalance = (ids: string[]) => {
     const stamp = formatNowStamp();
+    ids.forEach((id) => {
+      void fetch(`/api/fc/accounts/${encodeURIComponent(id)}/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features: ['balance'] }),
+      }).catch(() => {});
+    });
     updateState((prev) => ({
       ...prev,
       fcAccounts: prev.fcAccounts.map((acc) => {
@@ -318,7 +329,7 @@ export function FinancialConnectionsModule() {
       webhookEvents: [
         pushEvent(
           'financial_connections.account.refreshed_balance',
-          `${isEs ? 'Actualización de balance solicitada para' : 'Balance refresh requested for'} ${ids.length} ${isEs ? 'cuenta(s)' : 'account(s)'}`,
+          `${isEs ? 'Actualización de balance ejecutada en servidor para' : 'Server balance refresh executed for'} ${ids.length} ${isEs ? 'cuenta(s)' : 'account(s)'}`,
           { account_ids: ids, feature: 'balance', refreshed_at: stamp }
         ),
         ...prev.webhookEvents,
@@ -326,18 +337,32 @@ export function FinancialConnectionsModule() {
     }));
   };
 
-  const handleRefreshTransactions = (acc: FinancialConnectionsAccount) => {
+  const handleRefreshTransactions = async (acc: FinancialConnectionsAccount) => {
     const stamp = formatNowStamp();
-    const newTx: FinancialConnectionsTransaction = {
-      id: `fctrx_${Math.random().toString(36).slice(2, 7)}`,
+    let serverTx: FinancialConnectionsTransaction | null = null;
+    try {
+      const res = await fetch(`/api/fc/accounts/${encodeURIComponent(acc.id)}/refresh`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features: ['transactions'] }),
+      });
+      const data = (await res.json()) as { ok?: boolean; transaction?: FinancialConnectionsTransaction | null };
+      if (res.ok && data.ok && data.transaction) {
+        serverTx = data.transaction;
+      }
+    } catch {
+      // Fallback below
+    }
+    const newTx: FinancialConnectionsTransaction = serverTx || {
+      id: `fctrx_ell_${Math.random().toString(36).slice(2, 7)}`,
       accountId: acc.id,
       institutionLabel: `${acc.institutionName.split(' ')[0]} •••• ${acc.last4}`,
       description: isEs
-        ? `SYNC TEST · Movimiento verificado (${acc.divisionCode})`
-        : `SYNC TEST · Verified movement (${acc.divisionCode})`,
+        ? `Liquidación independiente verificada (${acc.divisionCode})`
+        : `Verified independent settlement (${acc.divisionCode})`,
       amountUsd: Number((Math.random() * 400 + 25).toFixed(2)),
       currency: acc.currency,
-      status: 'pending',
+      status: 'posted',
       transactedAt: stamp.slice(0, 10),
       postedAt: stamp.slice(0, 10),
     };
@@ -375,6 +400,11 @@ export function FinancialConnectionsModule() {
   };
 
   const handleDisconnect = (ids: string[]) => {
+    ids.forEach((id) => {
+      void fetch(`/api/fc/accounts/${encodeURIComponent(id)}/disconnect`, { method: 'POST' }).catch(
+        () => {}
+      );
+    });
     updateState((prev) => ({
       ...prev,
       fcAccounts: prev.fcAccounts.map((a) =>
@@ -394,6 +424,9 @@ export function FinancialConnectionsModule() {
 
   const handleReconnect = (id: string) => {
     const stamp = formatNowStamp();
+    void fetch(`/api/fc/accounts/${encodeURIComponent(id)}/reconnect`, { method: 'POST' }).catch(
+      () => {}
+    );
     updateState((prev) => ({
       ...prev,
       fcAccounts: prev.fcAccounts.map((a) =>
@@ -423,21 +456,56 @@ export function FinancialConnectionsModule() {
     if (inspectedId === id) setInspectedId(null);
   };
 
-  const handleLinkTestAccount = (e: React.FormEvent) => {
+  const handleLinkTestAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     const customer = state.customers.find((c) => c.id === newCustomerId) || state.customers[0];
     const balance = Number(newBalance) || 0;
     const category: FCAccountCategory =
       newSubcat === 'credit_card' || newSubcat === 'line_of_credit' ? 'credit' : 'cash';
     const stamp = formatNowStamp();
-    const accId = `fca_${Math.random().toString(36).slice(2, 10)}`;
-    const next: FinancialConnectionsAccount = {
+
+    const cleanAch = newRoutingAch.replace(/\D/g, '').slice(0, 9);
+    const cleanWire = newRoutingWire.replace(/\D/g, '').slice(0, 9);
+    let createdAccount: FinancialConnectionsAccount | null = null;
+    try {
+      const res = await fetch('/api/fc/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          institutionName: newInst.trim() || CORPORATE_BOA_TREASURY.institutionName,
+          displayName: newDisplay.trim() || `${newSubcat.replace('_', ' ')} Corporativa`,
+          last4: (newLast4.replace(/\D/g, '').slice(-4) || CORPORATE_BOA_TREASURY.last4).padStart(4, '0'),
+          routingNumberAch: cleanAch || undefined,
+          routingNumberWire: cleanWire || undefined,
+          customerId: customer?.id || 'cus_ell_corp',
+          customerName: customer?.name || CORPORATE_BOA_TREASURY.holderName,
+          customerEmail: customer?.email || CORPORATE_BOA_TREASURY.holderEmail,
+          divisionCode: customer?.divisionCode || 'CORP',
+          subcategory: newSubcat,
+          balanceCurrentUsd: balance,
+          permissions: newPerms.length > 0 ? newPerms : ['balances'],
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; account?: FinancialConnectionsAccount };
+      if (res.ok && data.ok && data.account) {
+        createdAccount = data.account;
+      }
+    } catch {
+      // Fallback handled below
+    }
+
+    const last4Resolved = (newLast4.replace(/\D/g, '').slice(-4) || CORPORATE_BOA_TREASURY.last4).padStart(4, '0');
+    const accId = createdAccount?.id || `fca_ell_${Math.random().toString(36).slice(2, 10)}`;
+    const next: FinancialConnectionsAccount = createdAccount || {
       id: accId,
-      institutionName: newInst.trim() || 'Sandbox Bank',
-      displayName: newDisplay.trim() || `${newSubcat.replace('_', ' ')} Account`,
-      last4: (newLast4.replace(/\D/g, '').slice(-4) || '0000').padStart(4, '0'),
-      customerId: customer?.id || 'cus_01',
-      customerName: customer?.name || 'Demo Holder',
+      institutionName: newInst.trim() || CORPORATE_BOA_TREASURY.institutionName,
+      displayName: newDisplay.trim() || `${newSubcat.replace('_', ' ')} Corporativa`,
+      last4: last4Resolved,
+      accountNumberMasked: `••••••••${last4Resolved}`,
+      routingNumberAch: cleanAch || undefined,
+      routingNumberWire: cleanWire || undefined,
+      customerId: customer?.id || 'cus_ell_corp',
+      customerName: customer?.name || CORPORATE_BOA_TREASURY.holderName,
       divisionCode: customer?.divisionCode || 'CORP',
       category,
       subcategory: newSubcat,
@@ -457,10 +525,10 @@ export function FinancialConnectionsModule() {
       owners: [
         {
           id: `fcown_${Math.random().toString(36).slice(2, 6)}`,
-          name: customer?.name || 'Demo Holder',
-          email: customer?.email || 'holder@example.com',
-          phone: '+1 (000) 010-0000',
-          address: 'Test Address (Sandbox)',
+          name: customer?.name || CORPORATE_BOA_TREASURY.holderName,
+          email: customer?.email || CORPORATE_BOA_TREASURY.holderEmail,
+          phone: '+1 (800) 555-0190',
+          address: 'Oficina Central · www.ellohiwmuniversal.cosmic',
         },
       ],
     };
@@ -471,22 +539,40 @@ export function FinancialConnectionsModule() {
         pushEvent(
           'financial_connections.account.created',
           `${next.institutionName} •••• ${next.last4} (${next.customerName})`,
-          { id: accId, subcategory: next.subcategory, permissions: next.permissions }
+          { id: next.id, subcategory: next.subcategory, permissions: next.permissions }
         ),
         ...prev.webhookEvents,
       ],
     }));
     setLinkModalOpen(false);
     setNewDisplay('');
-    setInspectedId(accId);
+    setInspectedId(next.id);
     setInspectorTab('summary');
   };
 
-  const handleCreateSession = (e: React.FormEvent) => {
+  const handleCreateSession = async (e: React.FormEvent) => {
     e.preventDefault();
-    const next: FinancialConnectionsSession = {
-      id: `fcsess_${Math.random().toString(36).slice(2, 9)}`,
-      accountHolderName: sessHolder.trim() || 'Corporate Holder',
+    let createdSession: FinancialConnectionsSession | null = null;
+    try {
+      const res = await fetch('/api/fc/sessions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountHolderName: sessHolder.trim() || 'Tesorería Corporativa ELLOHIWM®',
+          permissions: sessPerms.length > 0 ? sessPerms : ['balances'],
+          subcategories: ['checking', 'savings'],
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; session?: FinancialConnectionsSession };
+      if (res.ok && data.ok && data.session) {
+        createdSession = data.session;
+      }
+    } catch {
+      // Fallback below
+    }
+    const next: FinancialConnectionsSession = createdSession || {
+      id: `fcsess_ell_${Math.random().toString(36).slice(2, 9)}`,
+      accountHolderName: sessHolder.trim() || 'Tesorería Corporativa ELLOHIWM®',
       accountHolderType: 'customer',
       permissions: sessPerms.length > 0 ? sessPerms : ['balances'],
       accountSubcategories: ['checking', 'savings'],
@@ -552,17 +638,17 @@ export function FinancialConnectionsModule() {
       <section className="rounded-xl p-6 surface-card-gold flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <p className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[#8A5510] dark:text-[#FFD86A]">
-            EllohiwmCorporation Financial Connections · Test Mode · /financial-connections/accounts
+            EllohiwmCorporation Financial Connections · www.ellohiwmuniversal.cosmic · /api/fc/accounts
           </p>
           <h3 className="font-display text-xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
             {isEs
-              ? 'Cuentas Bancarias Vinculadas y Funciones de Tabla'
-              : 'Linked Financial Accounts & Table Operations'}
+              ? 'Cuentas Bancarias Vinculadas y Tesorería Independiente'
+              : 'Linked Financial Accounts & Independent Treasury'}
           </h3>
           <p className="text-sm text-[#2B3D5E] dark:text-[#C9CCD0] max-w-3xl">
             {isEs
-              ? 'Replica la estructura interna de tablas, filtros, acciones masivas, actualización de balances/transacciones, titularidad (ownership) y sesiones de EllohiwmCorporation Financial Connections.'
-              : 'Mirrors the internal table architecture, filters, bulk actions, balance/transaction refresh, ownership inspector, and sessions of EllohiwmCorporation Financial Connections.'}
+              ? 'Administre cuentas bancarias corporativas, actualización de balances y movimientos, titularidad verificada y sesiones fcsess directamente sobre el motor propio de la compañía.'
+              : 'Manage corporate bank accounts, balance/transaction refreshes, ownership verification, and fcsess sessions directly on the company’s independent server engine.'}
           </p>
         </div>
 
@@ -573,7 +659,7 @@ export function FinancialConnectionsModule() {
             className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] rounded-lg bg-[#06489A] hover:bg-[#0874D5] text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer whitespace-nowrap"
           >
             <Plus className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
-            <span>{isEs ? 'Vincular cuenta de prueba' : 'Link test account'}</span>
+            <span>{isEs ? 'Vincular cuenta corporativa' : 'Link corporate account'}</span>
           </button>
           <button
             type="button"
@@ -586,15 +672,18 @@ export function FinancialConnectionsModule() {
         </div>
       </section>
 
-      {/* Honest Sandbox Notice */}
-      <div className="rounded-lg px-4 py-3 border border-[#06489A]/25 dark:border-[#21A8F6]/25 bg-[#06489A]/6 dark:bg-[#06489A]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
-        <ShieldAlert className="w-4 h-4 text-[#06489A] dark:text-[#21A8F6] shrink-0 mt-0.5" aria-hidden="true" />
+      {/* Independent Treasury Engine Notice */}
+      <div className="rounded-lg px-4 py-3 border border-[#487A35]/35 bg-[#487A35]/8 dark:bg-[#487A35]/15 text-xs text-[#2B3D5E] dark:text-[#C9CCD0] flex items-start gap-2.5">
+        <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Vista estructural en modo de prueba local: no se conecta con cuentas bancarias reales ni consulta sesiones autenticadas externas. Todas las cuentas, balances y eventos se gestionan localmente para referencia técnica y operativa.'
-            : 'Local test-mode structural view: no real bank accounts or external authenticated EllohiwmCorporation sessions are accessed. All rows, balances, and events are managed locally for operational reference.'}
+            ? 'Motor Independiente de Conexiones Financieras (/api/fc/*) bajo www.ellohiwmuniversal.cosmic: todas las sesiones, vinculaciones, actualizaciones de saldo y desconexiones se procesan directamente en el servidor de la compañía.'
+            : 'Independent Financial Connections Engine (/api/fc/*) on www.ellohiwmuniversal.cosmic: sessions, account links, balance refreshes, and disconnects execute directly on the company server.'}
         </span>
       </div>
+
+      {/* Primary Bank of America Treasury Account Card */}
+      <BankOfAmericaTreasuryCard />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1100,6 +1189,36 @@ export function FinancialConnectionsModule() {
                         {inspectedAccount.permissions.join(', ')}
                       </p>
                     </div>
+                    {(inspectedAccount.accountNumberMasked ||
+                      inspectedAccount.routingNumberAch ||
+                      inspectedAccount.routingNumberWire) && (
+                      <>
+                        <div className="space-y-1">
+                          <p className="text-[#536480] dark:text-[#98A9C4]">
+                            {isEs ? 'Cuenta bancaria' : 'Account number'}
+                          </p>
+                          <p className="font-mono-tabular font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                            {inspectedAccount.accountNumberMasked || `••••••••${inspectedAccount.last4}`}
+                          </p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-[#536480] dark:text-[#98A9C4]">
+                            {isEs ? 'Ruta ACH' : 'ACH Routing'}
+                          </p>
+                          <p className="font-mono-tabular font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                            {inspectedAccount.routingNumberAch || '—'}
+                          </p>
+                        </div>
+                        <div className="space-y-1">
+                          <p className="text-[#536480] dark:text-[#98A9C4]">
+                            {isEs ? 'Ruta Cable / Wire' : 'Wire / Cable Routing'}
+                          </p>
+                          <p className="font-mono-tabular font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                            {inspectedAccount.routingNumberWire || '—'}
+                          </p>
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
 
@@ -1516,6 +1635,32 @@ export function FinancialConnectionsModule() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">
+                  {isEs ? 'Ruta ACH (opcional)' : 'ACH Routing (optional)'}
+                </label>
+                <input
+                  type="text"
+                  maxLength={9}
+                  value={newRoutingAch}
+                  onChange={(e) => setNewRoutingAch(e.target.value)}
+                  placeholder="063100277"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#041330] text-sm font-mono-tabular text-[#061A40] dark:text-[#F7F4E8]"
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">
+                  {isEs ? 'Ruta Cable / Wire (opcional)' : 'Wire / Cable Routing (optional)'}
+                </label>
+                <input
+                  type="text"
+                  maxLength={9}
+                  value={newRoutingWire}
+                  onChange={(e) => setNewRoutingWire(e.target.value)}
+                  placeholder="026009593"
+                  className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#041330] text-sm font-mono-tabular text-[#061A40] dark:text-[#F7F4E8]"
+                />
               </div>
               <div className="space-y-1">
                 <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">

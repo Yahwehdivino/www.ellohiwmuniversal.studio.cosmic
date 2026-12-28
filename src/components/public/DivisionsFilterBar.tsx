@@ -46,8 +46,8 @@ export function DivisionsFilterBar({
 
   const axisOptions: { value: DivisionIdentityAxis; labelEs: string; labelEn: string }[] = [
     { value: 'all', labelEs: 'Todos los ejes', labelEn: 'All axes' },
-    { value: 'gold', labelEs: 'Lujo e Impacto Social', labelEn: 'Luxury & Social Impact' },
-    { value: 'blue', labelEs: 'Tecnología y Audiovisual', labelEn: 'Technology & Audiovisual' },
+    { value: 'gold', labelEs: 'Lujo, Cosmetología e Impacto Social', labelEn: 'Luxury, Cosmetology & Social Impact' },
+    { value: 'blue', labelEs: 'Tecnología, Bienes y Raíces y Audiovisual', labelEn: 'Technology, Real Estate & Audiovisual' },
     { value: 'green', labelEs: 'Bienestar Natural', labelEn: 'Natural Wellness' },
   ];
 
@@ -59,7 +59,7 @@ export function DivisionsFilterBar({
   ];
 
   const sortOptions: { value: DivisionSortKey; labelEs: string; labelEn: string }[] = [
-    { value: 'official', labelEs: 'Orden oficial (01–05)', labelEn: 'Official order (01–05)' },
+    { value: 'official', labelEs: 'Orden oficial (01–07)', labelEn: 'Official order (01–07)' },
     { value: 'name-asc', labelEs: 'Nombre (A–Z)', labelEn: 'Name (A–Z)' },
     { value: 'name-desc', labelEs: 'Nombre (Z–A)', labelEn: 'Name (Z–A)' },
     { value: 'scope-desc', labelEs: 'Más áreas estratégicas', labelEn: 'Most strategic areas' },
@@ -121,8 +121,8 @@ export function DivisionsFilterBar({
             <div className="relative flex-1 min-w-0">
               <label htmlFor="divisions-search-input" className="sr-only">
                 {isEs
-                  ? 'Buscar en las cinco divisiones corporativas'
-                  : 'Search across the five corporate divisions'}
+                  ? 'Buscar en las siete divisiones corporativas'
+                  : 'Search across the seven corporate divisions'}
               </label>
               <Search
                 className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"

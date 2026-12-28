@@ -9,6 +9,7 @@ import { financialConnectionsRouter } from './server/financialConnections.ts';
 import { cosmicRegistryRouter } from './server/cosmicRegistry.ts';
 import { dnsSyncWebhookRouter } from './server/dnsSyncWebhook.ts';
 import { creditsBillingRouter } from './server/creditsBilling.ts';
+import { independentBillingRouter } from './server/independentBillingEngine.ts';
 import { ellohiwmCorporationWebhookHandler } from './server/webhooks/ellohiwmcorporation.ts';
 
 type Language = 'es' | 'en';
@@ -196,12 +197,14 @@ async function startServer() {
   });
 
   app.use(unifiedRouter);
+  app.use(independentBillingRouter);
   app.use(financialConnectionsRouter);
   app.use(cosmicRegistryRouter);
   app.use(dnsSyncWebhookRouter);
   app.use(creditsBillingRouter);
   app.post('/api/webhooks/ellohiwmcorporation-payments', ellohiwmCorporationWebhookHandler);
   app.post('/api/webhooks/ellohiwmcorporation-web', ellohiwmCorporationWebhookHandler);
+  app.post('/api/webhooks/unified', ellohiwmCorporationWebhookHandler);
 
   app.post('/api/wellness-assistant', async (req, res) => {
     const clientIp = req.ip || 'unknown';
