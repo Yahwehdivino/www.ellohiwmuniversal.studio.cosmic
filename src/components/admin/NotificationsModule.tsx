@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CheckCheck, Plus, Trash2 } from 'lucide-react';
+import { Bell, CheckCheck, Plus, Radio, Trash2 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../services/dataService';
 import { NotificationType, UserNotification } from '../../types';
 import { Modal } from '../ui/Modal';
+import { DnsPropagationNotificationsPanel } from './DnsPropagationNotificationsPanel';
 
 interface NotificationsModuleProps {
   notifications: UserNotification[];
@@ -23,6 +24,10 @@ export function NotificationsModule({
 }: NotificationsModuleProps) {
   const { language, t } = useApp();
   const { profile, isDemoSession, isAdmin } = useAuth();
+  const [activeSection, setActiveSection] = useState<'dns-propagation' | 'internal'>(
+    'dns-propagation'
+  );
+  const [dnsUnreadCount, setDnsUnreadCount] = useState(0);
   const [filter, setFilter] = useState<'all' | 'unread'>('all');
   const [modalOpen, setModalOpen] = useState(false);
   const [titleEs, setTitleEs] = useState('');
@@ -103,6 +108,54 @@ export function NotificationsModule({
 
   return (
     <div className="space-y-6">
+      {/* Module Section Switcher */}
+      <div
+        className="inline-flex flex-wrap items-center gap-1 p-1 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/12 dark:border-[#C9CCD0]/15"
+        role="tablist"
+        aria-label={language === 'es' ? 'Secciones de notificaciones' : 'Notification sections'}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSection === 'dns-propagation'}
+          onClick={() => setActiveSection('dns-propagation')}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+            activeSection === 'dns-propagation'
+              ? 'bg-[#06489A] text-[#F7F4E8]'
+              : 'text-[#2B3D5E] dark:text-[#C9CCD0]'
+          }`}
+        >
+          <Radio className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>
+            {language === 'es'
+              ? `Propagación DNS en tiempo real${dnsUnreadCount > 0 ? ` (${dnsUnreadCount})` : ''}`
+              : `Live DNS Propagation${dnsUnreadCount > 0 ? ` (${dnsUnreadCount})` : ''}`}
+          </span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeSection === 'internal'}
+          onClick={() => setActiveSection('internal')}
+          className={`inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-md cursor-pointer whitespace-nowrap ${
+            activeSection === 'internal'
+              ? 'bg-[#06489A] text-[#F7F4E8]'
+              : 'text-[#2B3D5E] dark:text-[#C9CCD0]'
+          }`}
+        >
+          <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>
+            {language === 'es'
+              ? `Avisos internos (${notifications.length})`
+              : `Internal notices (${notifications.length})`}
+          </span>
+        </button>
+      </div>
+
+      {activeSection === 'dns-propagation' ? (
+        <DnsPropagationNotificationsPanel onUnreadCountChange={setDnsUnreadCount} />
+      ) : (
+        <>
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div
           className="inline-flex items-center gap-1 p-1 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/12 dark:border-[#C9CCD0]/15"
@@ -228,6 +281,8 @@ export function NotificationsModule({
           </div>
         )}
       </div>
+        </>
+      )}
 
       <Modal
         open={modalOpen}

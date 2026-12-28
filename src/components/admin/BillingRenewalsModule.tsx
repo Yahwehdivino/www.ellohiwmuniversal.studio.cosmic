@@ -46,8 +46,8 @@ const DELEGATES_KEY = 'ellohiwmcorporation_delegates_v1';
 const DEFAULT_SUBSCRIPTIONS: PlatformSubscription[] = [
   {
     id: 'sub-domain',
-    productEs: 'Dominio Institucional www.ellohiwmuniversal.cosmic + Protección WHOIS',
-    productEn: 'Institutional Domain www.ellohiwmuniversal.cosmic + WHOIS Privacy',
+    productEs: 'Dominio Institucional www.ellohiwmuniversal.studio.cosmic + Protección WHOIS',
+    productEn: 'Institutional Domain www.ellohiwmuniversal.studio.cosmic + WHOIS Privacy',
     category: 'domain',
     linkedModule: 'domains',
     cycleEs: 'Anual (5 años reservados)',

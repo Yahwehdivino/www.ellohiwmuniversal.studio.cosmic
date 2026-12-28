@@ -4,6 +4,7 @@ import {
   CalendarClock,
   CreditCard,
   Download,
+  Globe,
   Minus,
   Package,
   Percent,
@@ -37,8 +38,9 @@ import {
 } from '../../config/storeOperationsData';
 import { exportRowsToCsv } from '../../config/unifiedPlatformData';
 import { useApp } from '../../context/AppContext';
+import { SalesChannelsHub } from './SalesChannelsHub';
 
-type StoreTab = 'orders' | 'inventory' | 'pos' | 'coupons' | 'shipping' | 'appointments';
+type StoreTab = 'orders' | 'inventory' | 'channels' | 'pos' | 'coupons' | 'shipping' | 'appointments';
 
 const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
@@ -276,12 +278,24 @@ export function EllohiwmStoreModule() {
   };
 
   const handleAdjustStock = (id: string, delta: number) => {
+    const target = state.inventory.find((i) => i.id === id);
+    const nextQty = target ? Math.max(0, target.stockQty + delta) : 0;
     setState((prev) => ({
       ...prev,
       inventory: prev.inventory.map((i) =>
         i.id === id ? { ...i, stockQty: Math.max(0, i.stockQty + delta), updatedAt: todayStamp() } : i
       ),
     }));
+    if (target && target.divisionCode === 'DIV-LUX') {
+      void fetch('/api/amazon-sp-api/sync-stock', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trigger: 'inventory_change',
+          updates: [{ sku: target.sku, quantity: nextQty }],
+        }),
+      }).catch(() => undefined);
+    }
   };
 
   // --- POS & Channels Handlers ---
@@ -450,6 +464,8 @@ export function EllohiwmStoreModule() {
   const channelLabel = (c: OrderChannel) => {
     const map: Record<OrderChannel, [string, string]> = {
       online: ['Tienda Online', 'Online Store'],
+      marketplace: ['Marketplace (Amazon/eBay)', 'Marketplace (Amazon/eBay)'],
+      ecommerce: ['E-Commerce (Shopify/Woo)', 'E-Commerce (Shopify/Woo)'],
       pos: ['POS Presencial', 'In-Person POS'],
       social: ['Redes Sociales', 'Social Channel'],
       mobile: ['App Móvil', 'Mobile App'],
@@ -513,8 +529,8 @@ export function EllohiwmStoreModule() {
         <ShieldAlert className="w-4 h-4 text-[#487A35] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Tienda Omnicanal Independiente (www.ellohiwmuniversal.cosmic): pedidos, inventario, POS, cupones, envíos, impuestos y citas operan bajo el sistema propio de EllohiwmCorporation, sin pasarelas de terceros ni dependencia de Stripe.'
-            : 'Independent Omnichannel Store (www.ellohiwmuniversal.cosmic): orders, inventory, POS, coupons, shipping, taxes, and appointments run under EllohiwmCorporation’s own system with zero third-party gateways or Stripe dependency.'}
+            ? 'Tienda Omnicanal Independiente (www.ellohiwmuniversal.studio.cosmic): pedidos, inventario, POS, cupones, envíos, impuestos y citas operan bajo el sistema propio de EllohiwmCorporation, sin pasarelas de terceros ni dependencia de Stripe.'
+            : 'Independent Omnichannel Store (www.ellohiwmuniversal.studio.cosmic): orders, inventory, POS, coupons, shipping, taxes, and appointments run under EllohiwmCorporation’s own system with zero third-party gateways or Stripe dependency.'}
         </span>
       </div>
 
@@ -558,7 +574,8 @@ export function EllohiwmStoreModule() {
           [
             { id: 'orders', icon: Package, es: 'Pedidos', en: 'Orders' },
             { id: 'inventory', icon: Barcode, es: 'Inventario y SKU', en: 'Inventory & SKU' },
-            { id: 'pos', icon: Store, es: 'POS y Canales', en: 'POS & Channels' },
+            { id: 'channels', icon: Globe, es: 'Canales y Marketplaces', en: 'Channels & Marketplaces' },
+            { id: 'pos', icon: Store, es: 'POS y Terminales', en: 'POS & Terminals' },
             { id: 'coupons', icon: Tag, es: 'Cupones y Descuentos', en: 'Coupons & Discounts' },
             { id: 'shipping', icon: Truck, es: 'Envíos e Impuestos', en: 'Shipping & Taxes' },
             { id: 'appointments', icon: CalendarClock, es: 'Citas y Reservas', en: 'Appointments' },
@@ -597,6 +614,8 @@ export function EllohiwmStoreModule() {
               <input value={ordItems} onChange={(e) => setOrdItems(e.target.value)} placeholder={isEs ? 'Productos / resumen *' : 'Items summary *'} className={inputCls} required />
               <select value={ordChannel} onChange={(e) => setOrdChannel(e.target.value as OrderChannel)} className={inputCls}>
                 <option value="online">{channelLabel('online')}</option>
+                <option value="marketplace">{channelLabel('marketplace')}</option>
+                <option value="ecommerce">{channelLabel('ecommerce')}</option>
                 <option value="pos">{channelLabel('pos')}</option>
                 <option value="social">{channelLabel('social')}</option>
                 <option value="mobile">{channelLabel('mobile')}</option>
@@ -627,6 +646,8 @@ export function EllohiwmStoreModule() {
                 <select value={orderChannelFilter} onChange={(e) => setOrderChannelFilter(e.target.value as 'all' | OrderChannel)} className="min-h-[42px] px-3 rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 bg-white dark:bg-[#041330] text-xs">
                   <option value="all">{isEs ? 'Todos los canales' : 'All channels'}</option>
                   <option value="online">{channelLabel('online')}</option>
+                  <option value="marketplace">{channelLabel('marketplace')}</option>
+                  <option value="ecommerce">{channelLabel('ecommerce')}</option>
                   <option value="pos">{channelLabel('pos')}</option>
                   <option value="social">{channelLabel('social')}</option>
                   <option value="mobile">{channelLabel('mobile')}</option>
@@ -835,6 +856,20 @@ export function EllohiwmStoreModule() {
         </div>
       )}
 
+      {/* TAB 2B: MARKETPLACE & E-COMMERCE SALES CHANNELS */}
+      {tab === 'channels' && (
+        <SalesChannelsHub
+          channels={state.salesChannels}
+          inventory={state.inventory}
+          onChangeChannels={(updater) =>
+            setState((prev) => ({
+              ...prev,
+              salesChannels: updater(prev.salesChannels),
+            }))
+          }
+        />
+      )}
+
       {/* TAB 3: POS & CHANNELS */}
       {tab === 'pos' && (
         <div className="space-y-6">
@@ -913,9 +948,18 @@ export function EllohiwmStoreModule() {
 
             {/* Sales Channels */}
             <section className="rounded-xl p-6 surface-card space-y-4">
-              <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
-                {isEs ? 'Canales de Venta Conectados' : 'Connected Sales Channels'}
-              </h4>
+              <div className="flex items-center justify-between gap-2">
+                <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                  {isEs ? 'Canales de Venta Conectados' : 'Connected Sales Channels'}
+                </h4>
+                <button
+                  type="button"
+                  onClick={() => setTab('channels')}
+                  className="text-xs font-medium text-[#06489A] dark:text-[#21A8F6] hover:underline cursor-pointer whitespace-nowrap"
+                >
+                  {isEs ? 'Ver Amazon, eBay y más →' : 'View Amazon, eBay & more →'}
+                </button>
+              </div>
               <form onSubmit={handleAddChannel} className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input value={chanName} onChange={(e) => setChanName(e.target.value)} placeholder={isEs ? 'Nombre del canal *' : 'Channel name *'} className={inputCls} required />
                 <select value={chanType} onChange={(e) => setChanType(e.target.value as SalesChannel['channelType'])} className={inputCls}>

@@ -99,7 +99,7 @@ export function EllohiwmDevelopersModule() {
   }, [apiSearch, apiGroup]);
 
   const handleCopyCurl = async (ep: ApiEndpointDoc) => {
-    const baseUrl = 'https://www.ellohiwmuniversal.cosmic';
+    const baseUrl = 'https://www.ellohiwmuniversal.studio.cosmic';
     const cmd =
       ep.method === 'GET'
         ? `curl -sS "${baseUrl}${ep.path}"`

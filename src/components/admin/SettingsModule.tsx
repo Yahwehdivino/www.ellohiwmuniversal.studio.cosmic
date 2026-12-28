@@ -304,7 +304,7 @@ export function SettingsModule() {
         </div>
       </section>
 
-      {/* 4. Official Domain (www.ellohiwmuniversal.cosmic) & Squarespace Association */}
+      {/* 4. Official Domain (www.ellohiwmuniversal.studio.cosmic) & Squarespace Association */}
       <section className="rounded-xl p-6 surface-card-gold space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
@@ -312,8 +312,8 @@ export function SettingsModule() {
               <Globe className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A]" aria-hidden="true" />
               <span>
                 {language === 'es'
-                  ? 'Dominio oficial (www.ellohiwmuniversal.cosmic) y Squarespace'
-                  : 'Official Domain (www.ellohiwmuniversal.cosmic) & Squarespace'}
+                  ? 'Dominio oficial (www.ellohiwmuniversal.studio.cosmic) y Squarespace'
+                  : 'Official Domain (www.ellohiwmuniversal.studio.cosmic) & Squarespace'}
               </span>
             </h3>
             <p className="text-xs text-[#2B3D5E] dark:text-[#C9CCD0] leading-relaxed">
@@ -406,18 +406,18 @@ export function SettingsModule() {
           </li>
           <li>
             {language === 'es'
-              ? 'En Google Cloud Run > Custom Domains, agregue el dominio www.ellohiwmuniversal.cosmic para obtener los registros DNS CNAME, A/AAAA y TXT.'
-              : 'In Google Cloud Run > Custom Domains, map www.ellohiwmuniversal.cosmic to obtain the required CNAME, A/AAAA, and TXT DNS records.'}
+              ? 'En Google Cloud Run > Custom Domains, agregue el dominio www.ellohiwmuniversal.studio.cosmic para obtener los registros DNS CNAME, A/AAAA y TXT.'
+              : 'In Google Cloud Run > Custom Domains, map www.ellohiwmuniversal.studio.cosmic to obtain the required CNAME, A/AAAA, and TXT DNS records.'}
           </li>
           <li>
             {language === 'es'
-              ? 'En su proveedor de dominio > DNS, añada dichos registros DNS para apuntar www.ellohiwmuniversal.cosmic directamente a su sitio publicado con HTTPS automático.'
-              : 'In your domain registrar > DNS, add those DNS records to point www.ellohiwmuniversal.cosmic directly to your published site with automatic HTTPS.'}
+              ? 'En su proveedor de dominio > DNS, añada dichos registros DNS para apuntar www.ellohiwmuniversal.studio.cosmic directamente a su sitio publicado con HTTPS automático.'
+              : 'In your domain registrar > DNS, add those DNS records to point www.ellohiwmuniversal.studio.cosmic directly to your published site with automatic HTTPS.'}
           </li>
           <li>
             {language === 'es'
-              ? 'En Firebase Console > Authentication > Settings > Authorized domains, añada www.ellohiwmuniversal.cosmic para habilitar el acceso al Área privada desde su dominio.'
-              : 'In Firebase Console > Authentication > Settings > Authorized domains, add www.ellohiwmuniversal.cosmic so Private Area sign-in works seamlessly on your custom domain.'}
+              ? 'En Firebase Console > Authentication > Settings > Authorized domains, añada www.ellohiwmuniversal.studio.cosmic para habilitar el acceso al Área privada desde su dominio.'
+              : 'In Firebase Console > Authentication > Settings > Authorized domains, add www.ellohiwmuniversal.studio.cosmic so Private Area sign-in works seamlessly on your custom domain.'}
           </li>
         </ol>
       </section>

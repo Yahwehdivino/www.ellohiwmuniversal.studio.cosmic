@@ -15,8 +15,10 @@ import {
   Mail,
   Network,
   Plus,
+  Radio,
   RefreshCw,
   RotateCcw,
+  ScrollText,
   Search,
   Server,
   Shield,
@@ -38,6 +40,8 @@ import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
 import { AdvancedCnameTxtPanel } from './AdvancedCnameTxtPanel';
 import { CosmicGrowthChart, incrementCosmicQueryTelemetry } from './CosmicGrowthChart';
 import { CosmicHealthCheckPanel } from './CosmicHealthCheckPanel';
+import { DnsPropagationNotificationsPanel } from './DnsPropagationNotificationsPanel';
+import { DnsWebhookLogsTab } from './DnsWebhookLogsTab';
 import {
   DnsSyncDeliveryReceipt,
   DnsSyncProviderStatus,
@@ -122,7 +126,9 @@ type DnsTab =
   | 'caa-srv'
   | 'subdomains'
   | 'health'
+  | 'propagation-alerts'
   | 'webhook-sync'
+  | 'webhook-logs'
   | 'security'
   | 'analytics';
 
@@ -2511,10 +2517,22 @@ export const DnsRecordsModule: React.FC<{ initialTab?: DnsTab }> = ({
                 icon: Activity,
               },
               {
+                id: 'propagation-alerts' as const,
+                labelEs: 'Alertas en tiempo real',
+                labelEn: 'Live Propagation Alerts',
+                icon: Radio,
+              },
+              {
                 id: 'webhook-sync' as const,
                 labelEs: 'Webhook Cloud Sync',
                 labelEn: 'Cloud Sync Webhook',
                 icon: Webhook,
+              },
+              {
+                id: 'webhook-logs' as const,
+                labelEs: 'Logs Webhooks (En vivo)',
+                labelEn: 'Live Webhook Logs',
+                icon: ScrollText,
               },
               {
                 id: 'security' as const,
@@ -4109,6 +4127,19 @@ export const DnsRecordsModule: React.FC<{ initialTab?: DnsTab }> = ({
         />
       )}
 
+      {/* TAB 3B: REAL-TIME DNS PROPAGATION NOTIFICATIONS */}
+      {tab === 'propagation-alerts' && (
+        <DnsPropagationNotificationsPanel
+          records={records.map((r) => ({
+            id: r.id,
+            type: r.type,
+            host: r.host,
+            value: r.value,
+            ttl: r.ttl,
+          }))}
+        />
+      )}
+
       {/* TAB 1B: CLOUDFLARE & .COSMIC REAL-TIME SYNC PANEL */}
       {tab === 'cloudflare-cosmic' && (
         <CloudflareCosmicSyncPanel
@@ -4241,6 +4272,11 @@ export const DnsRecordsModule: React.FC<{ initialTab?: DnsTab }> = ({
           lastError={syncWebhookError}
           onManualSync={() => void triggerDnsWebhookSync('dns.manual.synced', records)}
         />
+      )}
+
+      {/* TAB 3C: REAL-TIME INCOMING DNS & PROPAGATION WEBHOOK LOGS */}
+      {tab === 'webhook-logs' && (
+        <DnsWebhookLogsTab zone={APEX_DOMAIN} />
       )}
 
       {/* TAB 4: OUTLOOK MAIL AUTH, DNSSEC & LIVE INTERNAL RESOLVER */}

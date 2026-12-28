@@ -52,7 +52,7 @@ const DEFAULT_SITES: HostedProperty[] = [
     id: 'site-portal',
     nameEs: 'Página Corporativa Principal ELLOHIWM®',
     nameEn: 'ELLOHIWM® Main Corporate Page',
-    domain: 'www.ellohiwmuniversal.cosmic',
+    domain: 'www.ellohiwmuniversal.studio.cosmic',
     divisionCode: 'CORP',
     env: 'production',
     cdnEnabled: true,
@@ -67,7 +67,7 @@ const DEFAULT_SITES: HostedProperty[] = [
     id: 'site-kai',
     nameEs: 'Capa de Presentación Cósmica KAI',
     nameEn: 'KAI Cosmic Presentation Layer',
-    domain: 'www.ellohiwmuniversal.cosmic',
+    domain: 'www.ellohiwmuniversal.studio.cosmic',
     divisionCode: 'KAI',
     env: 'production',
     cdnEnabled: true,
@@ -144,7 +144,7 @@ const DEFAULT_SNAPSHOTS: SnapshotRecord[] = [
   {
     id: 'snap-1',
     propertyId: 'site-portal',
-    propertyLabel: 'www.ellohiwmuniversal.cosmic',
+    propertyLabel: 'www.ellohiwmuniversal.studio.cosmic',
     createdAt: '2026-12-22 18:35',
     sizeMb: 412,
     note: 'Respaldo previo a actualización institucional y sellos de distinción',
@@ -152,7 +152,7 @@ const DEFAULT_SNAPSHOTS: SnapshotRecord[] = [
   {
     id: 'snap-2',
     propertyId: 'site-kai',
-    propertyLabel: 'www.ellohiwmuniversal.cosmic',
+    propertyLabel: 'www.ellohiwmuniversal.studio.cosmic',
     createdAt: '2026-12-23 15:02',
     sizeMb: 184,
     note: 'Instantánea KAI con constelaciones 3D y audio cósmico sincronizado',
@@ -167,8 +167,8 @@ function loadSites(): HostedProperty[] {
     if (!Array.isArray(parsed) || parsed.length === 0) return DEFAULT_SITES;
     return parsed.map((s) =>
       s.domain === 'kai.ellohiwmuniversal.cosmic' ||
-      s.domain === 'www.ellohiwmuniversal.cosmic/presentacion'
-        ? { ...s, domain: 'www.ellohiwmuniversal.cosmic' }
+      s.domain === 'www.ellohiwmuniversal.studio.cosmic/presentacion'
+        ? { ...s, domain: 'www.ellohiwmuniversal.studio.cosmic' }
         : s
     );
   } catch {
@@ -184,8 +184,8 @@ function loadSnapshots(): SnapshotRecord[] {
     return Array.isArray(parsed)
       ? parsed.map((s) =>
           s.propertyLabel === 'kai.ellohiwmuniversal.cosmic' ||
-          s.propertyLabel === 'www.ellohiwmuniversal.cosmic/presentacion'
-            ? { ...s, propertyLabel: 'www.ellohiwmuniversal.cosmic' }
+          s.propertyLabel === 'www.ellohiwmuniversal.studio.cosmic/presentacion'
+            ? { ...s, propertyLabel: 'www.ellohiwmuniversal.studio.cosmic' }
             : s
         )
       : DEFAULT_SNAPSHOTS;

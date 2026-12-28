@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Coins,
@@ -8,6 +9,7 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  Landmark,
   Loader2,
   Receipt,
   RotateCcw,
@@ -21,15 +23,76 @@ import {
   CreditPurchaseOrder,
   EllohiwmCustomer,
   EllohiwmInvoice,
+  EllohiwmPayout,
   EllohiwmTransaction,
   exportRowsToCsv,
+  FinancialConnectionsTransaction,
   WONDERA_CREATE_URL,
   WONDERA_CREDIT_PACKS,
   WONDERA_CUSTOM_CREDIT_RATE_USD,
+  WonderaBankMethod,
   WonderaCreditPack,
 } from '../../config/unifiedPlatformData';
 import { useApp } from '../../context/AppContext';
 import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
+
+const BOA_METHODS_STORAGE_KEY = 'ellohiwmcorporation_boa_methods_v1';
+
+const BANK_METHOD_OPTIONS: {
+  id: WonderaBankMethod;
+  labelEs: string;
+  labelEn: string;
+  timingEs: string;
+  timingEn: string;
+}[] = [
+  {
+    id: 'ach',
+    labelEs: 'ACH / Depósito directo',
+    labelEn: 'ACH / Direct Deposit',
+    timingEs: '1–3 días hábiles',
+    timingEn: '1–3 business days',
+  },
+  {
+    id: 'wire_domestic',
+    labelEs: 'Wire / Cable doméstico',
+    labelEn: 'Domestic Wire / Cable',
+    timingEs: 'Mismo día hábil',
+    timingEn: 'Same business day',
+  },
+  {
+    id: 'wire_swift',
+    labelEs: 'Wire internacional (SWIFT)',
+    labelEn: 'International Wire (SWIFT)',
+    timingEs: '1–4 días hábiles',
+    timingEn: '1–4 business days',
+  },
+  {
+    id: 'zelle',
+    labelEs: 'Zelle® Empresas',
+    labelEn: 'Zelle® for Business',
+    timingEs: 'Minutos (EE. UU.)',
+    timingEn: 'Minutes (US)',
+  },
+  {
+    id: 'business_check',
+    labelEs: 'Cheque / Ventanilla',
+    labelEn: 'Business Check / Branch',
+    timingEs: 'Depósito físico',
+    timingEn: 'Branch deposit',
+  },
+];
+
+function loadDefaultBoaMethod(): WonderaBankMethod {
+  try {
+    const raw = localStorage.getItem(BOA_METHODS_STORAGE_KEY);
+    if (!raw) return 'ach';
+    const parsed = JSON.parse(raw) as { defaultMethod?: string };
+    const found = BANK_METHOD_OPTIONS.find((m) => m.id === parsed.defaultMethod);
+    return found ? found.id : 'ach';
+  } catch {
+    return 'ach';
+  }
+}
 
 const DIVISION_CODES = ['DIV-TECH', 'DIV-LUX', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
@@ -56,10 +119,16 @@ export function WonderaCreditsBillingPanel() {
   const [currency, setCurrency] = useState<'USD' | 'EUR'>('USD');
   const [methodBrand, setMethodBrand] = useState<'Visa' | 'Mastercard' | 'Amex' | 'ACH'>('Visa');
 
-  const [statusFilter, setStatusFilter] = useState<'all' | CreditOrderStatus>('all');
+  const [statusFilter, setStatusFilter] = useState<
+    'all' | CreditOrderStatus | 'ready_for_bank' | 'deposited_to_bank'
+  >('all');
+  const [bankMethod, setBankMethod] = useState<WonderaBankMethod>(() => loadDefaultBoaMethod());
+  const [bankMemo, setBankMemo] = useState('');
+  const [copiedBank, setCopiedBank] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
   const [receiptOrder, setReceiptOrder] = useState<CreditPurchaseOrder | null>(null);
+  const [receiptPayout, setReceiptPayout] = useState<EllohiwmPayout | null>(null);
   const [copiedReceipt, setCopiedReceipt] = useState(false);
 
   // Sync canonical packs & rate from server on mount
@@ -111,6 +180,8 @@ export function WonderaCreditsBillingPanel() {
     const totalPurchasedCredits = orders.reduce((acc, o) => acc + o.credits, 0);
     const chargedOrders = orders.filter((o) => o.status === 'charged');
     const pendingOrders = orders.filter((o) => o.status === 'pending_charge');
+    const undepositedOrders = chargedOrders.filter((o) => o.bankStatus !== 'deposited_to_bank');
+    const depositedOrders = chargedOrders.filter((o) => o.bankStatus === 'deposited_to_bank');
     const chargedCredits = chargedOrders.reduce((acc, o) => acc + o.credits, 0);
     const pendingCredits = pendingOrders.reduce((acc, o) => acc + o.credits, 0);
     const pendingUsd = Number(
@@ -119,6 +190,12 @@ export function WonderaCreditsBillingPanel() {
     const netRevenueUsd = Number(
       chargedOrders.reduce((acc, o) => acc + o.netUsd, 0).toFixed(2)
     );
+    const availableForBankUsd = Number(
+      undepositedOrders.reduce((acc, o) => acc + o.netUsd, 0).toFixed(2)
+    );
+    const depositedToBankUsd = Number(
+      depositedOrders.reduce((acc, o) => acc + o.netUsd, 0).toFixed(2)
+    );
     return {
       totalPurchasedCredits,
       chargedCredits,
@@ -126,12 +203,38 @@ export function WonderaCreditsBillingPanel() {
       pendingUsd,
       pendingCount: pendingOrders.length,
       netRevenueUsd,
+      availableForBankUsd,
+      depositedToBankUsd,
+      undepositedCount: undepositedOrders.length,
+      depositedCount: depositedOrders.length,
     };
   }, [state.creditOrders]);
+
+  const readyForBankOrders = useMemo(
+    () =>
+      (state.creditOrders || []).filter(
+        (o) => o.status === 'charged' && o.bankStatus !== 'deposited_to_bank'
+      ),
+    [state.creditOrders]
+  );
+
+  const wonderaBankPayouts = useMemo(
+    () =>
+      (state.payouts || []).filter(
+        (p) => p.source === 'wondera_ai' || p.id.startsWith('po_wdr_')
+      ),
+    [state.payouts]
+  );
 
   const filteredOrders = useMemo(() => {
     const orders = state.creditOrders || [];
     if (statusFilter === 'all') return orders;
+    if (statusFilter === 'ready_for_bank') {
+      return orders.filter((o) => o.status === 'charged' && o.bankStatus !== 'deposited_to_bank');
+    }
+    if (statusFilter === 'deposited_to_bank') {
+      return orders.filter((o) => o.bankStatus === 'deposited_to_bank');
+    }
     return orders.filter((o) => o.status === statusFilter);
   }, [state.creditOrders, statusFilter]);
 
@@ -534,6 +637,160 @@ export function WonderaCreditsBillingPanel() {
     }
   };
 
+  const handleDepositToBank = async (targets: CreditPurchaseOrder[]) => {
+    const eligible = targets.filter(
+      (o) => o.status === 'charged' && o.bankStatus !== 'deposited_to_bank'
+    );
+    if (eligible.length === 0) {
+      setFeedback({
+        type: 'error',
+        text: isEs
+          ? 'No hay ventas cobradas de Wondera.ai pendientes de depositar en Bank of America.'
+          : 'No charged Wondera.ai sales available to deposit to Bank of America.',
+      });
+      return;
+    }
+
+    setFeedback(null);
+    const actionId = eligible.length === 1 ? `bank-${eligible[0].id}` : 'bank-all';
+    setBusyAction(actionId);
+
+    try {
+      const res = await fetch('/api/credits/deposit-to-bank', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          bankAccountId: CORPORATE_BOA_TREASURY.id,
+          method: bankMethod,
+          memo: bankMemo.trim() || undefined,
+          orderIds: eligible.map((o) => o.id),
+          orders: eligible.map((o) => ({
+            id: o.id,
+            packId: o.packId,
+            credits: o.credits,
+            status: o.status,
+            bankStatus: o.bankStatus,
+            customerId: o.customerId,
+            customerName: o.customerName,
+            customerEmail: o.customerEmail,
+            divisionCode: o.divisionCode,
+            currency: o.currency,
+            methodBrand: o.methodBrand,
+            wonderaAccountRef: o.wonderaAccountRef,
+            transactionId: o.transactionId,
+            invoiceNumber: o.invoiceNumber,
+            receiptId: o.receiptId,
+            purchasedAt: o.purchasedAt,
+            chargedAt: o.chargedAt,
+          })),
+        }),
+      });
+
+      const data = (await res.json()) as {
+        ok?: boolean;
+        payout?: {
+          id: string;
+          netUsd: number;
+          destination: string;
+          status: 'in_transit' | 'scheduled';
+          arrivalDate: string;
+          createdAt: string;
+          method: WonderaBankMethod;
+          methodLabel: string;
+          orderCount: number;
+          totalCredits: number;
+          receiptId: string;
+          receiptSignature: string;
+          memo: string;
+          settlementMode: 'internal_ledger_manual_bank';
+        };
+        depositedOrders?: CreditPurchaseOrder[];
+        fcTransaction?: FinancialConnectionsTransaction | null;
+        error?: string;
+      };
+
+      if (!res.ok || !data.ok || !data.payout || !Array.isArray(data.depositedOrders)) {
+        setFeedback({
+          type: 'error',
+          text:
+            data.error ||
+            (isEs
+              ? 'No se pudo registrar el depósito bancario de Wondera.ai.'
+              : 'Could not register the Wondera.ai bank deposit.'),
+        });
+        return;
+      }
+
+      const settledMap = new Map(data.depositedOrders.map((o) => [o.id, o]));
+      const nowTime = `${new Date().toISOString().slice(0, 10)} ${new Date()
+        .toTimeString()
+        .slice(0, 5)}`;
+
+      const newPayout: EllohiwmPayout = {
+        id: data.payout.id,
+        amountUsd: data.payout.netUsd,
+        destination: data.payout.destination,
+        status: data.payout.status,
+        arrivalDate: data.payout.arrivalDate,
+        createdAt: data.payout.createdAt,
+        source: 'wondera_ai',
+        method: data.payout.method,
+        methodLabel: data.payout.methodLabel,
+        orderCount: data.payout.orderCount,
+        totalCredits: data.payout.totalCredits,
+        receiptId: data.payout.receiptId,
+        receiptSignature: data.payout.receiptSignature,
+        memo: data.payout.memo,
+        settlementMode: data.payout.settlementMode,
+      };
+
+      updateState((prev) => ({
+        ...prev,
+        creditOrders: (prev.creditOrders || []).map((item) => settledMap.get(item.id) || item),
+        payouts: [newPayout, ...prev.payouts],
+        fcTransactions: data.fcTransaction
+          ? [data.fcTransaction, ...prev.fcTransactions]
+          : prev.fcTransactions,
+        webhookEvents: [
+          {
+            id: `evt_${Date.now().toString().slice(-5)}`,
+            type: 'credits.bank_settled',
+            provider: 'ellohiwmcorporation_pay',
+            summary: `${isEs ? 'Liquidación Wondera.ai a Bank of America' : 'Wondera.ai settlement to Bank of America'} · $${newPayout.amountUsd.toLocaleString('en-US')} USD (${newPayout.id})`,
+            httpStatus: 201,
+            createdAt: nowTime,
+            payload: {
+              payoutId: newPayout.id,
+              bankAccountId: CORPORATE_BOA_TREASURY.id,
+              method: newPayout.method,
+              orderCount: newPayout.orderCount,
+              netUsd: newPayout.amountUsd,
+              receiptId: newPayout.receiptId,
+            },
+          },
+          ...prev.webhookEvents,
+        ],
+      }));
+
+      setBankMemo('');
+      setFeedback({
+        type: 'ok',
+        text: isEs
+          ? `Instrucción bancaria registrada (${newPayout.id}): $${newPayout.amountUsd.toLocaleString('en-US')} USD de ${newPayout.orderCount} venta(s) de Wondera.ai asignados a Bank of America (•••• 5969) vía ${newPayout.methodLabel}. Sincronizado con Pagos y Tesorería.`
+          : `Bank settlement recorded (${newPayout.id}): $${newPayout.amountUsd.toLocaleString('en-US')} USD from ${newPayout.orderCount} Wondera.ai sale(s) routed to Bank of America (•••• 5969) via ${newPayout.methodLabel}. Synced to Payments & Treasury.`,
+      });
+    } catch {
+      setFeedback({
+        type: 'error',
+        text: isEs
+          ? 'Error de red al registrar el depósito en Bank of America.'
+          : 'Network error recording the Bank of America deposit.',
+      });
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
   const pendingOrders = useMemo(
     () => (state.creditOrders || []).filter((o) => o.status === 'pending_charge'),
     [state.creditOrders]
@@ -631,6 +888,10 @@ export function WonderaCreditsBillingPanel() {
                   'Cuenta_Wondera',
                   'Factura',
                   'Recibo_ID',
+                  'Estado_Banco',
+                  'Metodo_Banco',
+                  'Ref_Deposito',
+                  'Fecha_Deposito',
                   'Fecha',
                 ],
                 (state.creditOrders || []).map((o) => [
@@ -647,6 +908,10 @@ export function WonderaCreditsBillingPanel() {
                   o.wonderaAccountRef,
                   o.invoiceNumber || '',
                   o.receiptId,
+                  o.bankStatus || 'pending_deposit',
+                  o.bankMethod || '',
+                  o.bankPayoutId || '',
+                  o.bankSettledAt ? o.bankSettledAt.slice(0, 10) : '',
                   o.purchasedAt.slice(0, 10),
                 ])
               )
@@ -660,7 +925,7 @@ export function WonderaCreditsBillingPanel() {
       </section>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="rounded-xl p-5 surface-card space-y-1">
           <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
             {isEs ? 'Créditos comprados' : 'Purchased credits'}
@@ -690,13 +955,136 @@ export function WonderaCreditsBillingPanel() {
         </div>
         <div className="rounded-xl p-5 surface-card space-y-1">
           <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
-            {isEs ? 'Ingresos netos (USD)' : 'Net revenue (USD)'}
+            {isEs ? 'Listo para banco (USD)' : 'Ready for bank (USD)'}
           </p>
           <p className="font-mono-tabular text-2xl font-semibold text-[#06489A] dark:text-[#21A8F6]">
-            ${kpis.netRevenueUsd.toLocaleString('en-US')}
+            ${kpis.availableForBankUsd.toLocaleString('en-US')}
+          </p>
+          <p className="text-[11px] text-[#536480] dark:text-[#98A9C4]">
+            {kpis.undepositedCount}{' '}
+            {isEs ? 'venta(s) por liquidar' : 'sale(s) to deposit'}
+          </p>
+        </div>
+        <div className="rounded-xl p-5 surface-card space-y-1 col-span-2 lg:col-span-1">
+          <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
+            {isEs ? 'Enviado a Bank of America' : 'Routed to Bank of America'}
+          </p>
+          <p className="font-mono-tabular text-2xl font-semibold text-[#2E5420] dark:text-[#86C46D]">
+            ${kpis.depositedToBankUsd.toLocaleString('en-US')}
+          </p>
+          <p className="text-[11px] text-[#536480] dark:text-[#98A9C4]">
+            {kpis.depositedCount}{' '}
+            {isEs ? 'venta(s) liquidadas' : 'sale(s) settled'}
           </p>
         </div>
       </div>
+
+      {/* Bank of America Settlement Collection Panel */}
+      <section className="rounded-xl p-6 surface-card-gold space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <Landmark className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A]" aria-hidden="true" />
+              <p className="text-[11px] font-mono-tabular uppercase tracking-[0.14em] text-[#8A5510] dark:text-[#FFD86A]">
+                {isEs
+                  ? 'Cobro a Cuenta Bancaria · Tesorería Corporativa'
+                  : 'Bank Account Collection · Corporate Treasury'}
+              </p>
+            </div>
+            <h5 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+              {CORPORATE_BOA_TREASURY.institutionName} ({CORPORATE_BOA_TREASURY.accountNumberMasked}) —{' '}
+              {CORPORATE_BOA_TREASURY.holderName}
+            </h5>
+            <p className="font-mono-tabular text-xs text-[#2B3D5E] dark:text-[#C9CCD0]">
+              {isEs ? 'Cuenta' : 'Account'}: {CORPORATE_BOA_TREASURY.accountNumber} · ACH:{' '}
+              {CORPORATE_BOA_TREASURY.routingNumberAch} · Wire / Cable:{' '}
+              {CORPORATE_BOA_TREASURY.routingNumberWire}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              void navigator.clipboard
+                ?.writeText(
+                  `${CORPORATE_BOA_TREASURY.institutionName} | Titular: ${CORPORATE_BOA_TREASURY.holderName} | Cuenta: ${CORPORATE_BOA_TREASURY.accountNumber} | ACH: ${CORPORATE_BOA_TREASURY.routingNumberAch} | Wire: ${CORPORATE_BOA_TREASURY.routingNumberWire}`
+                )
+                .catch(() => {});
+              setCopiedBank(true);
+              setTimeout(() => setCopiedBank(false), 1800);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-lg border border-[#D99A24]/60 text-xs font-medium text-[#8A5510] dark:text-[#FFD86A] cursor-pointer whitespace-nowrap self-start"
+          >
+            {copiedBank ? (
+              <Check className="w-3.5 h-3.5 text-[#2E5420] dark:text-[#86C46D]" aria-hidden="true" />
+            ) : (
+              <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+            <span>{copiedBank ? (isEs ? 'Copiado' : 'Copied') : isEs ? 'Copiar datos bancarios' : 'Copy bank details'}</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+          <div className="md:col-span-4 space-y-1">
+            <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">
+              {isEs ? 'Método de recepción bancaria' : 'Bank transfer method'}
+            </label>
+            <select
+              value={bankMethod}
+              onChange={(e) => setBankMethod(e.target.value as WonderaBankMethod)}
+              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#061A40]/18 dark:border-[#C9CCD0]/22 bg-white dark:bg-[#041330] text-sm text-[#061A40] dark:text-[#F7F4E8]"
+            >
+              {BANK_METHOD_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {isEs ? `${opt.labelEs} (${opt.timingEs})` : `${opt.labelEn} (${opt.timingEn})`}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-4 space-y-1">
+            <label className="block text-xs font-medium text-[#2B3D5E] dark:text-[#C9CCD0]">
+              {isEs ? 'Referencia / Memo (opcional)' : 'Reference / Memo (optional)'}
+            </label>
+            <input
+              type="text"
+              value={bankMemo}
+              onChange={(e) => setBankMemo(e.target.value)}
+              maxLength={140}
+              placeholder={isEs ? 'Liquidación ventas Wondera.ai' : 'Wondera.ai sales settlement'}
+              className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-[#061A40]/18 dark:border-[#C9CCD0]/22 bg-white dark:bg-[#041330] text-sm text-[#061A40] dark:text-[#F7F4E8]"
+            />
+          </div>
+          <div className="md:col-span-4">
+            <button
+              type="button"
+              disabled={busyAction !== null || readyForBankOrders.length === 0}
+              onClick={() => void handleDepositToBank(readyForBankOrders)}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-[#06489A] hover:bg-[#0874D5] disabled:opacity-50 text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/70 cursor-pointer whitespace-nowrap"
+            >
+              {busyAction === 'bank-all' ? (
+                <Loader2 className="w-4 h-4 animate-spin text-[#FFD86A]" aria-hidden="true" />
+              ) : (
+                <ArrowUpRight className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
+              )}
+              <span>
+                {readyForBankOrders.length > 0
+                  ? isEs
+                    ? `Depositar en Bank of America ($${kpis.availableForBankUsd.toLocaleString('en-US')})`
+                    : `Deposit to Bank of America ($${kpis.availableForBankUsd.toLocaleString('en-US')})`
+                  : isEs
+                  ? 'Sin ventas cobradas por depositar'
+                  : 'No charged sales ready'}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-[#536480] dark:text-[#C9CCD0] leading-relaxed">
+          {isEs
+            ? 'Este registro calcula el neto en el servidor, firma el comprobante HMAC-SHA256 y agrega la instrucción de liquidación en Pagos y Tesorería para Bank of America (•••• 5969). No ejecuta una transferencia externa automática: confirme el abono manualmente en su banca o conecte una API bancaria/ACH real.'
+            : 'This action recomputes the net amount server-side, signs an HMAC-SHA256 remittance receipt, and records the settlement instruction in Payments & Treasury for Bank of America (•••• 5969). It does not send an automatic external wire: confirm manually in your bank portal or connect a live banking/ACH API.'}
+        </p>
+      </section>
 
       {/* Pack Selector + Charge / Register Form */}
       <section className="rounded-xl p-6 surface-card space-y-5">
@@ -1088,6 +1476,8 @@ export function WonderaCreditsBillingPanel() {
                 { id: 'all', es: 'Todos', en: 'All' },
                 { id: 'pending_charge', es: 'Pendientes', en: 'Pending' },
                 { id: 'charged', es: 'Cobrados', en: 'Charged' },
+                { id: 'ready_for_bank', es: 'Listos para banco', en: 'Ready for bank' },
+                { id: 'deposited_to_bank', es: 'En banco', en: 'Deposited' },
                 { id: 'refunded', es: 'Reembolsados', en: 'Refunded' },
               ] as const
             ).map((f) => (
@@ -1173,11 +1563,30 @@ export function WonderaCreditsBillingPanel() {
                         </p>
                       </td>
                       <td className="py-3.5 px-4 whitespace-nowrap">
-                        <span
-                          className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border ${badge.cls}`}
-                        >
-                          {badge.label}
-                        </span>
+                        <div className="flex flex-col items-start gap-1">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border ${badge.cls}`}
+                          >
+                            {badge.label}
+                          </span>
+                          {order.status === 'charged' && (
+                            <span
+                              className={`text-[11px] font-mono-tabular ${
+                                order.bankStatus === 'deposited_to_bank'
+                                  ? 'text-[#2E5420] dark:text-[#86C46D]'
+                                  : 'text-[#06489A] dark:text-[#21A8F6]'
+                              }`}
+                            >
+                              {order.bankStatus === 'deposited_to_bank'
+                                ? isEs
+                                  ? `BoA ••5969 · ${order.bankPayoutId || ''}`
+                                  : `BoA ••5969 · ${order.bankPayoutId || ''}`
+                                : isEs
+                                ? 'Pendiente depósito bancario'
+                                : 'Awaiting bank deposit'}
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3.5 px-6 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
@@ -1194,6 +1603,21 @@ export function WonderaCreditsBillingPanel() {
                                 <CreditCard className="w-3.5 h-3.5 text-[#FFD86A]" />
                               )}
                               <span>{isEs ? 'Cobrar ahora' : 'Charge now'}</span>
+                            </button>
+                          )}
+                          {order.status === 'charged' && order.bankStatus !== 'deposited_to_bank' && (
+                            <button
+                              type="button"
+                              disabled={busyAction !== null}
+                              onClick={() => void handleDepositToBank([order])}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md bg-[#06489A] hover:bg-[#0874D5] disabled:opacity-50 text-[#F7F4E8] text-xs font-medium border border-[#D99A24]/60 cursor-pointer"
+                            >
+                              {busyAction === `bank-${order.id}` ? (
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#FFD86A]" aria-hidden="true" />
+                              ) : (
+                                <Landmark className="w-3.5 h-3.5 text-[#FFD86A]" aria-hidden="true" />
+                              )}
+                              <span>{isEs ? 'Al banco' : 'To bank'}</span>
                             </button>
                           )}
                           {order.status === 'charged' && (
@@ -1223,6 +1647,81 @@ export function WonderaCreditsBillingPanel() {
               )}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* Bank of America Deposit History for Wondera.ai */}
+      <section className="rounded-xl surface-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#061A40]/12 dark:border-[#C9CCD0]/14 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h5 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+              {isEs
+                ? 'Historial de liquidaciones Wondera.ai a Bank of America'
+                : 'Wondera.ai to Bank of America settlement history'}
+            </h5>
+            <p className="text-xs text-[#536480] dark:text-[#C9CCD0]">
+              {isEs
+                ? `${wonderaBankPayouts.length} depósito(s) registrados · sincronizados con Pagos y Tesorería`
+                : `${wonderaBankPayouts.length} deposit(s) recorded · synced with Payments & Treasury`}
+            </p>
+          </div>
+          <span className="font-mono-tabular text-xs font-medium text-[#8A5510] dark:text-[#FFD86A]">
+            {CORPORATE_BOA_TREASURY.institutionName} {CORPORATE_BOA_TREASURY.accountNumberMasked}
+          </span>
+        </div>
+        <div className="divide-y divide-[#061A40]/8 dark:divide-[#C9CCD0]/10">
+          {wonderaBankPayouts.length === 0 ? (
+            <div className="px-6 py-8 text-center text-sm text-[#536480] dark:text-[#C9CCD0]">
+              {isEs
+                ? 'Aún no se han registrado liquidaciones de ventas de Wondera.ai hacia Bank of America.'
+                : 'No Wondera.ai sales settlements have been routed to Bank of America yet.'}
+            </div>
+          ) : (
+            wonderaBankPayouts.map((po) => (
+              <div
+                key={po.id}
+                className="px-6 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#061A40]/4 dark:hover:bg-white/4 transition-corporate"
+              >
+                <div className="space-y-0.5">
+                  <p className="font-mono-tabular text-sm font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                    ${po.amountUsd.toLocaleString('en-US')} USD ·{' '}
+                    <span className="text-[#8A5510] dark:text-[#FFD86A]">{po.id}</span>
+                  </p>
+                  <p className="text-xs text-[#2B3D5E] dark:text-[#C9CCD0]">{po.destination}</p>
+                  <p className="font-mono-tabular text-[11px] text-[#536480] dark:text-[#98A9C4]">
+                    {po.orderCount || 0} {isEs ? 'venta(s)' : 'sale(s)'} ·{' '}
+                    {(po.totalCredits || 0).toLocaleString('en-US')} cr ·{' '}
+                    {isEs ? 'Llegada est.:' : 'Est. arrival:'} {po.arrivalDate}
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-medium text-[#8A5510] dark:text-[#FFD86A]">
+                    {po.status === 'paid'
+                      ? isEs
+                        ? 'Pagado'
+                        : 'Paid'
+                      : po.status === 'scheduled'
+                      ? isEs
+                        ? 'Programado'
+                        : 'Scheduled'
+                      : isEs
+                      ? 'En tránsito (interno)'
+                      : 'In transit (internal)'}
+                  </span>
+                  {po.receiptSignature && (
+                    <button
+                      type="button"
+                      onClick={() => setReceiptPayout(po)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-md border border-[#061A40]/18 dark:border-[#C9CCD0]/22 hover:border-[#D99A24] text-xs font-medium text-[#06489A] dark:text-[#21A8F6] cursor-pointer"
+                    >
+                      <Receipt className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>{isEs ? 'Comprobante' : 'Receipt'}</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </section>
 
@@ -1340,6 +1839,120 @@ export function WonderaCreditsBillingPanel() {
             <button
               type="button"
               onClick={() => setReceiptOrder(null)}
+              className="w-full min-h-[44px] rounded-lg bg-[#06489A] text-[#F7F4E8] text-sm font-medium border border-[#D99A24]/60 cursor-pointer"
+            >
+              {isEs ? 'Cerrar' : 'Close'}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Signed Bank Settlement Receipt Modal */}
+      {receiptPayout && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label={isEs ? 'Comprobante firmado de depósito bancario' : 'Signed bank settlement receipt'}
+        >
+          <div className="w-full max-w-lg rounded-xl surface-card-gold p-6 space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <p className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] uppercase tracking-[0.14em] text-[#8A5510] dark:text-[#FFD86A]">
+                  <FileCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isEs ? 'Comprobante de liquidación bancaria' : 'Bank Settlement Receipt'}</span>
+                </p>
+                <h4 className="font-display text-lg font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                  {receiptPayout.id} · ${receiptPayout.amountUsd.toLocaleString('en-US')} USD
+                </h4>
+              </div>
+              <button
+                type="button"
+                onClick={() => setReceiptPayout(null)}
+                aria-label={isEs ? 'Cerrar comprobante' : 'Close receipt'}
+                className="w-10 h-10 inline-flex items-center justify-center rounded-lg border border-[#061A40]/15 dark:border-[#C9CCD0]/20 cursor-pointer"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 text-xs font-mono-tabular rounded-lg p-4 bg-[#061A40]/5 dark:bg-[#041330]/80 border border-[#061A40]/10 dark:border-white/10">
+              <div className="col-span-2">
+                <span className="block text-[10px] uppercase text-[#536480] dark:text-[#98A9C4]">
+                  {isEs ? 'Cuenta destino' : 'Destination account'}
+                </span>
+                <span className="font-semibold text-[#061A40] dark:text-[#F7F4E8]">
+                  {receiptPayout.destination}
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase text-[#536480] dark:text-[#98A9C4]">
+                  {isEs ? 'Ventas / Créditos' : 'Sales / Credits'}
+                </span>
+                <span className="font-semibold text-[#8A5510] dark:text-[#FFD86A]">
+                  {receiptPayout.orderCount || 0} · {(receiptPayout.totalCredits || 0).toLocaleString('en-US')} cr
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase text-[#536480] dark:text-[#98A9C4]">
+                  {isEs ? 'Fecha est. llegada' : 'Est. arrival'}
+                </span>
+                <span className="text-[#061A40] dark:text-[#F7F4E8]">
+                  {receiptPayout.arrivalDate}
+                </span>
+              </div>
+              {receiptPayout.receiptId && (
+                <div>
+                  <span className="block text-[10px] uppercase text-[#536480] dark:text-[#98A9C4]">
+                    {isEs ? 'Recibo ID' : 'Receipt ID'}
+                  </span>
+                  <span className="text-[#06489A] dark:text-[#21A8F6]">
+                    {receiptPayout.receiptId}
+                  </span>
+                </div>
+              )}
+              {receiptPayout.memo && (
+                <div className="col-span-2">
+                  <span className="block text-[10px] uppercase text-[#536480] dark:text-[#98A9C4]">
+                    {isEs ? 'Referencia / Memo' : 'Reference / Memo'}
+                  </span>
+                  <span className="text-[#061A40] dark:text-[#F7F4E8]">{receiptPayout.memo}</span>
+                </div>
+              )}
+            </div>
+
+            {receiptPayout.receiptSignature && (
+              <div className="space-y-1">
+                <span className="block text-[11px] font-medium text-[#536480] dark:text-[#C9CCD0]">
+                  {isEs ? 'Firma criptográfica del servidor (SHA-256):' : 'Server cryptographic signature (SHA-256):'}
+                </span>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 p-2.5 rounded-lg bg-[#061A40]/6 dark:bg-[#041330] border border-[#061A40]/12 dark:border-white/10 font-mono-tabular text-[11px] text-[#061A40] dark:text-[#FFD86A] break-all">
+                    {receiptPayout.receiptSignature}
+                  </code>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard?.writeText(receiptPayout.receiptSignature || '');
+                      setCopiedReceipt(true);
+                      setTimeout(() => setCopiedReceipt(false), 1800);
+                    }}
+                    aria-label={isEs ? 'Copiar firma' : 'Copy signature'}
+                    className="min-h-[40px] px-3 rounded-lg border border-[#061A40]/18 dark:border-[#C9CCD0]/22 cursor-pointer text-[#061A40] dark:text-[#F7F4E8]"
+                  >
+                    {copiedReceipt ? (
+                      <Check className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D]" />
+                    ) : (
+                      <Copy className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setReceiptPayout(null)}
               className="w-full min-h-[44px] rounded-lg bg-[#06489A] text-[#F7F4E8] text-sm font-medium border border-[#D99A24]/60 cursor-pointer"
             >
               {isEs ? 'Cerrar' : 'Close'}

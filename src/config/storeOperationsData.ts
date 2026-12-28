@@ -1,4 +1,4 @@
-export type OrderChannel = 'online' | 'pos' | 'social' | 'mobile';
+export type OrderChannel = 'online' | 'pos' | 'social' | 'mobile' | 'marketplace' | 'ecommerce';
 export type OrderStatus =
   | 'pending'
   | 'processing'
@@ -57,6 +57,14 @@ export interface SalesChannel {
   handleOrUrl: string;
   enabled: boolean;
   lastSyncedAt: string;
+  platformId?: string;
+  region?: string;
+  sellerAccountId?: string;
+  syncInventory?: boolean;
+  syncOrders?: boolean;
+  syncPricing?: boolean;
+  syncTracking?: boolean;
+  lastFeedExportAt?: string;
 }
 
 export interface StoreCoupon {

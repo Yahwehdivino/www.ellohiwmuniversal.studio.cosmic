@@ -63,9 +63,9 @@ const INSTITUTIONAL_FAQS: FaqItem[] = [
     questionEs: '¿Cuál es el dominio web oficial y cómo establecer alianzas institucionales?',
     questionEn: 'What is the official web domain and how can partners reach the corporation?',
     answerEs:
-      'La página informativa oficial está asociada al dominio www.ellohiwmuniversal.cosmic. Para prensa, colaboraciones comerciales, donaciones a la fundación o propuestas estratégicas, utilice el canal institucional de Contacto al final de esta página.',
+      'La página informativa oficial está asociada al dominio www.ellohiwmuniversal.studio.cosmic. Para prensa, colaboraciones comerciales, donaciones a la fundación o propuestas estratégicas, utilice el canal institucional de Contacto al final de esta página.',
     answerEn:
-      'Our official informative web page is associated with www.ellohiwmuniversal.cosmic. For press, commercial partnerships, foundation support, or strategic inquiries, please use the institutional Contact channel at the bottom of this page.',
+      'Our official informative web page is associated with www.ellohiwmuniversal.studio.cosmic. For press, commercial partnerships, foundation support, or strategic inquiries, please use the institutional Contact channel at the bottom of this page.',
   },
 ];
 

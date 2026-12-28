@@ -252,8 +252,8 @@ export function EllohiwmPaymentsModule() {
           description:
             chargeDesc.trim() ||
             (isEs
-              ? 'Cobro independiente · www.ellohiwmuniversal.cosmic'
-              : 'Independent charge · www.ellohiwmuniversal.cosmic'),
+              ? 'Cobro independiente · www.ellohiwmuniversal.studio.cosmic'
+              : 'Independent charge · www.ellohiwmuniversal.studio.cosmic'),
         }),
       });
       const data = (await res.json()) as {
@@ -443,8 +443,8 @@ export function EllohiwmPaymentsModule() {
         <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Motor Financiero 100% Independiente bajo www.ellohiwmuniversal.cosmic (sin pasarelas externas): cada cobro, reembolso, regla Radar y transferencia se ejecuta mediante procedimientos propios en servidor con firma criptográfica HMAC-SHA256.'
-            : '100% Independent Financial Engine on www.ellohiwmuniversal.cosmic (zero third-party gateways): charges, refunds, Radar checks, and payouts execute through proprietary server procedures with HMAC-SHA256 signing.'}
+            ? 'Motor Financiero 100% Independiente bajo www.ellohiwmuniversal.studio.cosmic (sin pasarelas externas): cada cobro, reembolso, regla Radar y transferencia se ejecuta mediante procedimientos propios en servidor con firma criptográfica HMAC-SHA256.'
+            : '100% Independent Financial Engine on www.ellohiwmuniversal.studio.cosmic (zero third-party gateways): charges, refunds, Radar checks, and payouts execute through proprietary server procedures with HMAC-SHA256 signing.'}
         </span>
       </div>
 
@@ -494,8 +494,8 @@ export function EllohiwmPaymentsModule() {
                   ? 'Cobrar créditos comprados · Wondera AI (verificado en servidor)'
                   : 'Charge purchased credits · Wondera AI (server-verified)'
                 : isEs
-                  ? 'Nuevo cobro directo (Motor Independiente www.ellohiwmuniversal.cosmic)'
-                  : 'New direct charge (Independent Engine www.ellohiwmuniversal.cosmic)'}
+                  ? 'Nuevo cobro directo (Motor Independiente www.ellohiwmuniversal.studio.cosmic)'
+                  : 'New direct charge (Independent Engine www.ellohiwmuniversal.studio.cosmic)'}
             </h4>
             <div className="flex flex-wrap items-center gap-1.5">
               {WONDERA_CREDIT_PACKS.map((pack) => (

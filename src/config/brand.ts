@@ -89,8 +89,8 @@ export const BRAND = {
   linkedOutlookEmail: 'journeycubano@outlook.com',
   domainName: 'ellohiwmuniversal',
   officialExtension: '.cosmic',
-  officialDomain: 'www.ellohiwmuniversal.cosmic',
-  officialUrl: 'https://www.ellohiwmuniversal.cosmic',
+  officialDomain: 'www.ellohiwmuniversal.studio.cosmic',
+  officialUrl: 'https://www.ellohiwmuniversal.studio.cosmic',
   squarespaceProfileId: '69ba479c0819913c6e5ab3cd',
 } as const;
 

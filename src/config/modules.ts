@@ -28,9 +28,10 @@ export interface AdminModuleDefinition {
     | 'Landmark'
     | 'Store'
     | 'LayoutGrid'
-    | 'Cloud';
+    | 'Cloud'
+    | 'Smartphone';
   minRole: UserRole;
-  section: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
+  section: 'core' | 'store-marketing' | 'infrastructure' | 'payments' | 'governance' | 'account';
   workspace: AdminWorkspace;
 }
 
@@ -70,6 +71,15 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     workspace: 'system',
   },
   {
+    id: 'store-marketing',
+    labelKey: 'admin.nav.storeMarketing',
+    descriptionKey: 'admin.desc.storeMarketing',
+    iconName: 'Store',
+    minRole: 'member',
+    section: 'store-marketing',
+    workspace: 'system',
+  },
+  {
     id: 'ellohiwmcorporation-payments',
     labelKey: 'admin.nav.ellohiwmPayments',
     descriptionKey: 'admin.desc.ellohiwmPayments',
@@ -100,9 +110,9 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     id: 'ellohiwmcorporation-store',
     labelKey: 'admin.nav.ellohiwmStore',
     descriptionKey: 'admin.desc.ellohiwmStore',
-    iconName: 'Store',
-    minRole: 'editor',
-    section: 'payments',
+    iconName: 'ShoppingBag',
+    minRole: 'member',
+    section: 'store-marketing',
     workspace: 'system',
   },
   {
@@ -155,6 +165,15 @@ export const ADMIN_MODULE_REGISTRY: AdminModuleDefinition[] = [
     labelKey: 'admin.nav.wellnessAi',
     descriptionKey: 'admin.desc.wellnessAi',
     iconName: 'HeartPulse',
+    minRole: 'member',
+    section: 'core',
+    workspace: 'system',
+  },
+  {
+    id: 'essencetech-app-cloud',
+    labelKey: 'admin.nav.essenceAppCloud',
+    descriptionKey: 'admin.desc.essenceAppCloud',
+    iconName: 'Smartphone',
     minRole: 'member',
     section: 'core',
     workspace: 'system',

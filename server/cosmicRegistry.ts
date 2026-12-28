@@ -2,7 +2,7 @@ import express from 'express';
 import dns from 'node:dns/promises';
 
 const OFFICIAL_DOMAIN = 'ellohiwmuniversal.cosmic';
-const CANONICAL_HOST = 'www.ellohiwmuniversal.cosmic';
+const CANONICAL_HOST = 'www.ellohiwmuniversal.studio.cosmic';
 const OFFICIAL_EXTENSION = '.cosmic';
 const NAMESERVERS = [
   'ns1.ellohiwncorporation.cosmic',

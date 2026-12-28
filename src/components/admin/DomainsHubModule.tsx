@@ -62,7 +62,7 @@ const WONDERA_DOMAIN_SEED_KEY = 'ellohiwmcorporation_domains_wondera_v1';
 const DEFAULT_DOMAINS: DomainAsset[] = [
   {
     id: 'dom-root',
-    hostname: 'www.ellohiwmuniversal.cosmic',
+    hostname: 'www.ellohiwmuniversal.studio.cosmic',
     kind: 'primary',
     divisionCode: 'CORP',
     divisionLabelEs: 'Página Corporativa Principal',
@@ -1119,7 +1119,7 @@ export function DomainsHubModule({ onNavigateModule }: DomainsHubModuleProps) {
                 DNS Zone API
               </a>
               <a
-                href="/api/cosmic/resolve?name=www.ellohiwmuniversal.cosmic"
+                href="/api/cosmic/resolve?name=www.ellohiwmuniversal.studio.cosmic"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="px-2.5 py-1 rounded-md border border-[#061A40]/15 dark:border-[#C9CCD0]/20 hover:border-[#D99A24] text-[11px] font-medium text-[#061A40] dark:text-[#F7F4E8]"

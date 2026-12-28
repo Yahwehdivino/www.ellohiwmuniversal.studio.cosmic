@@ -9,8 +9,10 @@ import {
   ExternalLink,
   FileCode2,
   FolderOpen,
+  Landmark,
   Pencil,
   Plus,
+  Scale,
   Search,
   ShieldCheck,
   Trash2,
@@ -31,6 +33,8 @@ import {
 } from '../../services/dataService';
 import { CorporateDocument, DocumentAccessLevel, DocumentCategory } from '../../types';
 import { Modal } from '../ui/Modal';
+import { OperatingAgreementView } from './OperatingAgreementView';
+import { SunbizLegalVaultPanel } from './SunbizLegalVaultPanel';
 
 interface DocumentsModuleProps {
   documents: CorporateDocument[];
@@ -57,7 +61,9 @@ export function DocumentsModule({ documents, setDocuments, onReload }: Documents
   const isEs = language === 'es';
   const { profile, isDemoSession } = useAuth();
 
-  const [activeTab, setActiveTab] = useState<'manuals' | 'repository'>('manuals');
+  const [activeTab, setActiveTab] = useState<
+    'operating-agreement' | 'sunbiz' | 'manuals' | 'repository'
+  >('operating-agreement');
   const [docSearch, setDocSearch] = useState('');
   const [docCategory, setDocCategory] = useState<'all' | DocDomainCategory>('all');
   const [expandedId, setExpandedId] = useState<string>(DOCUMENTATION_SECTIONS[0]?.id || '');
@@ -130,7 +136,7 @@ export function DocumentsModule({ documents, setDocuments, onReload }: Documents
   const handleDownloadJson = () => {
     const payload = {
       generatedAt: new Date().toISOString(),
-      domain: 'www.ellohiwmuniversal.cosmic',
+      domain: 'www.ellohiwmuniversal.studio.cosmic',
       stripeDependency: false,
       sections: DOCUMENTATION_SECTIONS,
       apiEndpoints: API_ENDPOINT_DOCS,
@@ -299,8 +305,8 @@ export function DocumentsModule({ documents, setDocuments, onReload }: Documents
         <div className="space-y-1.5">
           <p className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[#8A5510] dark:text-[#FFD86A]">
             {isEs
-              ? 'Centro de Documentación Oficial · www.ellohiwmuniversal.cosmic'
-              : 'Official Documentation Center · www.ellohiwmuniversal.cosmic'}
+              ? 'Centro de Documentación Oficial · www.ellohiwmuniversal.studio.cosmic'
+              : 'Official Documentation Center · www.ellohiwmuniversal.studio.cosmic'}
           </p>
           <h3 className="font-display text-xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
             {isEs
@@ -336,7 +342,37 @@ export function DocumentsModule({ documents, setDocuments, onReload }: Documents
 
       {/* Primary Sub-Tabs: Official System Manuals vs Custom Corporate Repository */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#061A40]/12 dark:border-[#C9CCD0]/14 pb-3">
-        <div className="inline-flex items-center gap-2" role="tablist">
+        <div className="inline-flex flex-wrap items-center gap-2" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'operating-agreement'}
+            onClick={() => setActiveTab('operating-agreement')}
+            className={`inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg text-xs font-medium border transition-corporate cursor-pointer whitespace-nowrap ${
+              activeTab === 'operating-agreement'
+                ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/60'
+                : 'border-[#061A40]/15 dark:border-[#C9CCD0]/18 text-[#2B3D5E] dark:text-[#C9CCD0] hover:border-[#D99A24]'
+            }`}
+          >
+            <Scale className="w-4 h-4" aria-hidden="true" />
+            <span>{isEs ? 'Operating Agreement' : 'Operating Agreement'}</span>
+          </button>
+
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'sunbiz'}
+            onClick={() => setActiveTab('sunbiz')}
+            className={`inline-flex items-center gap-2 px-4 py-2 min-h-[42px] rounded-lg text-xs font-medium border transition-corporate cursor-pointer whitespace-nowrap ${
+              activeTab === 'sunbiz'
+                ? 'bg-[#06489A] text-[#F7F4E8] border-[#D99A24]/60'
+                : 'border-[#061A40]/15 dark:border-[#C9CCD0]/18 text-[#2B3D5E] dark:text-[#C9CCD0] hover:border-[#D99A24]'
+            }`}
+          >
+            <Landmark className="w-4 h-4" aria-hidden="true" />
+            <span>{isEs ? 'Florida Sunbiz' : 'Florida Sunbiz'}</span>
+          </button>
+
           <button
             type="button"
             role="tab"
@@ -385,6 +421,12 @@ export function DocumentsModule({ documents, setDocuments, onReload }: Documents
           </span>
         </div>
       </div>
+
+      {/* TAB 0: Official Corporate Operating Agreement */}
+      {activeTab === 'operating-agreement' && <OperatingAgreementView />}
+
+      {/* TAB 0B: Florida Sunbiz Association & Encrypted Legal Vault */}
+      {activeTab === 'sunbiz' && <SunbizLegalVaultPanel />}
 
       {/* TAB 1: Official Interactive System Documentation */}
       {activeTab === 'manuals' && (

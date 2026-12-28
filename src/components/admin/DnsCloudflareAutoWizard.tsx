@@ -124,7 +124,7 @@ function loadSavedCfSettings(): CloudflareSettings {
 
 function normalizeHostLabel(hostname: string): { apex: string; subPrefix: string } {
   const clean = hostname.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-  if (clean === 'www.ellohiwmuniversal.cosmic' || clean === 'ellohiwmuniversal.cosmic') {
+  if (clean === 'www.ellohiwmuniversal.studio.cosmic' || clean === 'ellohiwmuniversal.cosmic') {
     return { apex: 'ellohiwmuniversal.cosmic', subPrefix: '@' };
   }
   if (clean.endsWith('.ellohiwmuniversal.cosmic')) {

@@ -24,7 +24,7 @@ export const ellohiwmCorporationWebhookHandler: RequestHandler = async (req, res
       // Record confirmed independent charge and issue signed receipt
       break;
     case 'checkout.session.completed':
-      // Reconcile self-hosted checkout completion on www.ellohiwmuniversal.cosmic
+      // Reconcile self-hosted checkout completion on www.ellohiwmuniversal.studio.cosmic
       break;
     case 'credits.purchased':
       // Register purchased Wondera AI credits awaiting charge settlement

@@ -15,7 +15,7 @@ const getDnsSecret = () => process.env.ELLOHIWMCORPORATION_DNS_API_SECRET?.trim(
 
 export const unifiedRouter = express.Router();
 
-// 1. Create an independent checkout session bound strictly to www.ellohiwmuniversal.cosmic
+// 1. Create an independent checkout session bound strictly to www.ellohiwmuniversal.studio.cosmic
 unifiedRouter.post('/api/unified/checkout', async (req, res) => {
   const { productId, divisionCode, domainName, creditPackId, customCredits, slug } = (req.body || {}) as {
     productId?: string;

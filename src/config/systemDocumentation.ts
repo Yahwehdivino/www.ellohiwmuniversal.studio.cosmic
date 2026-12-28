@@ -59,18 +59,18 @@ export const DOCUMENTATION_SECTIONS: DocumentationSection[] = [
     titleEs: 'Arquitectura Independiente y Separación Web vs. Administración del Sistema',
     titleEn: 'Independent Architecture & Public Website vs. System Administration Separation',
     summaryEs:
-      'Define la separación estricta entre la información pública del portal corporativo de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION y la consola privada de administración del sistema bajo el dominio oficial www.ellohiwmuniversal.cosmic.',
+      'Define la separación estricta entre la información pública del portal corporativo de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION y la consola privada de administración del sistema bajo el dominio oficial www.ellohiwmuniversal.studio.cosmic.',
     summaryEn:
-      'Defines the strict separation between the public corporate website of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION and the private system administration console under the official domain www.ellohiwmuniversal.cosmic.',
+      'Defines the strict separation between the public corporate website of ELLOHIWM® UNIVERSAL ESSENCE CORPORATION and the private system administration console under the official domain www.ellohiwmuniversal.studio.cosmic.',
     highlightsEs: [
       'Superficie Pública Web (/ y /sitio): contenido institucional, divisiones, catálogo público, manifiesto y contacto, alimentado exclusivamente por GET /api/public/site-info.',
-      'Checkout Autohospedado Independiente (/pay/:slug): pantalla propia de cobro de la compañía sobre www.ellohiwmuniversal.cosmic, sin pasarelas externas ni dependencia de Stripe.',
+      'Checkout Autohospedado Independiente (/pay/:slug): pantalla propia de cobro de la compañía sobre www.ellohiwmuniversal.studio.cosmic, sin pasarelas externas ni dependencia de Stripe.',
       'Consola de Administración (/admin/login y /admin/:module): separada por rutas URL reales y dividida internamente en dos espacios aislados: "Administración del Sistema" e "Información Página Web".',
       'Aislamiento de datos: la API pública nunca expone saldos, tarjetas, facturas, clientes, webhooks ni parámetros internos de tesorería.',
     ],
     highlightsEn: [
       'Public Web Surface (/ and /sitio): institutional presentation, divisions, public catalog, manifesto, and contact powered solely by GET /api/public/site-info.',
-      'Self-Hosted Independent Checkout (/pay/:slug): company-owned payment checkout hosted on www.ellohiwmuniversal.cosmic with zero Stripe or third-party gateway dependency.',
+      'Self-Hosted Independent Checkout (/pay/:slug): company-owned payment checkout hosted on www.ellohiwmuniversal.studio.cosmic with zero Stripe or third-party gateway dependency.',
       'Administration Console (/admin/login and /admin/:module): separated by real URL routes and split internally into two isolated workspaces: "System Administration" and "Website Information".',
       'Data isolation: the public API never exposes balances, cards, invoices, customers, webhooks, or internal treasury parameters.',
     ],
@@ -79,20 +79,20 @@ export const DOCUMENTATION_SECTIONS: DocumentationSection[] = [
         titleEs: 'Navegación entre superficies separadas',
         titleEn: 'Navigating between separated surfaces',
         stepsEs: [
-          'Portal de presentación institucional: acceder a / en https://www.ellohiwmuniversal.cosmic/.',
+          'Portal de presentación institucional: acceder a / en https://www.ellohiwmuniversal.studio.cosmic/.',
           'Página web corporativa completa: acceder a /sitio para consultar divisiones, servicios, manifiesto y contacto.',
           'Checkout propio de un enlace de pago: abrir /pay/<slug> (por ejemplo /pay/wondera-ai-create).',
           'Acceso administrativo privado: iniciar sesión en /admin/login para operar /admin y alternar entre "Administración del Sistema" e "Información Página Web".',
         ],
         stepsEn: [
-          'Institutional showcase portal: navigate to / at https://www.ellohiwmuniversal.cosmic/.',
+          'Institutional showcase portal: navigate to / at https://www.ellohiwmuniversal.studio.cosmic/.',
           'Full corporate website: navigate to /sitio for divisions, services, manifesto, and contact.',
           'Self-hosted payment link checkout: open /pay/<slug> (e.g. /pay/wondera-ai-create).',
           'Private admin access: sign in at /admin/login to operate /admin and switch between "System Administration" and "Website Information".',
         ],
       },
     ],
-    sampleSnippet: `Rutas Oficiales · www.ellohiwmuniversal.cosmic
+    sampleSnippet: `Rutas Oficiales · www.ellohiwmuniversal.studio.cosmic
 ├── /                  → Presentación institucional pública
 ├── /sitio             → Información de la Página Web corporativa
 ├── /pay/:slug         → Checkout propio independiente de la compañía
@@ -114,13 +114,13 @@ export const DOCUMENTATION_SECTIONS: DocumentationSection[] = [
     highlightsEs: [
       'Cálculo autoritativo en servidor: tarifas de procesamiento, montos netos, balances disponibles y totales MRR/ARR se calculan exclusivamente en el backend.',
       'Motor Radar antifraude integrado: evalúa cada transacción antes de liquidarla (bloqueo por monto alto, verificación CVC/AVS y revisión manual configurable en tiempo real).',
-      'Recibos firmados HMAC-SHA256: cada cobro, reembolso, factura pagada y transferencia genera un comprobante criptográfico verificable emitido por www.ellohiwmuniversal.cosmic.',
+      'Recibos firmados HMAC-SHA256: cada cobro, reembolso, factura pagada y transferencia genera un comprobante criptográfico verificable emitido por www.ellohiwmuniversal.studio.cosmic.',
       'Checkout propio en /pay/:slug: resuelve la oferta directamente desde el servidor, liquida el pago, emite factura pagada (INV-WEB-XXXX) y despacha evento webhook checkout.session.completed.',
     ],
     highlightsEn: [
       'Server-authoritative math: processing fees, net totals, available balances, and MRR/ARR are calculated strictly on the backend.',
       'Built-in Radar anti-fraud engine: evaluates every charge before settlement (high-amount block, CVC/AVS check, and configurable live review rules).',
-      'HMAC-SHA256 signed receipts: every charge, refund, paid invoice, and payout issues a verifiable cryptographic receipt from www.ellohiwmuniversal.cosmic.',
+      'HMAC-SHA256 signed receipts: every charge, refund, paid invoice, and payout issues a verifiable cryptographic receipt from www.ellohiwmuniversal.studio.cosmic.',
       'Self-hosted checkout at /pay/:slug: loads the canonical offer from server, settles payment, issues a paid invoice (INV-WEB-XXXX), and dispatches checkout.session.completed.',
     ],
     procedures: [
@@ -146,13 +146,13 @@ export const DOCUMENTATION_SECTIONS: DocumentationSection[] = [
         stepsEs: [
           'Abrir Administración del Sistema → Facturación & Comercio → Enlaces de pago.',
           'Crear un enlace indicando producto, slug único y monto USD (POST /api/ellohiwm-pay/payment-links).',
-          'Pulsar "Abrir Checkout Propio" para navegar a /pay/<slug> bajo www.ellohiwmuniversal.cosmic.',
+          'Pulsar "Abrir Checkout Propio" para navegar a /pay/<slug> bajo www.ellohiwmuniversal.studio.cosmic.',
           'Al completar el formulario de pago, POST /api/ellohiwm-pay/checkout/:slug/complete valida el monto canónico, genera factura pagada y muestra el recibo HMAC-SHA256.',
         ],
         stepsEn: [
           'Open System Administration → Billing & Commerce → Payment Links.',
           'Create a link with product name, unique slug, and USD amount (POST /api/ellohiwm-pay/payment-links).',
-          'Click "Open Own Checkout" to navigate to /pay/<slug> under www.ellohiwmuniversal.cosmic.',
+          'Click "Open Own Checkout" to navigate to /pay/<slug> under www.ellohiwmuniversal.studio.cosmic.',
           'Submitting the checkout calls POST /api/ellohiwm-pay/checkout/:slug/complete using canonical server pricing, issues a paid invoice, and shows the HMAC-SHA256 receipt.',
         ],
       },
@@ -279,9 +279,9 @@ export const DOCUMENTATION_SECTIONS: DocumentationSection[] = [
     titleEs: 'Dominio Oficial .cosmic, Registros DNS, CAA, DNSSEC, ICANN, Outlook y Sync Webhooks',
     titleEn: 'Official .cosmic Domain, DNS Records, CAA, DNSSEC, ICANN, Outlook & Sync Webhooks',
     summaryEs:
-      'Manual operativo de la infraestructura web de www.ellohiwmuniversal.cosmic: gestión de zona DNS (A, AAAA, CNAME, MX, TXT, CAA, SRV), validación de autoridades certificadoras, exportación BIND/JSON, consulta RDAP/ICANN, chequeo de salud DNSSEC, correo corporativo en Microsoft Outlook y webhook de sincronización en tiempo real.',
+      'Manual operativo de la infraestructura web de www.ellohiwmuniversal.studio.cosmic: gestión de zona DNS (A, AAAA, CNAME, MX, TXT, CAA, SRV), validación de autoridades certificadoras, exportación BIND/JSON, consulta RDAP/ICANN, chequeo de salud DNSSEC, correo corporativo en Microsoft Outlook y webhook de sincronización en tiempo real.',
     summaryEn:
-      'Operational manual for www.ellohiwmuniversal.cosmic web infrastructure: DNS zone management (A, AAAA, CNAME, MX, TXT, CAA, SRV), CA validation, BIND/JSON export, ICANN/RDAP lookup, DNSSEC live health checks, Microsoft Outlook corporate email, and real-time sync webhooks.',
+      'Operational manual for www.ellohiwmuniversal.studio.cosmic web infrastructure: DNS zone management (A, AAAA, CNAME, MX, TXT, CAA, SRV), CA validation, BIND/JSON export, ICANN/RDAP lookup, DNSSEC live health checks, Microsoft Outlook corporate email, and real-time sync webhooks.',
     highlightsEs: [
       'Validación interactiva CAA para DigiCert, Let’s Encrypt y Sectigo, previniendo emisiones no autorizadas de certificados TLS.',
       'Exportación inmediata de toda la zona .cosmic en formato estándar BIND (.zone) y JSON estructurado.',
@@ -365,7 +365,7 @@ www   300 IN CNAME ellohiwmuniversal.cosmic.
     ],
     sampleSnippet: `Encabezados de Verificación Webhook:
 x-ellohiwm-signature: <hmac-sha256-hex>
-x-ellohiwm-domain: www.ellohiwmuniversal.cosmic
+x-ellohiwm-domain: www.ellohiwmuniversal.studio.cosmic
 Content-Type: application/json`,
   },
   {
@@ -381,15 +381,15 @@ Content-Type: application/json`,
     summaryEn:
       'Practical guide for installing dependencies, configuring environment variables, running type checks and production builds, verifying service health, and operating the Express + Vite server on port 3000.',
     highlightsEs: [
-      'Variables recomendadas en servidor: ELLOHIWMCORPORATION_WEBHOOK_SECRET, GEMINI_API_KEY, APP_URL=https://www.ellohiwmuniversal.cosmic y PORT=3000.',
+      'Variables recomendadas en servidor: ELLOHIWMCORPORATION_WEBHOOK_SECRET, GEMINI_API_KEY, APP_URL=https://www.ellohiwmuniversal.studio.cosmic y PORT=3000.',
       'Verificación rápida de estado: GET /api/health y GET /api/unified/health confirman modo independiente (stripeDependency: false) y rutas separadas.',
-      'Redirección canónica 301 automática en producción de ellohiwmuniversal.cosmic hacia https://www.ellohiwmuniversal.cosmic.',
+      'Redirección canónica 301 automática en producción de ellohiwmuniversal.cosmic hacia https://www.ellohiwmuniversal.studio.cosmic.',
       'Compilación verificada con npm run lint (tsc --noEmit) y npm run build (Vite SPA + assets estáticos).',
     ],
     highlightsEn: [
-      'Recommended server variables: ELLOHIWMCORPORATION_WEBHOOK_SECRET, GEMINI_API_KEY, APP_URL=https://www.ellohiwmuniversal.cosmic, and PORT=3000.',
+      'Recommended server variables: ELLOHIWMCORPORATION_WEBHOOK_SECRET, GEMINI_API_KEY, APP_URL=https://www.ellohiwmuniversal.studio.cosmic, and PORT=3000.',
       'Quick health verification: GET /api/health and GET /api/unified/health confirm standalone mode (stripeDependency: false) and separated surfaces.',
-      'Automatic 301 canonical redirect in production from ellohiwmuniversal.cosmic to https://www.ellohiwmuniversal.cosmic.',
+      'Automatic 301 canonical redirect in production from ellohiwmuniversal.cosmic to https://www.ellohiwmuniversal.studio.cosmic.',
       'Verified build pipeline using npm run lint (tsc --noEmit) and npm run build (Vite SPA + static assets).',
     ],
     procedures: [
@@ -398,13 +398,13 @@ Content-Type: application/json`,
         titleEn: 'Pre-production checklist',
         stepsEs: [
           'Ejecutar npm install para asegurar dependencias actualizadas.',
-          'Configurar .env con ELLOHIWMCORPORATION_WEBHOOK_SECRET (mínimo 32 bytes aleatorios) y APP_URL=https://www.ellohiwmuniversal.cosmic.',
+          'Configurar .env con ELLOHIWMCORPORATION_WEBHOOK_SECRET (mínimo 32 bytes aleatorios) y APP_URL=https://www.ellohiwmuniversal.studio.cosmic.',
           'Ejecutar npm run lint y npm run build sin errores.',
           'Iniciar el servidor (npm start) y verificar respuestas HTTP 200 en /api/health, /api/public/site-info, /api/unified/health y /api/ellohiwm-pay/status.',
         ],
         stepsEn: [
           'Run npm install to ensure all dependencies are up to date.',
-          'Configure .env with ELLOHIWMCORPORATION_WEBHOOK_SECRET (at least 32 random bytes) and APP_URL=https://www.ellohiwmuniversal.cosmic.',
+          'Configure .env with ELLOHIWMCORPORATION_WEBHOOK_SECRET (at least 32 random bytes) and APP_URL=https://www.ellohiwmuniversal.studio.cosmic.',
           'Run npm run lint and npm run build with zero errors.',
           'Start the server (npm start) and verify HTTP 200 responses on /api/health, /api/public/site-info, /api/unified/health, and /api/ellohiwm-pay/status.',
         ],
@@ -439,8 +439,8 @@ export const API_ENDPOINT_DOCS: ApiEndpointDoc[] = [
     surface: 'Público Web',
     summaryEs: 'Devuelve la extensión oficial .cosmic y metadatos de resolución web.',
     summaryEn: 'Returns the official .cosmic extension and web resolution metadata.',
-    responseSummaryEs: 'Dominio oficial www.ellohiwmuniversal.cosmic, OpenSearch y extensión .cosmic.',
-    responseSummaryEn: 'Official domain www.ellohiwmuniversal.cosmic, OpenSearch, and .cosmic extension.',
+    responseSummaryEs: 'Dominio oficial www.ellohiwmuniversal.studio.cosmic, OpenSearch y extensión .cosmic.',
+    responseSummaryEn: 'Official domain www.ellohiwmuniversal.studio.cosmic, OpenSearch, and .cosmic extension.',
   },
   // Independent Payment & Treasury Engine
   {
@@ -567,8 +567,8 @@ export const API_ENDPOINT_DOCS: ApiEndpointDoc[] = [
     path: '/api/ellohiwm-pay/payment-links',
     group: 'independent-pay',
     surface: 'Sistema Admin',
-    summaryEs: 'Publica un enlace de pago autohospedado en https://www.ellohiwmuniversal.cosmic/pay/:slug.',
-    summaryEn: 'Publishes a self-hosted payment link at https://www.ellohiwmuniversal.cosmic/pay/:slug.',
+    summaryEs: 'Publica un enlace de pago autohospedado en https://www.ellohiwmuniversal.studio.cosmic/pay/:slug.',
+    summaryEn: 'Publishes a self-hosted payment link at https://www.ellohiwmuniversal.studio.cosmic/pay/:slug.',
     requestExample: '{"productName":"Suscripción Anual","slug":"plan-anual","amountUsd":990,"currency":"USD"}',
     responseSummaryEs: 'Enlace plink_ell_... con URL propia lista para compartir.',
     responseSummaryEn: 'Link plink_ell_... with ready-to-share company checkout URL.',
@@ -848,8 +848,8 @@ export const API_ENDPOINT_DOCS: ApiEndpointDoc[] = [
     path: '/api/unified/checkout',
     group: 'webhooks-health',
     surface: 'Sistema Admin',
-    summaryEs: 'Genera URL de checkout independiente bajo www.ellohiwmuniversal.cosmic/pay/:slug.',
-    summaryEn: 'Generates an independent checkout URL under www.ellohiwmuniversal.cosmic/pay/:slug.',
+    summaryEs: 'Genera URL de checkout independiente bajo www.ellohiwmuniversal.studio.cosmic/pay/:slug.',
+    summaryEn: 'Generates an independent checkout URL under www.ellohiwmuniversal.studio.cosmic/pay/:slug.',
     responseSummaryEs: 'mode: independent_live, stripeDependency: false y checkoutUrl oficial.',
     responseSummaryEn: 'mode: independent_live, stripeDependency: false, and official checkoutUrl.',
   },
@@ -872,8 +872,8 @@ export const API_ENDPOINT_DOCS: ApiEndpointDoc[] = [
     surface: 'Público Web',
     summaryEs: 'Comprobación base de disponibilidad del servidor Express y dominio .cosmic.',
     summaryEn: 'Baseline availability check for the Express server and .cosmic domain.',
-    responseSummaryEs: 'ok: true, domain: www.ellohiwmuniversal.cosmic y modo de ejecución.',
-    responseSummaryEn: 'ok: true, domain: www.ellohiwmuniversal.cosmic, and runtime mode.',
+    responseSummaryEs: 'ok: true, domain: www.ellohiwmuniversal.studio.cosmic y modo de ejecución.',
+    responseSummaryEn: 'ok: true, domain: www.ellohiwmuniversal.studio.cosmic, and runtime mode.',
   },
 ];
 
@@ -885,8 +885,8 @@ export function buildFullDocumentationMarkdown(language: 'es' | 'en'): string {
       : '# Complete Independent System Documentation — ELLOHIWM® UNIVERSAL ESSENCE CORPORATION',
     '',
     isEs
-      ? '- **Dominio Oficial**: `https://www.ellohiwmuniversal.cosmic` (Extensión `.cosmic`)'
-      : '- **Official Domain**: `https://www.ellohiwmuniversal.cosmic` (Extension `.cosmic`)',
+      ? '- **Dominio Oficial**: `https://www.ellohiwmuniversal.studio.cosmic` (Extensión `.cosmic`)'
+      : '- **Official Domain**: `https://www.ellohiwmuniversal.studio.cosmic` (Extension `.cosmic`)',
     isEs
       ? '- **Motor de Pagos**: `ELLOHIWM® Independent Payment & Treasury Core` (`stripeDependency: false`)'
       : '- **Payment Engine**: `ELLOHIWM® Independent Payment & Treasury Core` (`stripeDependency: false`)',

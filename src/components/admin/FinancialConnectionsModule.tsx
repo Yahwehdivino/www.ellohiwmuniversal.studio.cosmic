@@ -528,7 +528,7 @@ export function FinancialConnectionsModule() {
           name: customer?.name || CORPORATE_BOA_TREASURY.holderName,
           email: customer?.email || CORPORATE_BOA_TREASURY.holderEmail,
           phone: '+1 (800) 555-0190',
-          address: 'Oficina Central · www.ellohiwmuniversal.cosmic',
+          address: 'Oficina Central · www.ellohiwmuniversal.studio.cosmic',
         },
       ],
     };
@@ -638,7 +638,7 @@ export function FinancialConnectionsModule() {
       <section className="rounded-xl p-6 surface-card-gold flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         <div className="space-y-2">
           <p className="text-[11px] font-mono-tabular uppercase tracking-[0.16em] text-[#8A5510] dark:text-[#FFD86A]">
-            EllohiwmCorporation Financial Connections · www.ellohiwmuniversal.cosmic · /api/fc/accounts
+            EllohiwmCorporation Financial Connections · www.ellohiwmuniversal.studio.cosmic · /api/fc/accounts
           </p>
           <h3 className="font-display text-xl font-semibold text-[#061A40] dark:text-[#F7F4E8]">
             {isEs
@@ -677,8 +677,8 @@ export function FinancialConnectionsModule() {
         <ShieldCheck className="w-4 h-4 text-[#2E5420] dark:text-[#86C46D] shrink-0 mt-0.5" aria-hidden="true" />
         <span>
           {isEs
-            ? 'Motor Independiente de Conexiones Financieras (/api/fc/*) bajo www.ellohiwmuniversal.cosmic: todas las sesiones, vinculaciones, actualizaciones de saldo y desconexiones se procesan directamente en el servidor de la compañía.'
-            : 'Independent Financial Connections Engine (/api/fc/*) on www.ellohiwmuniversal.cosmic: sessions, account links, balance refreshes, and disconnects execute directly on the company server.'}
+            ? 'Motor Independiente de Conexiones Financieras (/api/fc/*) bajo www.ellohiwmuniversal.studio.cosmic: todas las sesiones, vinculaciones, actualizaciones de saldo y desconexiones se procesan directamente en el servidor de la compañía.'
+            : 'Independent Financial Connections Engine (/api/fc/*) on www.ellohiwmuniversal.studio.cosmic: sessions, account links, balance refreshes, and disconnects execute directly on the company server.'}
         </span>
       </div>
 

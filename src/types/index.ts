@@ -147,6 +147,8 @@ export type AdminModuleId =
   | 'ellohiwmcorporation-financial-connections'
   | 'ellohiwmcorporation-commerce'
   | 'ellohiwmcorporation-store'
+  | 'store-marketing'
+  | 'essencetech-app-cloud'
   | 'ellohiwmcorporation-developers';
 
 export type WellnessFocusArea =

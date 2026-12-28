@@ -8,9 +8,16 @@ import { unifiedRouter } from './server/unifiedPlatform.ts';
 import { financialConnectionsRouter } from './server/financialConnections.ts';
 import { cosmicRegistryRouter } from './server/cosmicRegistry.ts';
 import { dnsSyncWebhookRouter } from './server/dnsSyncWebhook.ts';
+import { dnsPropagationStreamRouter } from './server/dnsPropagationStream.ts';
+import { dnsWebhookLogsRouter } from './server/dnsWebhookLogs.ts';
+import { essenceAppCloudRouter } from './server/essenceAppCloud.ts';
+import { microsoftStoreOAuthRouter } from './server/microsoftStoreOAuth.ts';
+import { sunbizLegalVaultRouter } from './server/sunbizLegalVault.ts';
 import { creditsBillingRouter } from './server/creditsBilling.ts';
 import { independentBillingRouter } from './server/independentBillingEngine.ts';
 import { internationalGatewaysRouter } from './server/internationalGateways.ts';
+import { marketplaceChannelsRouter } from './server/marketplaceChannels.ts';
+import { amazonSpApiRouter } from './server/amazonSpApi.ts';
 import { ellohiwmCorporationWebhookHandler } from './server/webhooks/ellohiwmcorporation.ts';
 
 type Language = 'es' | 'en';
@@ -172,11 +179,15 @@ async function startServer() {
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
     res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
 
-    // Canonicalize with www -> https://www.ellohiwmuniversal.cosmic in production
+    // Canonicalize with www -> https://www.ellohiwmuniversal.studio.cosmic in production
     const rawHost = (req.headers['x-forwarded-host'] || req.headers.host || '').toString().toLowerCase();
     const hostWithoutPort = rawHost.split(':')[0];
-    if (IS_PRODUCTION && hostWithoutPort === 'ellohiwmuniversal.cosmic') {
-      res.redirect(301, `https://www.ellohiwmuniversal.cosmic${req.originalUrl}`);
+    if (
+      IS_PRODUCTION &&
+      (hostWithoutPort === 'ellohiwmuniversal.cosmic' ||
+        hostWithoutPort === 'ellohiwmuniversal.studio.cosmic')
+    ) {
+      res.redirect(301, `https://www.ellohiwmuniversal.studio.cosmic${req.originalUrl}`);
       return;
     }
 
@@ -190,7 +201,7 @@ async function startServer() {
       ok: true,
       service: 'ellohiwm-essencetech-api',
       domainName: 'ellohiwmuniversal',
-      domain: 'www.ellohiwmuniversal.cosmic',
+      domain: 'www.ellohiwmuniversal.studio.cosmic',
       extension: '.cosmic',
       openSearchUrl: '/opensearch.xml',
       mode: IS_PRODUCTION ? 'production' : 'development',
@@ -203,7 +214,14 @@ async function startServer() {
   app.use(financialConnectionsRouter);
   app.use(cosmicRegistryRouter);
   app.use(dnsSyncWebhookRouter);
+  app.use(dnsPropagationStreamRouter);
+  app.use(dnsWebhookLogsRouter);
+  app.use(essenceAppCloudRouter);
+  app.use(microsoftStoreOAuthRouter);
+  app.use(sunbizLegalVaultRouter);
   app.use(creditsBillingRouter);
+  app.use(marketplaceChannelsRouter);
+  app.use(amazonSpApiRouter);
   app.post('/api/webhooks/ellohiwmcorporation-payments', ellohiwmCorporationWebhookHandler);
   app.post('/api/webhooks/ellohiwmcorporation-web', ellohiwmCorporationWebhookHandler);
   app.post('/api/webhooks/unified', ellohiwmCorporationWebhookHandler);

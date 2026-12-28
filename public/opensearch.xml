@@ -4,8 +4,8 @@
   <Description>Buscador y portal web oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION (extensión web exclusiva .cosmic).</Description>
   <InputEncoding>UTF-8</InputEncoding>
   <OutputEncoding>UTF-8</OutputEncoding>
-  <Url type="text/html" method="get" template="https://www.ellohiwmuniversal.cosmic/?q={searchTerms}" />
-  <Image width="512" height="512" type="image/png">https://www.ellohiwmuniversal.cosmic/assets/aistudio/Designer__6__fb10f980.png</Image>
+  <Url type="text/html" method="get" template="https://www.ellohiwmuniversal.studio.cosmic/?q={searchTerms}" />
+  <Image width="512" height="512" type="image/png">https://www.ellohiwmuniversal.studio.cosmic/assets/aistudio/Designer__6__fb10f980.png</Image>
   <Developer>ELLOHIWM® UNIVERSAL ESSENCE CORPORATION</Developer>
   <Language>es</Language>
   <Language>en</Language>

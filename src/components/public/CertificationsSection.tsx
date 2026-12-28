@@ -189,8 +189,8 @@ const INTERNATIONAL_STANDARDS: CertificationStandard[] = [
     titleEn: 'Universal Web Accessibility & Digital Inclusion',
     authorityEs: 'World Wide Web Consortium (W3C · WAI)',
     authorityEn: 'World Wide Web Consortium (W3C · WAI)',
-    scopeEs: 'www.ellohiwmuniversal.cosmic · Interfaces Públicas y Privadas',
-    scopeEn: 'www.ellohiwmuniversal.cosmic · Public & Private Digital Interfaces',
+    scopeEs: 'www.ellohiwmuniversal.studio.cosmic · Interfaces Públicas y Privadas',
+    scopeEn: 'www.ellohiwmuniversal.studio.cosmic · Public & Private Digital Interfaces',
     summaryEs:
       'Asegura que cualquier persona pueda explorar la información corporativa sin barreras visuales, motoras o de dispositivo mediante diseño inclusivo nativo.',
     summaryEn:

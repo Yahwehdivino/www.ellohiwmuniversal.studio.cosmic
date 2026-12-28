@@ -1,7 +1,7 @@
 export interface WebExtensionEntry {
   tld: '.cosmic';
   domainName: 'ellohiwmuniversal';
-  fullDomain: 'www.ellohiwmuniversal.cosmic';
+  fullDomain: 'www.ellohiwmuniversal.studio.cosmic';
   category: 'corporate';
   status: 'active';
   isPrimary: true;
@@ -26,12 +26,12 @@ export const AUTHORITATIVE_NAMESERVERS: string[] = [
 
 export const OFFICIAL_DOMAIN_NAME = 'ellohiwmuniversal';
 export const OFFICIAL_WEB_EXTENSION = '.cosmic';
-export const OFFICIAL_FULL_DOMAIN = 'www.ellohiwmuniversal.cosmic';
+export const OFFICIAL_FULL_DOMAIN = 'www.ellohiwmuniversal.studio.cosmic';
 
 export const COSMIC_WEB_EXTENSION: WebExtensionEntry = {
   tld: '.cosmic',
   domainName: 'ellohiwmuniversal',
-  fullDomain: 'www.ellohiwmuniversal.cosmic',
+  fullDomain: 'www.ellohiwmuniversal.studio.cosmic',
   category: 'corporate',
   status: 'active',
   isPrimary: true,

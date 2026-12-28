@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import express from 'express';
 import { WONDERA_SERVICE_URL } from './creditsBilling.ts';
 
-export const COMPANY_DOMAIN = 'www.ellohiwmuniversal.cosmic';
+export const COMPANY_DOMAIN = 'www.ellohiwmuniversal.studio.cosmic';
 export const COMPANY_ORIGIN = `https://${COMPANY_DOMAIN}`;
 export const INDEPENDENT_ENGINE_NAME = 'ELLOHIWM® Independent Payment & Treasury Core';
 export const INDEPENDENT_ENGINE_VERSION = '2.0.0-standalone';
@@ -269,8 +269,8 @@ const productsStore: IndependentProduct[] = [
   },
   {
     id: 'prod_ell_cosmic_renewal',
-    nameEs: 'Renovación Dominio Oficial www.ellohiwmuniversal.cosmic',
-    nameEn: 'Official Domain Renewal www.ellohiwmuniversal.cosmic',
+    nameEs: 'Renovación Dominio Oficial www.ellohiwmuniversal.studio.cosmic',
+    nameEn: 'Official Domain Renewal www.ellohiwmuniversal.studio.cosmic',
     divisionCode: 'CORP',
     source: 'ellohiwmcorporation_web',
     unitAmountUsd: 48,
@@ -306,7 +306,7 @@ const paymentLinksStore: IndependentPaymentLink[] = [
     id: 'plink_cosmic_renewal',
     slug: 'cosmic-domain-renewal',
     productId: 'prod_ell_cosmic_renewal',
-    productName: 'Renovación Dominio Oficial www.ellohiwmuniversal.cosmic',
+    productName: 'Renovación Dominio Oficial www.ellohiwmuniversal.studio.cosmic',
     divisionCode: 'CORP',
     amountUsd: 48,
     currency: 'USD',
@@ -986,7 +986,7 @@ independentBillingRouter.patch('/api/ellohiwm-pay/invoices/:id/status', (req, re
 });
 
 /**
- * 7. INDEPENDENT PAYMENT LINKS + SELF-HOSTED CHECKOUT ON www.ellohiwmuniversal.cosmic/pay/:slug
+ * 7. INDEPENDENT PAYMENT LINKS + SELF-HOSTED CHECKOUT ON www.ellohiwmuniversal.studio.cosmic/pay/:slug
  */
 independentBillingRouter.post('/api/ellohiwm-pay/payment-links', (req, res) => {
   const body = (req.body || {}) as Record<string, unknown>;

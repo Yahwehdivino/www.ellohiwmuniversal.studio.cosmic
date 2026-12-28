@@ -115,6 +115,15 @@ export interface EllohiwmPayout {
   status: 'paid' | 'in_transit' | 'scheduled';
   arrivalDate: string;
   createdAt: string;
+  source?: 'wondera_ai' | 'platform';
+  method?: string;
+  methodLabel?: string;
+  orderCount?: number;
+  totalCredits?: number;
+  receiptId?: string;
+  receiptSignature?: string;
+  memo?: string;
+  settlementMode?: 'internal_ledger_manual_bank';
 }
 
 export interface RadarRule {
@@ -229,6 +238,13 @@ export interface FinancialConnectionsSession {
 }
 
 export type CreditOrderStatus = 'pending_charge' | 'charged' | 'refunded';
+export type CreditBankStatus = 'pending_deposit' | 'deposited_to_bank';
+export type WonderaBankMethod =
+  | 'ach'
+  | 'wire_domestic'
+  | 'wire_swift'
+  | 'zelle'
+  | 'business_check';
 
 export interface WonderaCreditPack {
   id: string;
@@ -267,6 +283,11 @@ export interface CreditPurchaseOrder {
   purchasedAt: string;
   chargedAt?: string;
   refundedAt?: string;
+  bankStatus?: CreditBankStatus;
+  bankPayoutId?: string;
+  bankAccountId?: string;
+  bankMethod?: WonderaBankMethod;
+  bankSettledAt?: string;
 }
 
 export interface UnifiedPlatformState {
@@ -340,7 +361,7 @@ export const DEFAULT_BOA_FC_ACCOUNT: FinancialConnectionsAccount = {
       name: CORPORATE_BOA_TREASURY.holderName,
       email: CORPORATE_BOA_TREASURY.holderEmail,
       phone: '+1 (800) 555-0190',
-      address: 'Oficina Central · www.ellohiwmuniversal.cosmic',
+      address: 'Oficina Central · www.ellohiwmuniversal.studio.cosmic',
     },
   ],
   accountNumberMasked: CORPORATE_BOA_TREASURY.accountNumberMasked,
@@ -595,8 +616,8 @@ export const UNIFIED_SERVICE_CATALOG: UnifiedServiceItem[] = [
     categoryEn: 'Engineering & API',
     titleEs: 'Motor Propio, API y Webhooks Independientes',
     titleEn: 'Proprietary Engine, API & Independent Webhooks',
-    summaryEs: 'Procedimientos propios en servidor bajo www.ellohiwmuniversal.cosmic, firma HMAC-SHA256 y webhooks unificados EllohiwmCorporation.',
-    summaryEn: 'Proprietary server procedures on www.ellohiwmuniversal.cosmic, HMAC-SHA256 signing, and unified EllohiwmCorporation webhooks.',
+    summaryEs: 'Procedimientos propios en servidor bajo www.ellohiwmuniversal.studio.cosmic, firma HMAC-SHA256 y webhooks unificados EllohiwmCorporation.',
+    summaryEn: 'Proprietary server procedures on www.ellohiwmuniversal.studio.cosmic, HMAC-SHA256 signing, and unified EllohiwmCorporation webhooks.',
     capabilitiesEs: ['Logs de eventos firmados', 'Despacho HMAC-SHA256', 'Cero dependencia externa'],
     capabilitiesEn: ['Signed event logs', 'HMAC-SHA256 dispatch', 'Zero external gateway'],
     linkedModule: 'ellohiwmcorporation-developers',
@@ -665,7 +686,7 @@ export const DEFAULT_UNIFIED_PLATFORM_STATE: UnifiedPlatformState = {
   webhookEndpoints: [
     {
       id: 'we_unified',
-      url: 'https://www.ellohiwmuniversal.cosmic/api/webhooks/unified',
+      url: 'https://www.ellohiwmuniversal.studio.cosmic/api/webhooks/unified',
       provider: 'bridge',
       events: [
         'payment_intent.succeeded',
@@ -680,14 +701,14 @@ export const DEFAULT_UNIFIED_PLATFORM_STATE: UnifiedPlatformState = {
     },
     {
       id: 'we_ellohiwmcorporation_pay',
-      url: 'https://www.ellohiwmuniversal.cosmic/api/webhooks/ellohiwmcorporation-payments',
+      url: 'https://www.ellohiwmuniversal.studio.cosmic/api/webhooks/ellohiwmcorporation-payments',
       provider: 'ellohiwmcorporation_pay',
       events: ['charge.refunded', 'charge.dispute.created', 'payout.paid'],
       enabled: true,
     },
     {
       id: 'we_ellohiwmcorporation_web',
-      url: 'https://www.ellohiwmuniversal.cosmic/api/webhooks/ellohiwmcorporation-web',
+      url: 'https://www.ellohiwmuniversal.studio.cosmic/api/webhooks/ellohiwmcorporation-web',
       provider: 'ellohiwmcorporation_web',
       events: ['domain.transfer_lock.changed', 'hosting.cache.purged'],
       enabled: true,
@@ -719,9 +740,9 @@ export const INTEGRATION_MODULES: IntegrationModuleDef[] = [
     category: 'payments',
     fileName: 'server/independentBillingEngine.ts',
     descriptionEs:
-      'Ejecuta cobros directos, reembolsos, facturas, suscripciones, enlaces /pay/:slug, Radar antifraude, payouts y API pública separada /api/public/site-info bajo www.ellohiwmuniversal.cosmic sin pasarelas externas.',
+      'Ejecuta cobros directos, reembolsos, facturas, suscripciones, enlaces /pay/:slug, Radar antifraude, payouts y API pública separada /api/public/site-info bajo www.ellohiwmuniversal.studio.cosmic sin pasarelas externas.',
     descriptionEn:
-      'Runs direct charges, refunds, invoices, subscriptions, /pay/:slug hosted checkout, Fraud Radar, payouts, and isolated /api/public/site-info on www.ellohiwmuniversal.cosmic with zero third-party gateways.',
+      'Runs direct charges, refunds, invoices, subscriptions, /pay/:slug hosted checkout, Fraud Radar, payouts, and isolated /api/public/site-info on www.ellohiwmuniversal.studio.cosmic with zero third-party gateways.',
     statusEs: '100% Independiente',
     statusEn: '100% Independent',
   },
@@ -732,9 +753,9 @@ export const INTEGRATION_MODULES: IntegrationModuleDef[] = [
     category: 'payments',
     fileName: 'server/unifiedPlatform.ts',
     descriptionEs:
-      'Une el ciclo de compra de EllohiwmCorporation Checkout con la activación automática de dominios, DNS y hosting sobre el dominio oficial www.ellohiwmuniversal.cosmic.',
+      'Une el ciclo de compra de EllohiwmCorporation Checkout con la activación automática de dominios, DNS y hosting sobre el dominio oficial www.ellohiwmuniversal.studio.cosmic.',
     descriptionEn:
-      'Connects EllohiwmCorporation Checkout lifecycle events directly with domain, DNS, and hosting provisioning on the official domain www.ellohiwmuniversal.cosmic.',
+      'Connects EllohiwmCorporation Checkout lifecycle events directly with domain, DNS, and hosting provisioning on the official domain www.ellohiwmuniversal.studio.cosmic.',
     statusEs: 'Integrado en servidor',
     statusEn: 'Integrated on server',
   },
@@ -797,9 +818,9 @@ export const INTEGRATION_MODULES: IntegrationModuleDef[] = [
     category: 'commerce',
     fileName: 'src/utils/paymentLinkUrl.ts',
     descriptionEs:
-      'Construye la URL pública sobre el dominio oficial www.ellohiwmuniversal.cosmic para compartir enlaces de cobro alineados con cada división.',
+      'Construye la URL pública sobre el dominio oficial www.ellohiwmuniversal.studio.cosmic para compartir enlaces de cobro alineados con cada división.',
     descriptionEn:
-      'Builds canonical shareable URLs on www.ellohiwmuniversal.cosmic aligned with each corporate division.',
+      'Builds canonical shareable URLs on www.ellohiwmuniversal.studio.cosmic aligned with each corporate division.',
     statusEs: 'Integrado en utilidades',
     statusEn: 'Integrated in utilities',
   },

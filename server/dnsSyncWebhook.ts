@@ -2,6 +2,10 @@ import crypto from 'node:crypto';
 import dns from 'node:dns/promises';
 import net from 'node:net';
 import express from 'express';
+import {
+  getSharedDnsWebhookSecret,
+  recordIncomingDnsWebhookLog,
+} from './dnsWebhookLogs.ts';
 
 export type CloudDnsProviderId =
   | 'cloudflare'
@@ -56,15 +60,8 @@ const VALID_PROVIDERS = new Set<CloudDnsProviderId>([
   'custom-webhook',
 ]);
 
-// Runtime fallback secret if DNS_SYNC_WEBHOOK_SECRET is not set in environment
-const RUNTIME_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
-
 function getWebhookSigningSecret(): string {
-  return (
-    process.env.DNS_SYNC_WEBHOOK_SECRET?.trim() ||
-    process.env.ELLOHIWMCORPORATION_WEBHOOK_SECRET?.trim() ||
-    RUNTIME_FALLBACK_SECRET
-  );
+  return getSharedDnsWebhookSecret().secret;
 }
 
 const PROVIDER_METADATA: Record<
@@ -373,6 +370,18 @@ dnsSyncWebhookRouter.post('/api/cosmic/dns-sync/webhook', async (req, res) => {
   }
 
   if (sanitizedRecords.length === 0) {
+    recordIncomingDnsWebhookLog({
+      req,
+      endpoint: '/api/cosmic/dns-sync/webhook',
+      eventType: rawEventType,
+      zone: 'ellohiwmuniversal.cosmic',
+      httpStatus: 400,
+      verificationStatus: 'invalid_payload',
+      latencyMs: performance.now() - sweepStart,
+      recordCount: 0,
+      sourceService: 'dns-sync-internal',
+      errorDetail: 'Provide at least one valid DNS record to synchronize.',
+    });
     res.status(400).json({
       ok: false,
       error: 'Provide at least one valid DNS record to synchronize.',
@@ -541,6 +550,18 @@ dnsSyncWebhookRouter.post('/api/cosmic/dns-sync/webhook', async (req, res) => {
 
   recordDelivery(receipt);
 
+  recordIncomingDnsWebhookLog({
+    req,
+    endpoint: '/api/cosmic/dns-sync/webhook',
+    eventType: rawEventType,
+    zone,
+    httpStatus: overallOk ? 200 : 207,
+    verificationStatus: 'internal_signed',
+    latencyMs: totalLatencyMs,
+    recordCount: sanitizedRecords.length,
+    sourceService: 'dns-sync-internal',
+  });
+
   res.status(overallOk ? 200 : 207).json({
     ...receipt,
     recentDeliveries: DELIVERY_LOG,
@@ -549,9 +570,36 @@ dnsSyncWebhookRouter.post('/api/cosmic/dns-sync/webhook', async (req, res) => {
 
 // 3. Built-in HMAC-verified DNS sync receiver endpoint (loopback/webhook test verification)
 dnsSyncWebhookRouter.post('/api/webhooks/dns-sync-receiver', (req, res) => {
+  const started = performance.now();
+  const bodyObj = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+  const eventType =
+    typeof bodyObj.eventType === 'string' && bodyObj.eventType.trim()
+      ? bodyObj.eventType.trim().slice(0, 80)
+      : req.header('x-ellohiwm-event') || 'dns.zone.sync_received';
+  const zone =
+    typeof bodyObj.zone === 'string' && bodyObj.zone.trim()
+      ? bodyObj.zone.trim().slice(0, 120)
+      : req.header('x-ellohiwm-zone') || 'ellohiwmuniversal.cosmic';
+  const recordCount = Array.isArray(bodyObj.records)
+    ? bodyObj.records.length
+    : typeof bodyObj.recordCount === 'number'
+    ? bodyObj.recordCount
+    : null;
+
   const sigHeader = req.header('x-ellohiwm-dns-signature') || '';
   const match = /^t=(\d+),v1=([a-f0-9]{64})$/i.exec(sigHeader.trim());
   if (!match) {
+    recordIncomingDnsWebhookLog({
+      req,
+      endpoint: '/api/webhooks/dns-sync-receiver',
+      eventType,
+      zone,
+      httpStatus: 401,
+      verificationStatus: sigHeader ? 'invalid_signature' : 'unsigned',
+      latencyMs: performance.now() - started,
+      recordCount,
+      errorDetail: sigHeader ? 'Invalid signature format.' : 'Missing x-ellohiwm-dns-signature header.',
+    });
     res.status(401).json({ received: false, error: 'Invalid signature format' });
     return;
   }
@@ -559,6 +607,17 @@ dnsSyncWebhookRouter.post('/api/webhooks/dns-sync-receiver', (req, res) => {
   const timestampSec = Number(match[1]);
   const providedHex = match[2].toLowerCase();
   if (Math.abs(Math.floor(Date.now() / 1000) - timestampSec) > 300) {
+    recordIncomingDnsWebhookLog({
+      req,
+      endpoint: '/api/webhooks/dns-sync-receiver',
+      eventType,
+      zone,
+      httpStatus: 401,
+      verificationStatus: 'expired_timestamp',
+      latencyMs: performance.now() - started,
+      recordCount,
+      errorDetail: 'Expired signature timestamp (±300s).',
+    });
     res.status(401).json({ received: false, error: 'Expired signature timestamp' });
     return;
   }
@@ -572,9 +631,31 @@ dnsSyncWebhookRouter.post('/api/webhooks/dns-sync-receiver', (req, res) => {
   const a = Buffer.from(providedHex, 'hex');
   const b = Buffer.from(expectedHex, 'hex');
   if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    recordIncomingDnsWebhookLog({
+      req,
+      endpoint: '/api/webhooks/dns-sync-receiver',
+      eventType,
+      zone,
+      httpStatus: 401,
+      verificationStatus: 'invalid_signature',
+      latencyMs: performance.now() - started,
+      recordCount,
+      errorDetail: 'Signature verification failed.',
+    });
     res.status(401).json({ received: false, error: 'Signature verification failed' });
     return;
   }
 
-  res.json({ received: true, verified: true });
+  const entry = recordIncomingDnsWebhookLog({
+    req,
+    endpoint: '/api/webhooks/dns-sync-receiver',
+    eventType,
+    zone,
+    httpStatus: 200,
+    verificationStatus: 'verified',
+    latencyMs: performance.now() - started,
+    recordCount,
+  });
+
+  res.json({ received: true, verified: true, logId: entry.id });
 });

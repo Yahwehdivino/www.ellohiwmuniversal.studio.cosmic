@@ -5,77 +5,77 @@
   xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
 >
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://www.ellohiwmuniversal.cosmic/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.ellohiwmuniversal.studio.cosmic/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/" />
     <image:image>
-      <image:loc>https://www.ellohiwmuniversal.cosmic/assets/aistudio/Designer__6__fb10f980.png</image:loc>
+      <image:loc>https://www.ellohiwmuniversal.studio.cosmic/assets/aistudio/Designer__6__fb10f980.png</image:loc>
       <image:title>ELLOHIWM® UNIVERSAL ESSENCE CORPORATION</image:title>
       <image:caption>Emblema oficial de ELLOHIWM® UNIVERSAL ESSENCE CORPORATION</image:caption>
     </image:image>
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/01-presentacion.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/01-presentacion.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/01-presentacion.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/01-presentacion.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/01-presentacion.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/01-presentacion.html" />
     <image:image>
-      <image:loc>https://www.ellohiwmuniversal.cosmic/assets/aistudio/Designer__6__fb10f980.png</image:loc>
+      <image:loc>https://www.ellohiwmuniversal.studio.cosmic/assets/aistudio/Designer__6__fb10f980.png</image:loc>
       <image:title>Arquitectura del Emblema Oficial — ELLOHIWM®</image:title>
     </image:image>
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/02-nosotros.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/02-nosotros.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/02-nosotros.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/02-nosotros.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/02-nosotros.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/02-nosotros.html" />
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/03-estructura.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/03-estructura.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/03-estructura.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/03-estructura.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/03-estructura.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/03-estructura.html" />
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/04-divisiones.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/04-divisiones.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/04-divisiones.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/04-divisiones.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/04-divisiones.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/04-divisiones.html" />
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/05-fundacion.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/05-fundacion.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/05-fundacion.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/05-fundacion.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/05-fundacion.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/05-fundacion.html" />
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/06-tecnologia.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/06-tecnologia.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/06-tecnologia.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/06-tecnologia.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/06-tecnologia.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/06-tecnologia.html" />
   </url>
   <url>
-    <loc>https://www.ellohiwmuniversal.cosmic/diapositivas/07-contactenos.html</loc>
+    <loc>https://www.ellohiwmuniversal.studio.cosmic/diapositivas/07-contactenos.html</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.cosmic/diapositivas/07-contactenos.html" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.cosmic/diapositivas/07-contactenos.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/07-contactenos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.ellohiwmuniversal.studio.cosmic/diapositivas/07-contactenos.html" />
   </url>
 </urlset>

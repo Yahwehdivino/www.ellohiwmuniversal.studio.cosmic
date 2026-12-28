@@ -14,52 +14,7 @@ import { useApp } from '../../context/AppContext';
 import type { ThemeMode } from '../../types';
 import starrySkyBg from '../../assets/images/presentation_starry_sky_1798076514862.jpg';
 
-interface AmbientPointParticle {
-  ux: number;
-  uy: number;
-  uz: number;
-  sphereRadius: number;
-  radius: number;
-  alpha: number;
-  twinkleSpeed: number;
-  twinklePhase: number;
-  hue: 'diamond' | 'gold' | 'jade' | 'sapphire';
-  offsetX: number;
-  offsetY: number;
-}
-
-interface AuraOrbParticle {
-  ringIndex: number;
-  angle: number;
-  speed: number;
-  size: number;
-  hue: 'gold' | 'jade' | 'diamond';
-}
-
-interface CursorSparkParticle {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  life: number;
-  maxLife: number;
-  size: number;
-  hue: 'gold' | 'jade' | 'diamond' | 'sapphire';
-  swirl: number;
-}
-
-interface AuraPulseWave {
-  x: number;
-  y: number;
-  radius: number;
-  maxRadius: number;
-  alpha: number;
-  hue: 'gold' | 'jade' | 'sapphire';
-}
-
 const PHI = 1.61803398875;
-const MAX_CURSOR_PARTICLES = 170;
-const MAX_PULSE_WAVES = 10;
 
 // Axial 3D tilt presets for each of the 5 golden-ratio gyroscopic orbital rings
 const RING_3D_INCLINATIONS: { tiltX: number; tiltZ: number }[] = [
@@ -100,47 +55,6 @@ function rotateVec3(v: Vec3, rx: number, ry: number, rz: number): Vec3 {
   const y3 = x * sinZ + y * cosZ;
 
   return [x3, y3, z];
-}
-
-function createAmbientField(count: number): AmbientPointParticle[] {
-  const hues: AmbientPointParticle['hue'][] = ['diamond', 'diamond', 'gold', 'jade', 'sapphire'];
-  return Array.from({ length: count }, (_, idx) => {
-    // Fibonacci sphere distribution for smooth 3D volumetric depth
-    const u = ((idx + 0.5) / count) * 2 - 1;
-    const phi = idx * PHI * Math.PI * 2;
-    const rHoriz = Math.sqrt(Math.max(0, 1 - u * u));
-    return {
-      ux: Math.cos(phi) * rHoriz,
-      uy: u,
-      uz: Math.sin(phi) * rHoriz,
-      sphereRadius: 0.54 + Math.random() * 0.54,
-      radius: 0.55 + Math.random() * 1.65,
-      alpha: 0.25 + Math.random() * 0.65,
-      twinkleSpeed: 0.45 + Math.random() * 1.4,
-      twinklePhase: (idx * PHI) % (Math.PI * 2),
-      hue: hues[idx % hues.length],
-      offsetX: 0,
-      offsetY: 0,
-    };
-  });
-}
-
-function createAuraOrbs(): AuraOrbParticle[] {
-  const hues: AuraOrbParticle['hue'][] = ['gold', 'jade', 'diamond'];
-  const orbs: AuraOrbParticle[] = [];
-  for (let ring = 0; ring < 5; ring++) {
-    const count = 3 + ring * 2;
-    for (let i = 0; i < count; i++) {
-      orbs.push({
-        ringIndex: ring,
-        angle: (Math.PI * 2 * i) / count + ring * 0.45,
-        speed: (ring % 2 === 0 ? 1 : -1) * (0.12 + (4 - ring) * 0.045),
-        size: 1.85 + (ring === 0 ? 1.1 : 0.45),
-        hue: hues[(ring + i) % hues.length],
-      });
-    }
-  }
-  return orbs;
 }
 
 const ROTATING_CODE_GLYPHS = '01ΩΦΔΨΣΛ#✦ABCDEFGHJKLMNPQRSTUVWXYZ';
@@ -262,7 +176,6 @@ export function KaiPresentationPage() {
   const rotationSpeedRef = useRef<number>(1.0);
   const themeRef = useRef<ThemeMode>(theme);
   const figureFadeRef = useRef<number>(1);
-  const triggerResonanceRef = useRef<(() => void) | null>(null);
   const redrawReducedRef = useRef<(() => void) | null>(null);
 
   const pointerRef = useRef({
@@ -304,7 +217,6 @@ export function KaiPresentationPage() {
   useEffect(() => {
     figureIdRef.current = figureId;
     figureFadeRef.current = 0.08;
-    triggerResonanceRef.current?.();
     redrawReducedRef.current?.();
   }, [figureId]);
 
@@ -340,7 +252,6 @@ export function KaiPresentationPage() {
 
   useEffect(() => {
     themeRef.current = theme;
-    triggerResonanceRef.current?.();
     redrawReducedRef.current?.();
   }, [theme]);
 
@@ -357,7 +268,7 @@ export function KaiPresentationPage() {
     return () => window.clearInterval(timer);
   }, [setTheme]);
 
-  // Interactive HTML5 Canvas: Permanent Rotating 3D Geometric Structure, Gyroscopic Rings & Particles
+  // Interactive HTML5 Canvas: Rotating 3D Geometric Structure & Gyroscopic Rings (no particle emission)
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -367,12 +278,6 @@ export function KaiPresentationPage() {
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const fieldPoints = createAmbientField(170);
-    const orbs = createAuraOrbs();
-    const sparks: CursorSparkParticle[] = [];
-    const pulses: AuraPulseWave[] = [];
-    const sparkHues: CursorSparkParticle['hue'][] = ['gold', 'jade', 'diamond', 'sapphire'];
 
     const smoothParams = {
       orbitSpeed: 1.0,
@@ -386,7 +291,6 @@ export function KaiPresentationPage() {
     let width = window.innerWidth;
     let height = window.innerHeight;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let sparkSeed = 0;
     let orbitalPhase = 0;
 
     const resize = () => {
@@ -401,93 +305,6 @@ export function KaiPresentationPage() {
       if (prefersReducedMotion) {
         drawFrame(performance.now());
       }
-    };
-
-    const spawnSparks = (
-      x: number,
-      y: number,
-      count: number,
-      speedScale: number,
-      burst = false
-    ) => {
-      if (prefersReducedMotion) return;
-      const mode = visualModeRef.current;
-      for (let i = 0; i < count; i++) {
-        if (sparks.length >= MAX_CURSOR_PARTICLES) {
-          sparks.shift();
-        }
-        sparkSeed += 1;
-        const angle = burst
-          ? (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35
-          : Math.random() * Math.PI * 2;
-        const velocity = (burst ? 1.15 : 0.32) + Math.random() * speedScale;
-        const hue: CursorSparkParticle['hue'] =
-          mode === 'aurea'
-            ? sparkSeed % 3 === 0
-              ? 'diamond'
-              : 'gold'
-            : mode === 'cosmos'
-              ? sparkSeed % 3 === 0
-                ? 'sapphire'
-                : 'jade'
-              : mode === 'flux'
-                ? sparkSeed % 2 === 0
-                  ? 'jade'
-                  : 'gold'
-                : sparkHues[sparkSeed % sparkHues.length];
-
-        sparks.push({
-          x: x + (Math.random() - 0.5) * (burst ? 10 : 14),
-          y: y + (Math.random() - 0.5) * (burst ? 10 : 14),
-          vx: Math.cos(angle) * velocity,
-          vy: Math.sin(angle) * velocity - (burst ? 0 : 0.18),
-          life: 0,
-          maxLife: (burst ? 0.9 : 0.68) + Math.random() * 0.65,
-          size: (burst ? 1.9 : 1.2) + Math.random() * 2.1,
-          hue,
-          swirl: (Math.random() - 0.5) * (mode === 'flux' ? 3.2 : 2.2),
-        });
-      }
-    };
-
-    const spawnPulse = (
-      x: number,
-      y: number,
-      maxRadius = 210,
-      forcedHue?: AuraPulseWave['hue']
-    ) => {
-      if (prefersReducedMotion) return;
-      if (pulses.length >= MAX_PULSE_WAVES) {
-        pulses.shift();
-      }
-      const mode = visualModeRef.current;
-      const hue: AuraPulseWave['hue'] =
-        forcedHue ??
-        (mode === 'cosmos'
-          ? 'sapphire'
-          : mode === 'aurea'
-            ? 'gold'
-            : pulses.length % 2 === 0
-              ? 'gold'
-              : 'jade');
-      pulses.push({
-        x,
-        y,
-        radius: 12,
-        maxRadius,
-        alpha: 0.72,
-        hue,
-      });
-    };
-
-    triggerResonanceRef.current = () => {
-      if (prefersReducedMotion) return;
-      const cx = width * 0.5;
-      const cy = height * 0.5;
-      const minDim = Math.min(width, height);
-      const activePreset = getGeometricFigureById(figureIdRef.current);
-      spawnPulse(cx, cy, minDim * 0.44, activePreset.accentHue);
-      spawnSparks(cx, cy, 16, 2.0, true);
     };
 
     let lastMoveX = 0;
@@ -525,16 +342,11 @@ export function KaiPresentationPage() {
         }
       }
 
-      if (moveDist > 3) {
-        const fluxBoost = visualModeRef.current === 'flux' ? 1.5 : 1;
-        const emitCount = Math.min(6, Math.max(1, Math.floor((moveDist / 10) * fluxBoost)));
-        spawnSparks(x, y, emitCount, Math.min(1.8, 0.45 + moveDist * 0.022), false);
-      }
     };
 
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
-      if (target && target.closest('header, footer, button, input, label, [role="listbox"]')) return;
+      if (target && target.closest('header, footer, button, input, label, a, [role="listbox"]')) return;
 
       const x = e.clientX;
       const y = e.clientY;
@@ -548,16 +360,8 @@ export function KaiPresentationPage() {
       p.dragStartY = y;
     };
 
-    const onPointerUp = (e: PointerEvent) => {
+    const onPointerUp = () => {
       const p = pointerRef.current;
-      const target = e.target as HTMLElement | null;
-      const onInteractiveChrome = Boolean(
-        target && target.closest('header, footer, button, input, label, [role="listbox"]')
-      );
-      if (!onInteractiveChrome && !p.dragMoved) {
-        spawnPulse(e.clientX, e.clientY, 240);
-        spawnSparks(e.clientX, e.clientY, 18, 2.3, true);
-      }
       p.dragging = false;
       p.dragMoved = false;
     };
@@ -834,81 +638,6 @@ export function KaiPresentationPage() {
         ctx.fill();
       }
 
-      // 4. Volumetric 3D Ambient Field Particles
-      const cursorMagneticRadius = 170 * Math.min(1.25, smoothParams.starfieldIntensity);
-      const volumeR = Math.max(width, height) * 0.62;
-
-      for (let i = 0; i < fieldPoints.length; i++) {
-        const s = fieldPoints[i];
-        const sr = volumeR * s.sphereRadius;
-        const proj = project3D(s.ux * sr, s.uy * sr * 0.85, s.uz * sr);
-        const depthScale = Math.max(0.45, Math.min(1.7, proj.scale * 1.16));
-
-        let targetOx = 0;
-        let targetOy = 0;
-        let cursorBoost = 0;
-
-        if (p.active && !prefersReducedMotion) {
-          const dx = proj.sx - p.smoothPx;
-          const dy = proj.sy - p.smoothPy;
-          const dist = Math.hypot(dx, dy);
-          if (dist < cursorMagneticRadius && dist > 1) {
-            const pull = (1 - dist / cursorMagneticRadius) * 20;
-            targetOx = (dx / dist) * pull;
-            targetOy = (dy / dist) * pull;
-            cursorBoost = 1 - dist / cursorMagneticRadius;
-          }
-        }
-
-        s.offsetX += (targetOx - s.offsetX) * 0.1;
-        s.offsetY += (targetOy - s.offsetY) * 0.1;
-
-        const sx = proj.sx + s.offsetX;
-        const sy = proj.sy + s.offsetY;
-        const twinkle = 0.55 + 0.45 * Math.sin(elapsed * s.twinkleSpeed + s.twinklePhase);
-        const alpha = Math.min(
-          isLightTheme ? 0.65 : 1,
-          s.alpha *
-            twinkle *
-            smoothParams.starfieldIntensity *
-            Math.min(1.15, depthScale) *
-            (isLightTheme ? 0.72 : 1) +
-            cursorBoost * 0.48
-        );
-
-        const r = s.radius * depthScale * (1 + cursorBoost * 0.7);
-        ctx.beginPath();
-        ctx.arc(sx, sy, r, 0, Math.PI * 2);
-        if (isLightTheme) {
-          if (s.hue === 'gold' || cursorBoost > 0.45) {
-            ctx.fillStyle = `rgba(180, 118, 18, ${alpha})`;
-          } else if (s.hue === 'sapphire') {
-            ctx.fillStyle = `rgba(6, 72, 154, ${alpha})`;
-          } else {
-            ctx.fillStyle = `rgba(6, 26, 64, ${alpha * 0.75})`;
-          }
-        } else if (isDarkSapphire) {
-          if (s.hue === 'gold' || cursorBoost > 0.45) {
-            ctx.fillStyle = `rgba(255, 216, 106, ${alpha})`;
-          } else if (s.hue === 'jade' || s.hue === 'sapphire') {
-            ctx.fillStyle = `rgba(125, 211, 252, ${alpha})`;
-          } else {
-            ctx.fillStyle = `rgba(247, 244, 232, ${alpha})`;
-          }
-        } else {
-          if (s.hue === 'gold' || cursorBoost > 0.45) {
-            ctx.fillStyle = `rgba(255, 216, 106, ${alpha})`;
-          } else if (s.hue === 'jade') {
-            ctx.fillStyle = `rgba(110, 231, 183, ${alpha})`;
-          } else if (s.hue === 'sapphire') {
-            ctx.fillStyle = `rgba(125, 211, 252, ${alpha})`;
-          } else {
-            ctx.fillStyle = `rgba(230, 248, 242, ${alpha})`;
-          }
-        }
-        ctx.fill();
-      }
-
       // 4B. 3D Orthogonal Geometric Meridian Rings (Armillary Sphere Framing)
       const armillaryR = minDim * 0.43 * breath;
       const meridianPlanes: { rx: number; rz: number; color: string }[] = isLightTheme
@@ -1059,68 +788,6 @@ export function KaiPresentationPage() {
         ctx.lineWidth = 1.2;
         ctx.stroke();
       });
-
-      // Orbiting luminous nodes on the 3D gyroscope rings
-      for (const orb of orbs) {
-        const idx = orb.ringIndex;
-        const pulseScale = breath + Math.sin(elapsed * 1.15 - idx * 0.9) * 0.016;
-        const radiusNow = ringRadii[idx] * pulseScale;
-        const localAngle = orb.angle + orbitalPhase * orb.speed;
-        const tailDir = orb.speed >= 0 ? -1 : 1;
-
-        const pos = projectOrbitPoint(idx, localAngle, radiusNow);
-        const tailEnd = projectOrbitPoint(
-          idx,
-          localAngle + tailDir * (0.2 * Math.min(1.5, fluxStrength)),
-          radiusNow
-        );
-
-        const depthScale = Math.max(0.55, Math.min(1.45, pos.scale));
-        if (
-          !Number.isFinite(pos.sx) ||
-          !Number.isFinite(pos.sy) ||
-          !Number.isFinite(tailEnd.sx) ||
-          !Number.isFinite(tailEnd.sy)
-        ) {
-          continue;
-        }
-        const tailGrad = ctx.createLinearGradient(pos.sx, pos.sy, tailEnd.sx, tailEnd.sy);
-        const orbHeadRgb =
-          orb.hue === 'gold'
-            ? arcBrightGoldRgb
-            : orb.hue === 'jade'
-              ? arcBrightAltRgb
-              : isLightTheme
-                ? '6, 26, 64'
-                : '230, 248, 242';
-        const orbTailRgb =
-          orb.hue === 'gold'
-            ? goldRingRgb
-            : orb.hue === 'jade'
-              ? altRingRgb
-              : isLightTheme
-                ? '8, 116, 213'
-                : '33, 168, 246';
-
-        tailGrad.addColorStop(0, `rgba(${orbHeadRgb}, ${0.68 * Math.min(1, depthScale)})`);
-        tailGrad.addColorStop(1, `rgba(${orbTailRgb}, 0)`);
-        ctx.strokeStyle = tailGrad;
-        ctx.lineWidth = orb.size * 0.8 * depthScale;
-        ctx.beginPath();
-        ctx.moveTo(pos.sx, pos.sy);
-        ctx.lineTo(tailEnd.sx, tailEnd.sy);
-        ctx.stroke();
-
-        const glowRadius = orb.size * 4.6 * depthScale;
-        const glow = ctx.createRadialGradient(pos.sx, pos.sy, 0, pos.sx, pos.sy, glowRadius);
-        glow.addColorStop(0, `rgba(${orbHeadRgb}, 0.94)`);
-        glow.addColorStop(0.35, `rgba(${orbTailRgb}, 0.4)`);
-        glow.addColorStop(1, `rgba(${orbTailRgb}, 0)`);
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(pos.sx, pos.sy, glowRadius, 0, Math.PI * 2);
-        ctx.fill();
-      }
 
       // 5B. MONUMENTAL ROTATING 3D GEOMETRIC POLYHEDRON SCULPTURE (Outer Shell + Counter-Rotating Nested Core)
       const primaryRgb = isLightTheme
@@ -1378,84 +1045,6 @@ export function KaiPresentationPage() {
         true
       );
 
-      // 6. Expanding Resonant Aura Pulse Waves
-      for (let i = pulses.length - 1; i >= 0; i--) {
-        const wave = pulses[i];
-        wave.radius += dt * 220;
-        const progress = wave.radius / wave.maxRadius;
-        wave.alpha = Math.max(0, (1 - progress) * 0.68);
-
-        if (progress >= 1) {
-          pulses.splice(i, 1);
-          continue;
-        }
-
-        ctx.beginPath();
-        ctx.arc(wave.x, wave.y, wave.radius, 0, Math.PI * 2);
-        ctx.strokeStyle =
-          wave.hue === 'gold'
-            ? `rgba(${goldRingRgb}, ${wave.alpha})`
-            : wave.hue === 'sapphire'
-              ? `rgba(${isLightTheme ? '6, 72, 154' : '125, 211, 252'}, ${wave.alpha})`
-              : `rgba(${altRingRgb}, ${wave.alpha})`;
-        ctx.lineWidth = 1.65 * (1 - progress * 0.6);
-        ctx.stroke();
-      }
-
-      // 7. Interactive Cursor Luminous Particles
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const sp = sparks[i];
-        sp.life += dt;
-        if (sp.life >= sp.maxLife) {
-          sparks.splice(i, 1);
-          continue;
-        }
-
-        const t = sp.life / sp.maxLife;
-        const fade = Math.sin((1 - t) * Math.PI * 0.5);
-
-        const swirlAngle = sp.swirl * dt;
-        const nvx = sp.vx * Math.cos(swirlAngle) - sp.vy * Math.sin(swirlAngle);
-        const nvy = sp.vx * Math.sin(swirlAngle) + sp.vy * Math.cos(swirlAngle);
-        sp.vx = nvx * 0.982;
-        sp.vy = nvy * 0.982;
-        sp.x += sp.vx * dt * 60;
-        sp.y += sp.vy * dt * 60;
-
-        const r = Math.max(0.4, sp.size * (1 - t * 0.55));
-        const glowR = r * 4.4;
-        const spGrad = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, glowR);
-
-        if (isLightTheme) {
-          const spRgb =
-            sp.hue === 'gold' ? '180, 118, 18' : sp.hue === 'sapphire' ? '6, 72, 154' : '8, 116, 213';
-          spGrad.addColorStop(0, `rgba(${spRgb}, ${fade * 0.85})`);
-          spGrad.addColorStop(0.4, `rgba(${spRgb}, ${fade * 0.35})`);
-          spGrad.addColorStop(1, `rgba(${spRgb}, 0)`);
-        } else if (sp.hue === 'gold') {
-          spGrad.addColorStop(0, `rgba(255, 236, 165, ${fade * 0.95})`);
-          spGrad.addColorStop(0.38, `rgba(217, 154, 36, ${fade * 0.45})`);
-          spGrad.addColorStop(1, 'rgba(217, 154, 36, 0)');
-        } else if (sp.hue === 'jade' && !isDarkSapphire) {
-          spGrad.addColorStop(0, `rgba(167, 243, 208, ${fade * 0.95})`);
-          spGrad.addColorStop(0.38, `rgba(52, 211, 153, ${fade * 0.42})`);
-          spGrad.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        } else if (sp.hue === 'sapphire' || isDarkSapphire) {
-          spGrad.addColorStop(0, `rgba(224, 242, 254, ${fade * 0.95})`);
-          spGrad.addColorStop(0.38, `rgba(56, 189, 248, ${fade * 0.42})`);
-          spGrad.addColorStop(1, 'rgba(33, 168, 246, 0)');
-        } else {
-          spGrad.addColorStop(0, `rgba(230, 248, 242, ${fade * 0.92})`);
-          spGrad.addColorStop(0.38, `rgba(125, 211, 252, ${fade * 0.36})`);
-          spGrad.addColorStop(1, 'rgba(33, 168, 246, 0)');
-        }
-
-        ctx.fillStyle = spGrad;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, glowR, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
       if (!prefersReducedMotion) {
         frameId = window.requestAnimationFrame(drawFrame);
       }
@@ -1479,7 +1068,6 @@ export function KaiPresentationPage() {
     frameId = window.requestAnimationFrame(drawFrame);
 
     return () => {
-      triggerResonanceRef.current = null;
       redrawReducedRef.current = null;
       window.cancelAnimationFrame(frameId);
       window.removeEventListener('resize', resize);
@@ -1564,7 +1152,7 @@ export function KaiPresentationPage() {
         />
       )}
 
-      {/* Interactive Rotating 3D Geometric Structure, Gyroscopic Rings & Particles Canvas */}
+      {/* Interactive Rotating 3D Geometric Structure & Gyroscopic Rings Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -1623,6 +1211,15 @@ export function KaiPresentationPage() {
       <main className="kai-presentation-main relative z-10 flex-1 flex items-center justify-center px-3 sm:px-6 lg:px-8 py-8 sm:py-14 lg:py-16">
         <div className="kai-code-stage w-full max-w-4xl mx-auto text-center flex flex-col items-center gap-5 sm:gap-7 lg:gap-8">
           <div className="space-y-3.5 sm:space-y-5 w-full max-w-3xl px-1">
+            <a
+              href={BRAND.officialUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block font-mono-tabular text-xs sm:text-sm tracking-[0.14em] text-[#FFD86A] hover:underline cursor-pointer"
+            >
+              {BRAND.officialDomain}
+            </a>
+
             <h1 className="font-display font-semibold kai-hero-title">
               <RotatingCodeText
                 text={BRAND.institutionalName}

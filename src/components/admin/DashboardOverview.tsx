@@ -16,6 +16,7 @@ import {
   Server,
   ShieldCheck,
   ShoppingBag,
+  Store,
   Wallet,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
@@ -28,6 +29,8 @@ import {
   UserNotification,
 } from '../../types';
 import { BrandLogo } from '../ui/BrandLogo';
+import { AmazonSpApiDashboardCard } from './AmazonSpApiLiveIndicator';
+import { DnsWebhookDashboardMonitor } from './DnsWebhookStatusMonitor';
 import { CosmicGrowthChart } from './CosmicGrowthChart';
 
 interface DashboardOverviewProps {
@@ -97,6 +100,12 @@ export function DashboardOverview({
 
       {/* Recharts Historical Growth of .cosmic DNS Records & ICANN Queries */}
       <CosmicGrowthChart onNavigateDns={() => onNavigateModule('dns-records')} />
+
+      {/* Real-Time Amazon SP-API Haute Perfumery Inventory Sync Card */}
+      <AmazonSpApiDashboardCard onOpenPanel={() => onNavigateModule('ellohiwmcorporation-store')} />
+
+      {/* Real-Time DNS Webhook Status Monitor (@ellohiwmuniversal.cosmic) */}
+      <DnsWebhookDashboardMonitor onOpenLogs={() => onNavigateModule('dns-records')} />
 
       {/* Recent Projects Table + Quick Actions */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
@@ -187,6 +196,14 @@ export function DashboardOverview({
             </button>
             <button
               type="button"
+              onClick={() => onNavigateModule('store-marketing')}
+              className="w-full flex items-center gap-3 px-4 py-3 rounded-lg border border-[#D99A24]/50 hover:border-[#D99A24] bg-[#D99A24]/10 text-sm font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer"
+            >
+              <Store className="w-4 h-4 text-[#8A5510] dark:text-[#FFD86A]" aria-hidden="true" />
+              <span>{language === 'es' ? 'Tienda y Marketing' : 'Store & Marketing'}</span>
+            </button>
+            <button
+              type="button"
               onClick={() => onNavigateModule('projects')}
               className="w-full flex items-center gap-3 px-4 py-3 rounded-lg border border-[#061A40]/12 dark:border-[#C9CCD0]/15 hover:border-[#D99A24] text-sm font-medium text-[#061A40] dark:text-[#F7F4E8] transition-corporate cursor-pointer"
             >
@@ -243,6 +260,22 @@ export function DashboardOverview({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
+            {
+              id: 'store-marketing' as AdminModuleId,
+              icon: Store,
+              titleEs: 'Tienda y Marketing',
+              titleEn: 'Store & Marketing',
+              metaEs: 'Pedidos · Campañas · Redes · SEO',
+              metaEn: 'Orders · Campaigns · Social · SEO',
+            },
+            {
+              id: 'ellohiwmcorporation-store' as AdminModuleId,
+              icon: ShoppingBag,
+              titleEs: 'Tienda, Pedidos, POS y Citas',
+              titleEn: 'Store, Orders, POS & Booking',
+              metaEs: 'Inventario · Cupones · Envíos',
+              metaEn: 'Inventory · Coupons · Shipping',
+            },
             {
               id: 'commerce-os' as AdminModuleId,
               icon: LayoutGrid,

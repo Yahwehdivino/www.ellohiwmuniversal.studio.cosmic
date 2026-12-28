@@ -1,5 +1,5 @@
 Contact: mailto:direccion@ellohiwmuniversal.cosmic
-Canonical: https://www.ellohiwmuniversal.cosmic/.well-known/security.txt
+Canonical: https://www.ellohiwmuniversal.studio.cosmic/.well-known/security.txt
 Preferred-Languages: es, en
-Policy: https://www.ellohiwmuniversal.cosmic/
+Policy: https://www.ellohiwmuniversal.studio.cosmic/
 Expires: 2027-12-31T23:59:59.000Z

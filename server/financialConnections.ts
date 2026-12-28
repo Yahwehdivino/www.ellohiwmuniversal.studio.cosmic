@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import express from 'express';
-import { COMPANY_DOMAIN } from './independentBillingEngine.ts';
+
+const COMPANY_DOMAIN = 'www.ellohiwmuniversal.studio.cosmic';
 
 // Independent Express / TypeScript — EllohiwmCorporation Financial Connections Engine
 export const financialConnectionsRouter = express.Router();
@@ -121,6 +122,38 @@ const fcAccountsStore: ServerFcAccount[] = [
 ];
 const fcSessionsStore: ServerFcSession[] = [];
 const fcTransactionsStore: ServerFcTransaction[] = [];
+const MAX_FC_TRANSACTIONS = 200;
+
+export function recordCorporateBankSettlementEntry(params: {
+  accountId: string;
+  description: string;
+  amountUsd: number;
+  currency: 'USD' | 'EUR';
+}): ServerFcTransaction | null {
+  const account = fcAccountsStore.find((a) => a.id === params.accountId);
+  if (!account) return null;
+  const amount = Math.round(Number(params.amountUsd) * 100) / 100;
+  if (!Number.isFinite(amount) || amount <= 0) return null;
+
+  const stamp = nowStamp().slice(0, 10);
+  const entry: ServerFcTransaction = {
+    id: `fctrx_ell_${crypto.randomBytes(4).toString('hex')}`,
+    accountId: account.id,
+    institutionLabel: `${account.institutionName} •••• ${account.last4}`,
+    description: params.description.replace(/[\r\n\t]+/g, ' ').trim().slice(0, 220),
+    amountUsd: amount,
+    currency: params.currency === 'EUR' ? 'EUR' : 'USD',
+    status: 'pending',
+    transactedAt: stamp,
+    postedAt: stamp,
+  };
+
+  fcTransactionsStore.unshift(entry);
+  if (fcTransactionsStore.length > MAX_FC_TRANSACTIONS) {
+    fcTransactionsStore.length = MAX_FC_TRANSACTIONS;
+  }
+  return entry;
+}
 
 // 1. Create an independent Financial Connections session (fcsess_ell_...)
 financialConnectionsRouter.post('/api/fc/sessions', (req, res) => {

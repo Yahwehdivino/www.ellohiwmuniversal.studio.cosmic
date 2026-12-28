@@ -553,8 +553,8 @@ export function AdvancedCnameTxtPanel({
     if (!formattedTarget || !FQDN_REGEX.test(formattedTarget)) {
       setCnameError(
         isEs
-          ? 'Ingrese un destino FQDN válido (por ejemplo: www.ellohiwmuniversal.cosmic. o autodiscover.outlook.com.).'
-          : 'Enter a valid FQDN target (e.g., www.ellohiwmuniversal.cosmic. or autodiscover.outlook.com.).'
+          ? 'Ingrese un destino FQDN válido (por ejemplo: www.ellohiwmuniversal.studio.cosmic. o autodiscover.outlook.com.).'
+          : 'Enter a valid FQDN target (e.g., www.ellohiwmuniversal.studio.cosmic. or autodiscover.outlook.com.).'
       );
       return;
     }

@@ -22,7 +22,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'logo.iconReserved': 'Icono',
 
     // Hero / Inicio
-    'hero.eyebrow': 'www.ellohiwmuniversal.cosmic · Sitio Web Oficial Informativo',
+    'hero.eyebrow': 'www.ellohiwmuniversal.studio.cosmic · Sitio Web Oficial Informativo',
     'hero.description':
       'Corporación multidivisional de proyección internacional fundamentada en la excelencia empresarial, la innovación, la creatividad, la responsabilidad social y una filosofía de inspiración emocional.',
     'hero.ctaPrimary': 'Conocer la corporación',
@@ -87,7 +87,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'about.manifestoTabEthics': 'Compromiso ético',
     'about.manifestoVisionHeading': 'Pilares de nuestra Visión Global',
     'about.manifestoEthicsHeading': 'Carta de Compromiso Ético Universal',
-    'about.manifestoRatification': 'Ratificado por el Consejo Directivo · Sitio Oficial www.ellohiwmuniversal.cosmic',
+    'about.manifestoRatification': 'Ratificado por el Consejo Directivo · Sitio Oficial www.ellohiwmuniversal.studio.cosmic',
     'about.editInAdmin': 'Editar en el panel',
 
     // Emblem Symbolic Breakdown
@@ -249,7 +249,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'certifications.dossierCta': 'Solicitar dossier normativo',
 
     // Guía Informativa & Preguntas Frecuentes
-    'platform.kicker': '06. Guía Informativa Oficial · www.ellohiwmuniversal.cosmic',
+    'platform.kicker': '06. Guía Informativa Oficial · www.ellohiwmuniversal.studio.cosmic',
     'platform.title': 'Información Institucional y Preguntas Frecuentes',
     'platform.subtitle':
       'Consulte los datos esenciales sobre nuestra estructura corporativa, alianzas, labor humanitaria y canales oficiales de comunicación.',
@@ -307,6 +307,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Admin Shell
     'admin.nav.dashboard': 'Panel de inicio',
     'admin.nav.wellnessAi': 'Asistente IA Bienestar',
+    'admin.nav.essenceAppCloud': 'App & Nube (Stores)',
     'admin.nav.projects': 'Proyectos',
     'admin.nav.documents': 'Documentos',
     'admin.nav.cms': 'Contenido web',
@@ -328,11 +329,13 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.nav.ellohiwmFinancialConnections': 'Financial Connections (Cuentas)',
     'admin.nav.ellohiwmCommerce': 'Catálogo, Facturas y Checkout',
     'admin.nav.ellohiwmStore': 'Tienda, Pedidos, POS y Citas',
+    'admin.nav.storeMarketing': 'Tienda y Marketing',
     'admin.nav.ellohiwmDevelopers': 'Integraciones y Webhooks',
     'admin.desc.dashboard': 'Resumen general, métricas activas y accesos rápidos.',
     'admin.desc.commerceOs': 'Centro de Operaciones COSMIC: 7 áreas corporativas, flujo de pedidos de 7 etapas y 59 pantallas administrativas.',
     'admin.desc.unifiedHub': 'Estructura unificada de servicios EllohiwmCorporation (dominios, hosting, DNS, SSL, pagos, suscripciones y API).',
     'admin.desc.wellnessAi': 'Consultor virtual de ELLOHIWM EssenceTech para orientación interactiva en bienestar y salud integral.',
+    'admin.desc.essenceAppCloud': 'Rama oficial Essence App de DIV-TECH asociada a la nube para Microsoft Store, Apple App Store y Google Play.',
     'admin.desc.projects': 'Control y seguimiento de proyectos por división.',
     'admin.desc.documents': 'Registro documental con clasificación y niveles de acceso.',
     'admin.desc.cms': 'Edición de Nosotros, catálogo de Servicios y mensajes de Contacto.',
@@ -340,7 +343,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.desc.notifications': 'Avisos del sistema y comunicados internos.',
     'admin.desc.profile': 'Información de cuenta y preferencias personales.',
     'admin.desc.settings': 'Logotipo oficial, tema visual, idioma y registro modular.',
-    'admin.desc.ssl': 'Monitoreo TLS/SSL, protección web y validación de seguridad para www.ellohiwmuniversal.cosmic.',
+    'admin.desc.ssl': 'Monitoreo TLS/SSL, protección web y validación de seguridad para www.ellohiwmuniversal.studio.cosmic.',
     'admin.desc.dns': 'Administración de zona DNS corporativa (A, CNAME, MX, TXT/SPF) para .cosmic.',
     'admin.desc.cloudflareRoute53': 'Gestor de registros DNS con sincronización automática firmada hacia Cloudflare y AWS Route53.',
     'admin.desc.domains': 'Portafolio de dominios, subdominios divisionales, bloqueo de transferencia, privacidad WHOIS y servidores de nombres.',
@@ -352,8 +355,10 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.desc.ellohiwmFinancialConnections': 'Tablas internas de cuentas bancarias vinculadas (fca_), balances, titularidad (ownership), sesiones y transacciones.',
     'admin.desc.ellohiwmCommerce': 'Catálogo unificado, suscripciones MRR/ARR, facturas corporativas y enlaces de pago Checkout.',
     'admin.desc.ellohiwmStore': 'Pedidos omnicanal, inventario y códigos de barras, POS y canales, cupones, envíos, impuestos y citas.',
+    'admin.desc.storeMarketing': 'Centro unificado de tienda omnicanal, pedidos, inventario, POS, campañas, redes sociales, correo marketing y SEO.',
     'admin.desc.ellohiwmDevelopers': 'Módulos integrados en servidor, webhooks de eventos EllohiwmCorporation y variables requeridas.',
     'admin.section.core': 'Operaciones',
+    'admin.section.storeMarketing': 'Tienda y Marketing',
     'admin.section.infrastructure': 'EllohiwmCorporation · Dominios y Web',
     'admin.section.payments': 'EllohiwmCorporation · Pagos y API',
     'admin.section.governance': 'Gobernanza y Contenido',
@@ -559,7 +564,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'logo.iconReserved': 'Icon',
 
     // Hero / Home
-    'hero.eyebrow': 'www.ellohiwmuniversal.cosmic · Official Informative Website',
+    'hero.eyebrow': 'www.ellohiwmuniversal.studio.cosmic · Official Informative Website',
     'hero.description':
       'An international multidivisional corporation grounded in business excellence, innovation, creativity, social responsibility, and an emotionally inspired philosophy.',
     'hero.ctaPrimary': 'Explore the Corporation',
@@ -624,7 +629,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'about.manifestoTabEthics': 'Ethical commitment',
     'about.manifestoVisionHeading': 'Pillars of Our Global Vision',
     'about.manifestoEthicsHeading': 'Charter of Universal Ethical Commitment',
-    'about.manifestoRatification': 'Ratified by the Executive Council · Official Website www.ellohiwmuniversal.cosmic',
+    'about.manifestoRatification': 'Ratified by the Executive Council · Official Website www.ellohiwmuniversal.studio.cosmic',
     'about.editInAdmin': 'Edit in panel',
 
     // Emblem Symbolic Breakdown
@@ -786,7 +791,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'certifications.dossierCta': 'Request compliance dossier',
 
     // Institutional Information & FAQ
-    'platform.kicker': '06. Official Informative Guide · www.ellohiwmuniversal.cosmic',
+    'platform.kicker': '06. Official Informative Guide · www.ellohiwmuniversal.studio.cosmic',
     'platform.title': 'Institutional Information & Frequently Asked Questions',
     'platform.subtitle':
       'Explore essential facts about our multidivisional structure, partnerships, humanitarian work, and official communication channels.',
@@ -844,6 +849,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     // Admin Shell
     'admin.nav.dashboard': 'Overview',
     'admin.nav.wellnessAi': 'Wellness AI Assistant',
+    'admin.nav.essenceAppCloud': 'App & Cloud (Stores)',
     'admin.nav.projects': 'Projects',
     'admin.nav.documents': 'Documents',
     'admin.nav.cms': 'Web Content',
@@ -865,11 +871,13 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.nav.ellohiwmFinancialConnections': 'Financial Connections (Accounts)',
     'admin.nav.ellohiwmCommerce': 'Catalog, Invoices & Checkout',
     'admin.nav.ellohiwmStore': 'Store, Orders, POS & Booking',
+    'admin.nav.storeMarketing': 'Store & Marketing',
     'admin.nav.ellohiwmDevelopers': 'Integrations & Webhooks',
     'admin.desc.dashboard': 'Executive summary, live counters, and quick actions.',
     'admin.desc.commerceOs': 'COSMIC Operations Center: 7 corporate areas, 7-stage order lifecycle, and 59 administrative screens.',
     'admin.desc.unifiedHub': 'Unified EllohiwmCorporation architecture combining domains, hosting, DNS, SSL, payments, billing, and API.',
     'admin.desc.wellnessAi': 'ELLOHIWM EssenceTech virtual assistant for interactive holistic health and wellness guidance.',
+    'admin.desc.essenceAppCloud': 'Official DIV-TECH Essence App branch linked to the cloud for Microsoft Store, Apple App Store, and Google Play.',
     'admin.desc.projects': 'Corporate project governance and progress tracking by division.',
     'admin.desc.documents': 'Document metadata registry with access tiers and versioning.',
     'admin.desc.cms': 'Live editor for About sections, Services catalog, and Contact inquiries.',
@@ -877,7 +885,7 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.desc.notifications': 'System alerts and corporate announcements.',
     'admin.desc.profile': 'Account details and personal preferences.',
     'admin.desc.settings': 'Official logo upload, appearance, language, and module registry.',
-    'admin.desc.ssl': 'TLS/SSL monitoring, web protection, and certificate validation for www.ellohiwmuniversal.cosmic.',
+    'admin.desc.ssl': 'TLS/SSL monitoring, web protection, and certificate validation for www.ellohiwmuniversal.studio.cosmic.',
     'admin.desc.dns': 'Corporate DNS zone administration (A, CNAME, MX, TXT/SPF) for .cosmic.',
     'admin.desc.cloudflareRoute53': 'DNS record manager with signed automatic synchronization to Cloudflare and AWS Route53.',
     'admin.desc.domains': 'Domain portfolio, divisional subdomains, transfer lock, WHOIS privacy, and nameservers.',
@@ -889,8 +897,10 @@ export const TRANSLATIONS: Record<Language, Record<string, string>> = {
     'admin.desc.ellohiwmFinancialConnections': 'Internal tables for linked bank accounts (fca_), balances, ownership, sessions, and bank transactions.',
     'admin.desc.ellohiwmCommerce': 'Unified catalog, MRR/ARR subscriptions, corporate invoices, and shareable Checkout links.',
     'admin.desc.ellohiwmStore': 'Omnichannel orders, inventory and barcodes, POS and channels, coupons, shipping, taxes, and appointments.',
+    'admin.desc.storeMarketing': 'Unified hub for omnichannel store, orders, inventory, POS, campaigns, social media, email marketing, and SEO.',
     'admin.desc.ellohiwmDevelopers': 'Integrated server modules, EllohiwmCorporation webhook event logs, and required environment variables.',
     'admin.section.core': 'Operations',
+    'admin.section.storeMarketing': 'Store & Marketing',
     'admin.section.infrastructure': 'EllohiwmCorporation · Domains & Web',
     'admin.section.payments': 'EllohiwmCorporation · Payments & API',
     'admin.section.governance': 'Governance & Content',

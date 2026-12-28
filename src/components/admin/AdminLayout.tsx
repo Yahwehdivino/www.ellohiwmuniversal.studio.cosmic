@@ -26,6 +26,7 @@ import {
   Settings,
   ShieldCheck,
   ShoppingBag,
+  Smartphone,
   Store,
   Sun,
   UserCircle,
@@ -45,6 +46,7 @@ import { EllohiwmCommerceModule } from './EllohiwmCommerceModule';
 import { EllohiwmDevelopersModule } from './EllohiwmDevelopersModule';
 import { EllohiwmPaymentsModule } from './EllohiwmPaymentsModule';
 import { EllohiwmStoreModule } from './EllohiwmStoreModule';
+import { StoreAndMarketingModule } from './StoreAndMarketingModule';
 import { UnifiedPlatformHubModule } from './UnifiedPlatformHubModule';
 import { CommerceCorporateOsModule } from './CommerceCorporateOsModule';
 import { DEMO_USERS } from '../../config/demoData';
@@ -77,6 +79,10 @@ import { ProfileModule } from './ProfileModule';
 import { ProjectsModule } from './ProjectsModule';
 import { SettingsModule } from './SettingsModule';
 import { SslCertificateModule } from './SslCertificateModule';
+import { AmazonSpApiHeaderIndicator } from './AmazonSpApiLiveIndicator';
+import { DnsWebhookHeaderIndicator } from './DnsWebhookStatusMonitor';
+import { EssenceAppCloudModule } from './EssenceAppCloudModule';
+import { OfflineIndicator, PWAInstallButton } from '../ui/PWAInstallButton';
 import { UsersModule } from './UsersModule';
 
 const MODULE_ICONS = {
@@ -104,6 +110,7 @@ const MODULE_ICONS = {
   Landmark,
   Store,
   LayoutGrid,
+  Smartphone,
 };
 
 export function AdminLayout() {
@@ -283,7 +290,7 @@ export function AdminLayout() {
 
   const renderSidebarNav = (isCompact: boolean) => {
     const sections: {
-      key: 'core' | 'infrastructure' | 'payments' | 'governance' | 'account';
+      key: 'core' | 'store-marketing' | 'infrastructure' | 'payments' | 'governance' | 'account';
       title: string;
     }[] =
       workspace === 'web'
@@ -299,6 +306,7 @@ export function AdminLayout() {
           ]
         : [
             { key: 'core', title: t('admin.section.core') },
+            { key: 'store-marketing', title: t('admin.section.storeMarketing') },
             {
               key: 'payments',
               title: language === 'es' ? 'Pagos y Tesorería Independiente' : 'Independent Payments & Treasury',
@@ -500,6 +508,15 @@ export function AdminLayout() {
                 {workspace === 'web' ? '/sitio' : '/admin'}
               </span>
             </span>
+            {/* Real-Time DNS Webhook Status Monitor */}
+            <DnsWebhookHeaderIndicator
+              onClick={() => setActiveModule('dns-records')}
+            />
+            {/* Real-Time Amazon SP-API Haute Perfumery Sync Indicator */}
+            <AmazonSpApiHeaderIndicator
+              onClick={() => setActiveModule('ellohiwmcorporation-store')}
+            />
+            <PWAInstallButton compact />
             {/* Language Switcher */}
             <div className="inline-flex items-center p-0.5 rounded-lg bg-[#EFECE0] dark:bg-[#0A2352] border border-[#061A40]/12 dark:border-[#C9CCD0]/15">
               <button
@@ -694,9 +711,19 @@ export function AdminLayout() {
 
           {currentModDef.id === 'ellohiwmcorporation-store' && <EllohiwmStoreModule />}
 
+          {currentModDef.id === 'store-marketing' && (
+            <StoreAndMarketingModule
+              inquiriesCount={inquiries.length}
+              onNavigateModule={setActiveModule}
+            />
+          )}
+
+          {currentModDef.id === 'essencetech-app-cloud' && <EssenceAppCloudModule />}
+
           {currentModDef.id === 'ellohiwmcorporation-developers' && <EllohiwmDevelopersModule />}
         </main>
       </div>
+      <OfflineIndicator />
     </div>
   );
 }
