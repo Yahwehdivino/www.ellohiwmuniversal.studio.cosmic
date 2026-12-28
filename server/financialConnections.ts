@@ -191,7 +191,7 @@ financialConnectionsRouter.post('/api/fc/accounts', (req, res) => {
     subcategory === 'credit_card' || subcategory === 'line_of_credit' ? 'credit' : 'cash';
   const balance = Math.max(0, Math.round((Number(body.balanceCurrentUsd) || 0) * 100) / 100);
   const last4Raw = typeof body.last4 === 'string' ? body.last4.replace(/\D/g, '').slice(-4) : '';
-  const last4 = (last4Raw || '4820').padStart(4, '0');
+  const last4 = (last4Raw || '5969').padStart(4, '0');
   const stamp = nowStamp();
   const perms =
     Array.isArray(body.permissions) && body.permissions.length > 0

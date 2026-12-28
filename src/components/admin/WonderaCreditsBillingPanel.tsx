@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import {
+  CORPORATE_BOA_TREASURY,
   CreditOrderStatus,
   CreditPurchaseOrder,
   EllohiwmCustomer,
@@ -947,6 +948,37 @@ export function WonderaCreditsBillingPanel() {
               </div>
             </div>
           </div>
+
+          {methodBrand === 'ACH' && (
+            <div className="rounded-lg px-4 py-3 border border-[#D99A24]/45 bg-[#D99A24]/8 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <p className="font-semibold text-[#061A40] dark:text-[#FFD86A]">
+                  {isEs
+                    ? `Cuenta receptora: ${CORPORATE_BOA_TREASURY.institutionName} (${CORPORATE_BOA_TREASURY.accountNumberMasked})`
+                    : `Receiving account: ${CORPORATE_BOA_TREASURY.institutionName} (${CORPORATE_BOA_TREASURY.accountNumberMasked})`}
+                </p>
+                <p className="font-mono-tabular text-[11px] text-[#2B3D5E] dark:text-[#C9CCD0]">
+                  {isEs ? 'Cuenta' : 'Account'}: {CORPORATE_BOA_TREASURY.accountNumber} · ACH:{' '}
+                  {CORPORATE_BOA_TREASURY.routingNumberAch} · Wire / Cable:{' '}
+                  {CORPORATE_BOA_TREASURY.routingNumberWire}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  void navigator.clipboard
+                    ?.writeText(
+                      `Bank of America | Account: ${CORPORATE_BOA_TREASURY.accountNumber} | ACH: ${CORPORATE_BOA_TREASURY.routingNumberAch} | Wire: ${CORPORATE_BOA_TREASURY.routingNumberWire}`
+                    )
+                    .catch(() => {});
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#D99A24]/60 text-[11px] font-semibold text-[#8A5510] dark:text-[#FFD86A] cursor-pointer"
+              >
+                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isEs ? 'Copiar datos' : 'Copy details'}</span>
+              </button>
+            </div>
+          )}
 
           {/* Live Breakdown + Submit Actions */}
           <div className="rounded-xl p-4 bg-[#061A40]/4 dark:bg-[#041330]/75 border border-[#061A40]/10 dark:border-[#D99A24]/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">

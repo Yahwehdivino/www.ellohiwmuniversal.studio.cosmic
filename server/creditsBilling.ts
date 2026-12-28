@@ -139,7 +139,7 @@ function methodLast4For(brand: CreditMethodBrand): string {
     case 'Amex':
       return '0005';
     case 'ACH':
-      return '4820';
+      return '5969';
     default:
       return '4242';
   }

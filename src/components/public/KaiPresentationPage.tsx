@@ -577,6 +577,12 @@ export function KaiPresentationPage() {
 
     function drawFrame(now: number) {
       if (!ctx) return;
+      if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+        if (!prefersReducedMotion) {
+          frameId = window.requestAnimationFrame(drawFrame);
+        }
+        return;
+      }
       const dt = Math.min(0.05, Math.max(0.001, (now - prevTime) * 0.001));
       prevTime = now;
       const elapsed = prefersReducedMotion ? 14 : (now - startTime) * 0.001;
@@ -625,8 +631,8 @@ export function KaiPresentationPage() {
 
       const cx = width * 0.5 + p.nx * 14;
       const cy = height * 0.5 + p.ny * 10;
-      const minDim = Math.min(width, height);
-      const focal = Math.max(width, height) * 0.92;
+      const minDim = Math.max(1, Math.min(width, height));
+      const focal = Math.max(1, Math.max(width, height) * 0.92);
 
       // Permanent live 3D camera projection
       const camYaw = orbitalPhase * 0.14 + p.nx * 0.42 + p.dragYaw;
@@ -646,12 +652,15 @@ export function KaiPresentationPage() {
 
       const projectCameraPoint = (cam: Vec3) => {
         const clampedZ = Math.max(-focal * 0.65, cam[2]);
-        const scale = focal / (focal + clampedZ + focal * 0.22);
+        const denom = Math.max(1, focal + clampedZ + focal * 0.22);
+        const scale = focal / denom;
+        const sx = cx + cam[0] * scale;
+        const sy = cy + cam[1] * scale;
         return {
-          sx: cx + cam[0] * scale,
-          sy: cy + cam[1] * scale,
-          scale,
-          z: cam[2],
+          sx: Number.isFinite(sx) ? sx : cx,
+          sy: Number.isFinite(sy) ? sy : cy,
+          scale: Number.isFinite(scale) ? scale : 1,
+          z: Number.isFinite(cam[2]) ? cam[2] : 0,
           cam,
         };
       };
@@ -1067,6 +1076,14 @@ export function KaiPresentationPage() {
         );
 
         const depthScale = Math.max(0.55, Math.min(1.45, pos.scale));
+        if (
+          !Number.isFinite(pos.sx) ||
+          !Number.isFinite(pos.sy) ||
+          !Number.isFinite(tailEnd.sx) ||
+          !Number.isFinite(tailEnd.sy)
+        ) {
+          continue;
+        }
         const tailGrad = ctx.createLinearGradient(pos.sx, pos.sy, tailEnd.sx, tailEnd.sy);
         const orbHeadRgb =
           orb.hue === 'gold'
@@ -1243,6 +1260,14 @@ export function KaiPresentationPage() {
           ctx.stroke();
 
           // Sharp metallic geometric strut core
+          if (
+            !Number.isFinite(a.sx) ||
+            !Number.isFinite(a.sy) ||
+            !Number.isFinite(b.sx) ||
+            !Number.isFinite(b.sy)
+          ) {
+            continue;
+          }
           const edgeGrad = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
           edgeGrad.addColorStop(
             0,
@@ -1273,16 +1298,23 @@ export function KaiPresentationPage() {
             const tx = a.sx + (b.sx - a.sx) * tailU;
             const ty = a.sy + (b.sy - a.sy) * tailU;
 
-            const pulseGrad = ctx.createLinearGradient(hx, hy, tx, ty);
-            pulseGrad.addColorStop(0, `rgba(${pulseHeadRgb}, ${0.95 * fFade * avgDepthAlpha})`);
-            pulseGrad.addColorStop(0.5, `rgba(${edgeRgb}, ${0.55 * fFade * avgDepthAlpha})`);
-            pulseGrad.addColorStop(1, `rgba(${edgeRgb}, 0)`);
-            ctx.strokeStyle = pulseGrad;
-            ctx.lineWidth = 2.2 * avgDepthScale;
-            ctx.beginPath();
-            ctx.moveTo(hx, hy);
-            ctx.lineTo(tx, ty);
-            ctx.stroke();
+            if (
+              Number.isFinite(hx) &&
+              Number.isFinite(hy) &&
+              Number.isFinite(tx) &&
+              Number.isFinite(ty)
+            ) {
+              const pulseGrad = ctx.createLinearGradient(hx, hy, tx, ty);
+              pulseGrad.addColorStop(0, `rgba(${pulseHeadRgb}, ${0.95 * fFade * avgDepthAlpha})`);
+              pulseGrad.addColorStop(0.5, `rgba(${edgeRgb}, ${0.55 * fFade * avgDepthAlpha})`);
+              pulseGrad.addColorStop(1, `rgba(${edgeRgb}, 0)`);
+              ctx.strokeStyle = pulseGrad;
+              ctx.lineWidth = 2.2 * avgDepthScale;
+              ctx.beginPath();
+              ctx.moveTo(hx, hy);
+              ctx.lineTo(tx, ty);
+              ctx.stroke();
+            }
           }
         }
 

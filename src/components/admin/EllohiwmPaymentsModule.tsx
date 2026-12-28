@@ -3,6 +3,7 @@ import {
   ArrowDownLeft,
   Coins,
   Download,
+  Globe,
   Landmark,
   Plus,
   RotateCcw,
@@ -13,6 +14,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { BankOfAmericaTreasuryCard } from './BankOfAmericaTreasuryCard';
+import { InternationalGatewaysPanel } from './InternationalGatewaysPanel';
 import {
   CORPORATE_BOA_TREASURY,
   CreditPurchaseOrder,
@@ -28,7 +30,7 @@ import {
 import { useApp } from '../../context/AppContext';
 import { useUnifiedPlatform } from '../../hooks/useUnifiedPlatform';
 
-type PaymentsTab = 'payments' | 'balances' | 'customers' | 'radar';
+type PaymentsTab = 'payments' | 'balances' | 'customers' | 'radar' | 'gateways';
 
 const DIVISION_CODES = ['DIV-LUX', 'DIV-TECH', 'DIV-WELL', 'DIV-HOPE', 'DIV-CINE', 'DIV-CONST', 'DIV-COSM', 'CORP'];
 
@@ -649,6 +651,9 @@ export function EllohiwmPaymentsModule() {
         </form>
       )}
 
+      {/* Primary Receiving Bank Account (Always visible across Payments tabs) */}
+      <BankOfAmericaTreasuryCard compact />
+
       {/* Sub-navigation Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-[#061A40]/12 dark:border-[#C9CCD0]/14 pb-3">
         {(
@@ -657,6 +662,7 @@ export function EllohiwmPaymentsModule() {
             { id: 'balances', icon: Landmark, es: 'Balances y Payouts', en: 'Balances & Payouts' },
             { id: 'customers', icon: Users, es: 'Clientes', en: 'Customers' },
             { id: 'radar', icon: ShieldCheck, es: 'Radar y Disputas', en: 'Radar & Disputes' },
+            { id: 'gateways', icon: Globe, es: 'Pasarelas Internacionales', en: 'International Gateways' },
           ] as const
         ).map((item) => {
           const Icon = item.icon;
@@ -854,8 +860,6 @@ export function EllohiwmPaymentsModule() {
 
       {tab === 'balances' && (
         <div className="space-y-5">
-          <BankOfAmericaTreasuryCard compact />
-
           <section className="rounded-xl p-6 surface-card flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <h4 className="font-display text-base font-semibold text-[#061A40] dark:text-[#F7F4E8]">
@@ -1147,6 +1151,8 @@ export function EllohiwmPaymentsModule() {
           </section>
         </div>
       )}
+
+      {tab === 'gateways' && <InternationalGatewaysPanel />}
     </div>
   );
 }

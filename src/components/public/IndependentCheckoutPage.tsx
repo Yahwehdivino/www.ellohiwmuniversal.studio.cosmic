@@ -1,15 +1,20 @@
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
+  Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   ExternalLink,
+  Eye,
+  EyeOff,
   Landmark,
   Lock,
   ShieldCheck,
 } from 'lucide-react';
 import { BRAND } from '../../config/brand';
 import {
+  CORPORATE_BOA_TREASURY,
   EllohiwmInvoice,
   EllohiwmTransaction,
   UnifiedWebhookEvent,
@@ -58,6 +63,20 @@ export function IndependentCheckoutPage() {
   const [payerName, setPayerName] = useState('');
   const [payerEmail, setPayerEmail] = useState('');
   const [methodBrand, setMethodBrand] = useState<'Visa' | 'Mastercard' | 'Amex' | 'ACH'>('Visa');
+  const [revealBankAcct, setRevealBankAcct] = useState(false);
+  const [copiedBankKey, setCopiedBankKey] = useState<string | null>(null);
+
+  const copyBankDetail = async (key: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      // Clipboard may be restricted
+    }
+    setCopiedBankKey(key);
+    window.setTimeout(() => {
+      setCopiedBankKey((prev) => (prev === key ? null : prev));
+    }, 1800);
+  };
   const [methodLast4, setMethodLast4] = useState('4242');
   const [submitting, setSubmitting] = useState(false);
   const [receipt, setReceipt] = useState<CheckoutReceipt | null>(null);
@@ -393,6 +412,101 @@ export function IndependentCheckoutPage() {
                       </p>
                     </div>
                   </div>
+
+                  {methodBrand === 'ACH' && (
+                    <div className="rounded-xl p-4 border border-[#D99A24]/45 bg-[#041330]/90 space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <Landmark className="w-4 h-4 text-[#FFD86A]" aria-hidden="true" />
+                          <span className="text-xs font-semibold text-[#F7F4E8]">
+                            {isEs
+                              ? 'Cuenta para depósito / transferencia (Bank of America)'
+                              : 'Receiving bank account (Bank of America)'}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setRevealBankAcct((prev) => !prev)}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#FFD86A] hover:underline cursor-pointer"
+                        >
+                          {revealBankAcct ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          <span>{revealBankAcct ? (isEs ? 'Ocultar' : 'Mask') : isEs ? 'Mostrar cuenta' : 'Reveal'}</span>
+                        </button>
+                      </div>
+
+                      <p className="text-[11px] text-[#C9CCD0]">
+                        {isEs ? 'Beneficiario:' : 'Beneficiary:'}{' '}
+                        <strong className="text-[#F7F4E8]">{CORPORATE_BOA_TREASURY.holderName}</strong>
+                      </p>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                        <div className="rounded-lg p-2.5 border border-white/10 bg-[#061A40]/70 flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="block text-[10px] text-[#98A9C4]">
+                              {isEs ? 'Cuenta' : 'Account'}
+                            </span>
+                            <span className="font-mono-tabular font-semibold text-[#F7F4E8] block truncate">
+                              {revealBankAcct
+                                ? CORPORATE_BOA_TREASURY.accountNumber
+                                : CORPORATE_BOA_TREASURY.accountNumberMasked}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void copyBankDetail('acct', CORPORATE_BOA_TREASURY.accountNumber)}
+                            aria-label={isEs ? 'Copiar cuenta' : 'Copy account'}
+                            className="p-1.5 rounded border border-white/15 text-[#FFD86A] cursor-pointer shrink-0"
+                          >
+                            {copiedBankKey === 'acct' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          </button>
+                        </div>
+
+                        <div className="rounded-lg p-2.5 border border-white/10 bg-[#061A40]/70 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="block text-[10px] text-[#98A9C4]">
+                              {isEs ? 'Ruta ACH' : 'ACH Routing'}
+                            </span>
+                            <span className="font-mono-tabular font-semibold text-[#F7F4E8]">
+                              {CORPORATE_BOA_TREASURY.routingNumberAch}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void copyBankDetail('ach', CORPORATE_BOA_TREASURY.routingNumberAch)}
+                            aria-label={isEs ? 'Copiar ruta ACH' : 'Copy ACH routing'}
+                            className="p-1.5 rounded border border-white/15 text-[#FFD86A] cursor-pointer shrink-0"
+                          >
+                            {copiedBankKey === 'ach' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          </button>
+                        </div>
+
+                        <div className="rounded-lg p-2.5 border border-white/10 bg-[#061A40]/70 flex items-center justify-between gap-2">
+                          <div>
+                            <span className="block text-[10px] text-[#98A9C4]">
+                              {isEs ? 'Cable / Wire' : 'Wire Routing'}
+                            </span>
+                            <span className="font-mono-tabular font-semibold text-[#F7F4E8]">
+                              {CORPORATE_BOA_TREASURY.routingNumberWire}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => void copyBankDetail('wire', CORPORATE_BOA_TREASURY.routingNumberWire)}
+                            aria-label={isEs ? 'Copiar ruta Wire' : 'Copy wire routing'}
+                            className="p-1.5 rounded border border-white/15 text-[#FFD86A] cursor-pointer shrink-0"
+                          >
+                            {copiedBankKey === 'wire' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <p className="text-[11px] text-[#98A9C4]">
+                        {isEs
+                          ? 'Realice la transferencia desde su banco y luego confirme abajo para registrar el comprobante. No realiza un débito bancario automático.'
+                          : 'Send the transfer from your bank and then confirm below to record your receipt. Does not execute an automatic bank debit.'}
+                      </p>
+                    </div>
+                  )}
 
                   {error && (
                     <p className="text-xs text-red-300 bg-red-500/10 border border-red-400/30 rounded-lg px-3.5 py-2.5">

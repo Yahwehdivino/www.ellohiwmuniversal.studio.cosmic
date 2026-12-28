@@ -10,6 +10,7 @@ import { cosmicRegistryRouter } from './server/cosmicRegistry.ts';
 import { dnsSyncWebhookRouter } from './server/dnsSyncWebhook.ts';
 import { creditsBillingRouter } from './server/creditsBilling.ts';
 import { independentBillingRouter } from './server/independentBillingEngine.ts';
+import { internationalGatewaysRouter } from './server/internationalGateways.ts';
 import { ellohiwmCorporationWebhookHandler } from './server/webhooks/ellohiwmcorporation.ts';
 
 type Language = 'es' | 'en';
@@ -198,6 +199,7 @@ async function startServer() {
 
   app.use(unifiedRouter);
   app.use(independentBillingRouter);
+  app.use(internationalGatewaysRouter);
   app.use(financialConnectionsRouter);
   app.use(cosmicRegistryRouter);
   app.use(dnsSyncWebhookRouter);
